@@ -1,14 +1,14 @@
+import 'package:flutter/material.dart';
+
 abstract class HomeEvent {}
 
 class DayChooseEvent extends HomeEvent {
   final DateTime date;
-  final int currentIndex;
-  DayChooseEvent(this.date, this.currentIndex);
+  final PageController controller;
+  DayChooseEvent(this.date, this.controller);
 }
 
-class HomeState {
-  final DateTime date;
-  final int currentIndex;
-
-  HomeState(this.date, this.currentIndex);
+class DayPageViewChanged extends HomeEvent {
+  final int index;
+  DayPageViewChanged(this.index);
 }

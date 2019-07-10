@@ -26,12 +26,7 @@ class IosHomePage extends StatelessWidget {
         tabBuilder: (BuildContext context, int index) {
           return CupertinoTabView(
             builder: (BuildContext context) {
-              return CupertinoPageScaffold(
-                navigationBar: CupertinoNavigationBar(
-                  middle: Text(titles[index]),
-                ),
-                child: SafeArea(child: containers[index]),
-              );
+              return SafeArea(child: containers[index]);
             },
           );
         },

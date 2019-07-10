@@ -7,10 +7,10 @@ environment:
   sdk: ">=2.1.0 <3.0.0"
 
 dependencies:
-  rxdart:
   http: ^0.12.0+2
   intl: ^0.15.8
-  flutter_bloc: ^0.13.0
+  bloc: ^0.14.0
+  flutter_bloc: ^0.14.0
   flutter:
     sdk: flutter
 
