@@ -4,6 +4,7 @@ import 'dart:io';
 import 'ios/ios_main.dart';
 import 'android/android_main.dart';
 import 'home.dart';
+import 'training_session.dart';
 
 class MainContainer extends StatefulWidget {
   @override
@@ -16,11 +17,11 @@ class _MainContainerState extends State<MainContainer>
     Tab(text: 'tab1'),
     Tab(text: 'tab2'),
     Tab(text: 'tab3'),
-    Tab(text: 'tab4'),
   ];
 
   final containers = [
-    HomeScreen(),
+//    HomeScreen(),
+    TrainingSession(),
     Container(color: Colors.blue),
     Container(color: Colors.grey),
     Container(color: Colors.green),

@@ -4,3 +4,7 @@ class HomeState {
 
   HomeState({this.date, this.currentDayIndex});
 }
+
+class TrainingSessionsState {
+
+}

@@ -8,29 +8,27 @@ class IosHomePage extends StatelessWidget {
   final tabs;
   final containers;
 
-  final titles = ['May', 'Food', 'Statistics', 'Settings'];
+  final titles = ['May', 'Food', 'Settings'];
   @override
   Widget build(BuildContext context) {
-    return Material(
-      child: CupertinoTabScaffold(
+    return CupertinoTabScaffold(
         tabBar: CupertinoTabBar(
           inactiveColor: CupertinoColors.lightBackgroundGray,
           activeColor:  CupertinoColors.black,
+          backgroundColor: Colors.white,
           items: [
             BottomNavigationBarItem(icon: Icon(Icons.home)),
             BottomNavigationBarItem(icon: Icon(Icons.fastfood)),
-            BottomNavigationBarItem(icon: Icon(Icons.assessment)),
             BottomNavigationBarItem(icon: Icon(Icons.settings)),
           ],
         ),
         tabBuilder: (BuildContext context, int index) {
           return CupertinoTabView(
             builder: (BuildContext context) {
-              return SafeArea(child: containers[index]);
+              return containers[index];
             },
           );
         },
-      ),
     );
   }
 }

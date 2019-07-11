@@ -5,7 +5,9 @@ import 'package:reactive/src/blocs/home_bloc.dart';
 import 'package:reactive/src/blocs/home_event.dart';
 import 'package:intl/intl.dart';
 import 'package:reactive/src/blocs/home_state.dart';
-import 'Utils.dart';
+import 'package:reactive/src/supproting/app_router.dart';
+import 'package:reactive/src/supproting/utils.dart';
+import 'training_sessions_page.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -29,62 +31,70 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       bloc: homeBloc,
-      child: CupertinoPageScaffold(
-        navigationBar: CupertinoNavigationBar(
-          middle: BlocBuilder(
+      child: Scaffold(
+        appBar: AppBar(
+          elevation: 0.0,
+          title: BlocBuilder(
             bloc: homeBloc,
             builder: (context, state) {
               return Text(
                   '${Utils.readableDateFrom(homeBloc.currentState.date)}');
             },
           ),
+          actions: <Widget>[
+            IconButton(
+              icon: Icon(Icons.fitness_center),
+              onPressed: () => AppRouter.toTrainingSessionsPage(context),
+            )
+          ],
         ),
-        child: SafeArea(
-          child: Column(
-            children: <Widget>[
-              Container(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 16.0, right: 16.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-                        .map((str) => _weekDayWidget(str))
-                        .toList(),
-                  ),
+        body: Column(
+          children: <Widget>[
+            Container(
+              color: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+                      .map((str) => _weekDayWidget(str))
+                      .toList(),
                 ),
               ),
-              Container(
-                height: 44,
-                child: BlocBuilder<HomeEvent, HomeState>(
-                  bloc: homeBloc,
-                  builder: (context, state) {
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 16.0, left: 16.0),
-                      child: _weekWidget(homeBloc),
-                    );
-                  },
-                ),
+            ),
+            Container(
+              height: 44,
+              color: Colors.white,
+              child: BlocBuilder<HomeEvent, HomeState>(
+                bloc: homeBloc,
+                builder: (context, state) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 16.0, left: 16.0),
+                    child: _weekWidget(homeBloc),
+                  );
+                },
               ),
-              Expanded(
-                child: BlocBuilder<HomeEvent, HomeState>(
-                  bloc: homeBloc,
-                  builder: (context, state) {
-                    return PageView.builder(
-                      controller: controller,
-                      onPageChanged: (index) {
-                        homeBloc.dispatch(DayPageViewChanged(index));
-                      },
-                      itemBuilder: (BuildContext context, int index) {
-                        return Container(
-                          child: Center(child: Text('')),
-                        );
-                      },
-                    );
-                  },
-                ),
+            ),
+            Container(height: 0.4, color: Colors.grey[300]),
+            Expanded(
+              child: BlocBuilder<HomeEvent, HomeState>(
+                bloc: homeBloc,
+                builder: (context, state) {
+                  return PageView.builder(
+                    controller: controller,
+                    onPageChanged: (index) {
+                      homeBloc.dispatch(DayPageViewChanged(index));
+                    },
+                    itemBuilder: (BuildContext context, int index) {
+                      return Container(
+                        child: Center(child: Text('')),
+                      );
+                    },
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
