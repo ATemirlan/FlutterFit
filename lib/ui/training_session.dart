@@ -28,8 +28,11 @@ class TrainingSession extends StatelessWidget {
           bloc: bloc,
           builder: (context, state) {
             final activities = bloc.currentState.training.activities;
-
+            if (bloc.currentState == ) {
+              final ScrollController scrollController = ScrollController();
+            }
             return ListView.builder(
+              controller: scrollController,
               itemCount: activities.length + 1,
               itemBuilder: (context, index) {
                 if (index == activities.length) {
