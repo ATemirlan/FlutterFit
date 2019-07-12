@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:reactive/src/blocs/home_bloc.dart';
-import 'package:reactive/src/blocs/home_event.dart';
 import 'package:intl/intl.dart';
-import 'package:reactive/src/blocs/home_state.dart';
-import 'package:reactive/src/supproting/app_router.dart';
-import 'package:reactive/src/supproting/utils.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:reactive/blocs/bloc.dart';
+import 'package:reactive/supproting/app_router.dart';
+import 'package:reactive/supproting/utils.dart';
 import 'training_sessions_page.dart';
 
 class HomeScreen extends StatefulWidget {

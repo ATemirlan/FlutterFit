@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:reactive/src/supproting/app_router.dart';
+import 'package:reactive/supproting/app_router.dart';
+import 'package:reactive/blocs/bloc.dart';
 
 class TrainingSessionsPage extends StatelessWidget {
 
