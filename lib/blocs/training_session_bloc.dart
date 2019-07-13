@@ -13,13 +13,13 @@ class TrainingSessionBloc
     TrainingSessionEvent event,
   ) async* {
     if (event is AddActivityEvent) {
-      final training = (currentState as BasicTrainingSessionState).training;
+      final training = currentState.training;
       training.activities.add(event.activity);
-      yield BasicTrainingSessionState(training: training);
+      yield TrainingSessionActivityAdded(training: training);
     } else if (event is RemoveActivityEvent) {
-      final training = (currentState as BasicTrainingSessionState).training;
+      final training = currentState.training;
       training.activities.remove(event.activity);
-      yield BasicTrainingSessionState(training: training);
-    } else if (event is )
+      yield TrainingSessionActivityRemoved(training: training);
+    }
   }
 }

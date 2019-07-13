@@ -1,7 +1,8 @@
 import 'package:reactive/model/model.dart';
 
-abstract class TrainingSessionState {
-  TrainingSessionState([List props = const []]) : super(props);
+class TrainingSessionState {
+  final Training training;
+  TrainingSessionState(this.training);
 }
 
 class BasicTrainingSessionState implements TrainingSessionState {
@@ -9,4 +10,12 @@ class BasicTrainingSessionState implements TrainingSessionState {
   BasicTrainingSessionState({this.training});
 }
 
-class TrainingSessionActivityAdded implements TrainingSessionState {}
+class TrainingSessionActivityAdded implements TrainingSessionState {
+  final Training training;
+  TrainingSessionActivityAdded({this.training});
+}
+
+class TrainingSessionActivityRemoved implements TrainingSessionState {
+  final Training training;
+  TrainingSessionActivityRemoved({this.training});
+}

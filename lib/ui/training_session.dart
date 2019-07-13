@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:reactive/blocs/bloc.dart';
@@ -7,6 +9,7 @@ import 'add_rest.dart';
 
 class TrainingSession extends StatelessWidget {
   TrainingSessionBloc bloc = TrainingSessionBloc();
+  ScrollController controller = ScrollController();
 
   @override
   Widget build(BuildContext context) {
@@ -28,17 +31,32 @@ class TrainingSession extends StatelessWidget {
           bloc: bloc,
           builder: (context, state) {
             final activities = bloc.currentState.training.activities;
-            if (bloc.currentState == ) {
-              final ScrollController scrollController = ScrollController();
+
+            if (state is TrainingSessionActivityAdded) {
+              Timer(
+                  Duration(milliseconds: 100),
+                  () => controller.animateTo(
+                      controller.position.maxScrollExtent,
+                      duration: Duration(milliseconds: 200), curve: Curves.linear));
             }
+
             return ListView.builder(
-              controller: scrollController,
+              controller: controller,
               itemCount: activities.length + 1,
               itemBuilder: (context, index) {
                 if (index == activities.length) {
                   return AddActivityView(bloc);
                 } else {
-                  return ActivityView(activities[index]);
+                  final activity = activities[index];
+                  return Dismissible(
+                    key: Key(activities[index].title),
+                    direction: DismissDirection.endToStart,
+                    confirmDismiss: (_) {
+                      bloc.dispatch(RemoveActivityEvent(activity));
+                      activities.remove(activity);
+                    },
+                    child: ActivityView(activity),
+                  );
                 }
               },
             );
@@ -51,6 +69,7 @@ class TrainingSession extends StatelessWidget {
 
 class ActivityView extends StatelessWidget {
   final Activity activity;
+
   ActivityView(this.activity);
 
   @override
@@ -72,6 +91,7 @@ class ActivityView extends StatelessWidget {
 
 class AddActivityView extends StatelessWidget {
   final TrainingSessionBloc bloc;
+
   AddActivityView(this.bloc);
 
   Widget activityTypeButton(Icon icon, Function onPressed) {
@@ -95,7 +115,6 @@ class AddActivityView extends StatelessWidget {
         type: ExerciseType.basic);
     final Cardio cardio = Cardio('Swimming', 20.0);
     final Stretch stretch = Stretch(10.0);
-    final Rest rest = Rest(2.0);
     return Padding(
       padding:
           const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 4.0, top: 4.0),
@@ -115,9 +134,11 @@ class AddActivityView extends StatelessWidget {
             activityTypeButton(Icon(Icons.directions_walk),
                 () => bloc.dispatch(AddActivityEvent(stretch))),
             activityTypeButton(Icon(Icons.access_time), () {
-              showDialog(context: context, builder: (BuildContext context) {
-                return AddRest(bloc);
-              });
+              showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AddRest(bloc);
+                  });
             }),
           ],
         ),
