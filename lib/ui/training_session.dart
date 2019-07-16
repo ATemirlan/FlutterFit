@@ -1,11 +1,11 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/model/model.dart';
-import 'add_rest.dart';
+import 'timebased_component.dart';
+import 'exercise_component.dart';
 
 class TrainingSession extends StatelessWidget {
   TrainingSessionBloc bloc = TrainingSessionBloc();
@@ -37,7 +37,8 @@ class TrainingSession extends StatelessWidget {
                   Duration(milliseconds: 100),
                   () => controller.animateTo(
                       controller.position.maxScrollExtent,
-                      duration: Duration(milliseconds: 200), curve: Curves.linear));
+                      duration: Duration(milliseconds: 200),
+                      curve: Curves.linear));
             }
 
             return ListView.builder(
@@ -51,9 +52,10 @@ class TrainingSession extends StatelessWidget {
                   return Dismissible(
                     key: Key(activities[index].title),
                     direction: DismissDirection.endToStart,
-                    confirmDismiss: (_) {
+                    confirmDismiss: (confirm) async {
                       bloc.dispatch(RemoveActivityEvent(activity));
                       activities.remove(activity);
+                      return true;
                     },
                     child: ActivityView(activity),
                   );
@@ -108,13 +110,6 @@ class AddActivityView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Exercise exercise = Exercise(
-        title: 'Strength',
-        sets: [TimeSet(10.0)],
-        target: [ExerciseTarget.fullBody],
-        type: ExerciseType.basic);
-    final Cardio cardio = Cardio('Swimming', 20.0);
-    final Stretch stretch = Stretch(10.0);
     return Padding(
       padding:
           const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 4.0, top: 4.0),
@@ -127,19 +122,82 @@ class AddActivityView extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: <Widget>[
-            activityTypeButton(Icon(Icons.fitness_center),
-                () => bloc.dispatch(AddActivityEvent(exercise))),
-            activityTypeButton(Icon(Icons.directions_run),
-                () => bloc.dispatch(AddActivityEvent(cardio))),
-            activityTypeButton(Icon(Icons.directions_walk),
-                () => bloc.dispatch(AddActivityEvent(stretch))),
-            activityTypeButton(Icon(Icons.access_time), () {
-              showDialog(
+            activityTypeButton(
+              Icon(Icons.fitness_center),
+              () {
+                showDialog(
                   context: context,
                   builder: (BuildContext context) {
-                    return AddRest(bloc);
-                  });
-            }),
+                    return ExerciseComponent();
+                  },
+                );
+              },
+            ),
+            activityTypeButton(
+              Icon(Icons.directions_run),
+              () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return TimeBasedActivityComponent(
+                      title: 'Cardio',
+                      basicDuration: 10,
+                      step: 0.5,
+                      inMinutes: true,
+                      onPressed: (context, title, duration) {
+                        FocusScope.of(context).requestFocus(FocusNode());
+                        bloc.dispatch(
+                            AddActivityEvent(Cardio(title, duration)));
+                        Navigator.pop(context);
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+            activityTypeButton(
+              Icon(Icons.directions_walk),
+              () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return TimeBasedActivityComponent(
+                      title: 'Stretch',
+                      basicDuration: 120,
+                      step: 20,
+                      inMinutes: false,
+                      onPressed: (context, title, duration) {
+                        FocusScope.of(context).requestFocus(FocusNode());
+                        bloc.dispatch(
+                            AddActivityEvent(Stretch(title, duration)));
+                        Navigator.pop(context);
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+            activityTypeButton(
+              Icon(Icons.access_time),
+              () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return TimeBasedActivityComponent(
+                      title: 'Rest',
+                      basicDuration: 60,
+                      step: 10,
+                      inMinutes: false,
+                      onPressed: (context, title, duration) {
+                        FocusScope.of(context).requestFocus(FocusNode());
+                        bloc.dispatch(AddActivityEvent(Rest(title, duration)));
+                        Navigator.pop(context);
+                      },
+                    );
+                  },
+                );
+              },
+            ),
           ],
         ),
       ),

@@ -1,4 +1,4 @@
-enum ExerciseTarget { fullBody, biceps, triceps }
+enum ExerciseTarget { fullBody, biceps, triceps, neck, back, shoulder, finger }
 enum ExerciseType { basic, isolation }
 
 abstract class Activity {
@@ -7,15 +7,15 @@ abstract class Activity {
 }
 
 class Stretch implements Activity {
-  final String title = 'Stretch';
+  final String title;
   final double duration;
-  Stretch(this.duration);
+  Stretch(this.title, this.duration);
 }
 
 class Rest implements Activity {
-  final String title = 'Rest';
+  final String title;
   final double duration;
-  Rest(this.duration);
+  Rest(this.title, this.duration);
 }
 
 class Cardio implements Activity {
