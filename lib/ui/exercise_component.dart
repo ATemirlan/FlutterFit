@@ -10,8 +10,7 @@ class ExerciseComponent extends StatefulWidget {
 class _ExerciseComponentState extends State<ExerciseComponent> {
   TextEditingController controller;
 
-  Exercise exercise =
-      Exercise(type: ExerciseType.basic, target: [], sets: [], title: '');
+  Exercise exercise = Exercise(target: [], sets: [], title: '');
 
   @override
   void initState() {
@@ -42,32 +41,32 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
   Widget build(BuildContext context) {
     final targets = ExerciseTarget.values;
 
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
+    return Scaffold(
+      appBar: AppBar(
+        title: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: CupertinoTextField(
+            style: TextStyle(fontSize: 22),
+            controller: controller,
+            textAlign: TextAlign.center,
+            placeholder: 'title',
+            onChanged: (text) {},
+          ),
+        ),
+        actions: <Widget>[
+          IconButton(icon: Icon(CupertinoIcons.check_mark), onPressed: () => {})
+        ],
       ),
-      backgroundColor: Colors.transparent,
-      elevation: 0.0,
-      child: Container(
-        height: 266,
+      body: Container(
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16.0),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: CupertinoTextField(
-                style: TextStyle(fontSize: 22),
-                controller: controller,
-                textAlign: TextAlign.center,
-                placeholder: 'title',
-                onChanged: (text) {},
-              ),
-            ),
+            SizedBox(height: 8.0),
             Container(
               height: 34.0,
               child: ListView.builder(
@@ -90,18 +89,99 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
                 },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: FlatButton(
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.0)),
-                color: Colors.deepOrangeAccent,
-                onPressed: () {},
-                child: Text('add'),
+            SizedBox(height: 8.0),
+            Expanded(
+              child: ListView.builder(
+                scrollDirection: Axis.vertical,
+                itemCount: 1,
+                itemBuilder: (context, index) {
+                  return SetComponent();
+                },
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class SetComponent extends StatefulWidget {
+  @override
+  _SetComponentState createState() => _SetComponentState();
+}
+
+class _SetComponentState extends State<SetComponent> {
+  double weight = 50;
+  int numOfReps = 8;
+
+  Widget _stepper({String title, dynamic value, Function decrement, Function increment}) {
+    return Container(
+      child: Column(
+        children: <Widget>[
+          Container(child: Text('$title')),
+          Container(
+            height: 30.0,
+            child: Row(
+              children: <Widget>[
+                Container(
+                    width: 30,
+                    child: FlatButton(
+                        onPressed: decrement,
+                        child:
+                            Center(child: Text('-', textAlign: TextAlign.center)))),
+                Text('$value'),
+                Container(
+                    width: 30,
+                    child: FlatButton(
+                        onPressed: increment,
+                        child:
+                            Center(child: Text('+', textAlign: TextAlign.center)))),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.deepOrangeAccent,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          _stepper(
+            title: 'weight',
+            value: weight,
+            decrement: () {
+              setState(() {
+                weight -= 10;
+              });
+            },
+            increment: () {
+              setState(() {
+                weight += 10;
+              });
+            },
+          ),
+          Container(width: 1, height: 40, color: Colors.blue,),
+          _stepper(
+            title: 'reps',
+            value: numOfReps,
+            decrement: () {
+              setState(() {
+                numOfReps -= 1;
+              });
+            },
+            increment: () {
+              setState(() {
+                numOfReps += 1;
+              });
+            },
+          ),
+        ],
       ),
     );
   }

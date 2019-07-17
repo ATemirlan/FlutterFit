@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'timebased_component.dart';
 import 'exercise_component.dart';
+import 'package:reactive/supproting/app_router.dart';
 
 class TrainingSession extends StatelessWidget {
   TrainingSessionBloc bloc = TrainingSessionBloc();
@@ -125,12 +126,7 @@ class AddActivityView extends StatelessWidget {
             activityTypeButton(
               Icon(Icons.fitness_center),
               () {
-                showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return ExerciseComponent();
-                  },
-                );
+                AppRouter.toAddExercisePage(context);
               },
             ),
             activityTypeButton(

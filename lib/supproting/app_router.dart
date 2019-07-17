@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:reactive/ui/training_sessions_page.dart';
 import 'package:reactive/ui/main_container.dart';
+import 'package:reactive/ui/exercise_component.dart';
 
 class AppRoutes {
   static const homePage = '/homePage';
@@ -13,6 +14,13 @@ class AppRouter {
     Navigator.push(
       context,
       CupertinoPageRoute(builder: (context) => TrainingSessionsPage()),
+    );
+  }
+
+  static toAddExercisePage(BuildContext context) {
+    Navigator.push(
+      context,
+      CupertinoPageRoute(builder: (context) => ExerciseComponent()),
     );
   }
 }

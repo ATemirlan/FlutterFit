@@ -1,5 +1,4 @@
-enum ExerciseTarget { fullBody, biceps, triceps, neck, back, shoulder, finger }
-enum ExerciseType { basic, isolation }
+enum ExerciseTarget { Abs, Back, Biceps, Chest, Legs, Shoulders, Triceps }
 
 abstract class Activity {
   final String title;
@@ -26,12 +25,9 @@ class Cardio implements Activity {
 
 class Exercise implements Activity {
   final String title;
-  final ExerciseType type;
   final List<ExerciseTarget> target;
-
   final List<ExerciseSet> sets;
-
-  Exercise({this.title, this.type, this.target, this.sets});
+  Exercise({this.title, this.target, this.sets});
 }
 
 abstract class ExerciseSet {}
@@ -39,7 +35,6 @@ abstract class ExerciseSet {}
 class RepsSet implements ExerciseSet {
   final int reps;
   final double weight;
-
   RepsSet({this.reps, this.weight});
 }
 
