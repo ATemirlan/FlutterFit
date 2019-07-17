@@ -115,9 +115,11 @@ class _SetComponentState extends State<SetComponent> {
   double weight = 50;
   int numOfReps = 8;
 
-  Widget _stepper({String title, dynamic value, Function decrement, Function increment}) {
+  Widget _stepper(
+      {String title, dynamic value, Function decrement, Function increment}) {
     return Container(
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Container(child: Text('$title')),
           Container(
@@ -125,18 +127,22 @@ class _SetComponentState extends State<SetComponent> {
             child: Row(
               children: <Widget>[
                 Container(
-                    width: 30,
-                    child: FlatButton(
-                        onPressed: decrement,
-                        child:
-                            Center(child: Text('-', textAlign: TextAlign.center)))),
+                  width: 30,
+                  child: FlatButton(
+                    onPressed: decrement,
+                    child:
+                        Center(child: Text('-', textAlign: TextAlign.center)),
+                  ),
+                ),
                 Text('$value'),
                 Container(
-                    width: 30,
-                    child: FlatButton(
-                        onPressed: increment,
-                        child:
-                            Center(child: Text('+', textAlign: TextAlign.center)))),
+                  width: 30,
+                  child: FlatButton(
+                    onPressed: increment,
+                    child:
+                        Center(child: Text('+', textAlign: TextAlign.center)),
+                  ),
+                ),
               ],
             ),
           ),
@@ -147,41 +153,47 @@ class _SetComponentState extends State<SetComponent> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.deepOrangeAccent,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          _stepper(
-            title: 'weight',
-            value: weight,
-            decrement: () {
-              setState(() {
-                weight -= 10;
-              });
-            },
-            increment: () {
-              setState(() {
-                weight += 10;
-              });
-            },
-          ),
-          Container(width: 1, height: 40, color: Colors.blue,),
-          _stepper(
-            title: 'reps',
-            value: numOfReps,
-            decrement: () {
-              setState(() {
-                numOfReps -= 1;
-              });
-            },
-            increment: () {
-              setState(() {
-                numOfReps += 1;
-              });
-            },
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+      child: Container(
+        height: 60,
+        decoration: BoxDecoration(
+          color: Colors.deepOrangeAccent,
+          borderRadius: BorderRadius.circular(20.0),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: <Widget>[
+            _stepper(
+              title: 'weight',
+              value: weight,
+              decrement: () {
+                setState(() {
+                  weight -= 10;
+                });
+              },
+              increment: () {
+                setState(() {
+                  weight += 10;
+                });
+              },
+            ),
+            _stepper(
+              title: 'reps',
+              value: numOfReps,
+              decrement: () {
+                setState(() {
+                  numOfReps -= 1;
+                });
+              },
+              increment: () {
+                setState(() {
+                  numOfReps += 1;
+                });
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
