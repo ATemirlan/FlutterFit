@@ -20,6 +20,12 @@ class TrainingSessionBloc
       final training = currentState.training;
       training.activities.remove(event.activity);
       yield TrainingSessionActivityRemoved(training: training);
+    } else if (event is ReplaceActivityEvent) {
+      final training = currentState.training;
+      final index = training.activities.indexOf(event.activity);
+      training.activities.remove(event.activity);
+      training.activities.insert(index, event.activity);
+      yield TrainingSessionActivityReplaced(training: training);
     }
   }
 }

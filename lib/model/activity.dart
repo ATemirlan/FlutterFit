@@ -24,17 +24,17 @@ class Cardio implements Activity {
 }
 
 class Exercise implements Activity {
-  final String title;
-  final List<ExerciseTarget> target;
-  final List<ExerciseSet> sets;
+  String title;
+  List<ExerciseTarget> target;
+  List<ExerciseSet> sets;
   Exercise({this.title, this.target, this.sets});
 }
 
 abstract class ExerciseSet {}
 
 class RepsSet implements ExerciseSet {
-  final int reps;
-  final double weight;
+  int reps;
+  double weight;
   RepsSet({this.reps, this.weight});
 }
 

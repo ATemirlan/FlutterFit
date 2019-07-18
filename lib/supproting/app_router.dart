@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:reactive/model/model.dart';
 import 'package:reactive/ui/training_sessions_page.dart';
 import 'package:reactive/ui/main_container.dart';
 import 'package:reactive/ui/exercise_component.dart';
+import 'package:reactive/blocs/bloc.dart';
 
 class AppRoutes {
   static const homePage = '/homePage';
@@ -17,10 +19,10 @@ class AppRouter {
     );
   }
 
-  static toAddExercisePage(BuildContext context) {
+  static toAddExercisePage(BuildContext context, TrainingSessionBloc bloc, Exercise exercise) {
     Navigator.push(
       context,
-      CupertinoPageRoute(builder: (context) => ExerciseComponent()),
+      CupertinoPageRoute(builder: (context) => ExerciseComponent(bloc, exercise)),
     );
   }
 }

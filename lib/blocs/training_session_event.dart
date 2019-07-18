@@ -11,6 +11,11 @@ class AddActivityEvent implements TrainingSessionEvent {
   AddActivityEvent(this.activity);
 }
 
+class ReplaceActivityEvent implements TrainingSessionEvent {
+  final Activity activity;
+  ReplaceActivityEvent(this.activity);
+}
+
 class RemoveActivityEvent implements TrainingSessionEvent {
   final Activity activity;
   RemoveActivityEvent(this.activity);

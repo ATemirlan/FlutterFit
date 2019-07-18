@@ -19,3 +19,8 @@ class TrainingSessionActivityRemoved implements TrainingSessionState {
   final Training training;
   TrainingSessionActivityRemoved({this.training});
 }
+
+class TrainingSessionActivityReplaced implements TrainingSessionState {
+  final Training training;
+  TrainingSessionActivityReplaced({this.training});
+}

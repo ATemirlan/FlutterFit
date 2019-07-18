@@ -1,19 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/model/model.dart';
+import 'package:reactive/blocs/bloc.dart';
 
 class ExerciseComponent extends StatefulWidget {
+  final TrainingSessionBloc bloc;
+  Exercise exercise;
+  ExerciseComponent(this.bloc, this.exercise);
+
   @override
   _ExerciseComponentState createState() => _ExerciseComponentState();
 }
 
 class _ExerciseComponentState extends State<ExerciseComponent> {
   TextEditingController controller;
-
-  Exercise exercise = Exercise(target: [], sets: [], title: '');
+  bool isNewExercise = false;
+  double lastWeight = 50;
+  int lastReps = 8;
+  Exercise exercise;
 
   @override
   void initState() {
+    if (widget.exercise == null) {
+      isNewExercise = true;
+      exercise = Exercise(target: [], sets: [], title: 'title');
+    } else {
+      exercise = widget.exercise;
+    }
+
     controller = TextEditingController(text: 'title');
     super.initState();
   }
@@ -37,12 +52,20 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
     );
   }
 
+  void updateLastValues(RepsSet set, int index) {
+    if (index == exercise.sets.length - 1) {
+      lastWeight = set.weight;
+      lastReps = set.reps;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final targets = ExerciseTarget.values;
 
     return Scaffold(
       appBar: AppBar(
+        elevation: 0.0,
         title: Padding(
           padding: const EdgeInsets.all(8.0),
           child: CupertinoTextField(
@@ -50,11 +73,24 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
             controller: controller,
             textAlign: TextAlign.center,
             placeholder: 'title',
-            onChanged: (text) {},
+            onChanged: (text) {
+              exercise.title = text;
+            },
           ),
         ),
         actions: <Widget>[
-          IconButton(icon: Icon(CupertinoIcons.check_mark), onPressed: () => {})
+          IconButton(
+            icon: Icon(CupertinoIcons.check_mark),
+            onPressed: () {
+              if (isNewExercise) {
+                widget.bloc.dispatch(AddActivityEvent(exercise));
+              } else {
+                widget.bloc.dispatch(ReplaceActivityEvent(exercise));
+              }
+
+              Navigator.pop(context);
+            },
+          ),
         ],
       ),
       body: Container(
@@ -91,11 +127,63 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
             ),
             SizedBox(height: 8.0),
             Expanded(
-              child: ListView.builder(
-                scrollDirection: Axis.vertical,
-                itemCount: 1,
-                itemBuilder: (context, index) {
-                  return SetComponent();
+              child: BlocBuilder(
+                bloc: widget.bloc,
+                builder: (context, state) {
+                  return ListView.builder(
+                    scrollDirection: Axis.vertical,
+                    itemCount: exercise.sets.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == exercise.sets.length) {
+                        ExerciseSet set =
+                            RepsSet(reps: lastReps, weight: lastWeight);
+                        return AddSetComponent(() {
+                          setState(() {
+                            exercise.sets.add(set);
+                          });
+                        });
+                      } else {
+                        RepsSet set = exercise.sets[index];
+                        return Dismissible(
+                          key: Key((set.weight + set.reps + index).toString()),
+                          direction: DismissDirection.endToStart,
+                          confirmDismiss: (_) async {
+                            setState(() {
+                              exercise.sets.remove(set);
+                            });
+                            return true;
+                          },
+                          child: SetComponent(
+                            set: set,
+                            incrementReps: () {
+                              setState(() {
+                                set.reps += 1;
+                                updateLastValues(set, index);
+                              });
+                            },
+                            decrementReps: () {
+                              setState(() {
+                                set.reps -= 1;
+                                updateLastValues(set, index);
+                              });
+                            },
+                            incrementWeight: () {
+                              setState(() {
+                                set.weight += 10;
+                                updateLastValues(set, index);
+                              });
+                            },
+                            decrementWeight: () {
+                              setState(() {
+                                set.weight -= 10;
+                                updateLastValues(set, index);
+                              });
+                            },
+                          ),
+                        );
+                      }
+                    },
+                  );
                 },
               ),
             ),
@@ -106,14 +194,76 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
   }
 }
 
-class SetComponent extends StatefulWidget {
+class AddSetComponent extends StatelessWidget {
+  final Function onTap;
+  AddSetComponent(this.onTap);
+
   @override
-  _SetComponentState createState() => _SetComponentState();
+  Widget build(BuildContext context) {
+    return Padding(
+      padding:
+          const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 4.0, top: 4.0),
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 60.0,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20.0),
+            color: Colors.deepOrangeAccent,
+          ),
+          child: Center(child: Text('New set')),
+        ),
+      ),
+    );
+  }
 }
 
-class _SetComponentState extends State<SetComponent> {
-  double weight = 50;
-  int numOfReps = 8;
+class SetComponent extends StatelessWidget {
+  final RepsSet set;
+  final Function decrementWeight;
+  final Function decrementReps;
+  final Function incrementWeight;
+  final Function incrementReps;
+
+  SetComponent({
+    this.set,
+    this.decrementWeight,
+    this.decrementReps,
+    this.incrementWeight,
+    this.incrementReps,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding:
+          const EdgeInsets.only(left: 16.0, right: 16.0, top: 4.0, bottom: 4.0),
+      child: Container(
+        height: 60,
+        decoration: BoxDecoration(
+          color: Colors.deepOrangeAccent,
+          borderRadius: BorderRadius.circular(20.0),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: <Widget>[
+            _stepper(
+              title: 'weight',
+              value: set.weight,
+              increment: incrementWeight,
+              decrement: decrementWeight,
+            ),
+            _stepper(
+              title: 'reps',
+              value: set.reps,
+              increment: incrementReps,
+              decrement: decrementReps,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _stepper(
       {String title, dynamic value, Function decrement, Function increment}) {
@@ -147,53 +297,6 @@ class _SetComponentState extends State<SetComponent> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 16.0, right: 16.0),
-      child: Container(
-        height: 60,
-        decoration: BoxDecoration(
-          color: Colors.deepOrangeAccent,
-          borderRadius: BorderRadius.circular(20.0),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: <Widget>[
-            _stepper(
-              title: 'weight',
-              value: weight,
-              decrement: () {
-                setState(() {
-                  weight -= 10;
-                });
-              },
-              increment: () {
-                setState(() {
-                  weight += 10;
-                });
-              },
-            ),
-            _stepper(
-              title: 'reps',
-              value: numOfReps,
-              decrement: () {
-                setState(() {
-                  numOfReps -= 1;
-                });
-              },
-              increment: () {
-                setState(() {
-                  numOfReps += 1;
-                });
-              },
-            ),
-          ],
-        ),
       ),
     );
   }

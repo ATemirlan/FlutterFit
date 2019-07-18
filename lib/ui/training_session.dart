@@ -5,8 +5,8 @@ import 'package:reactive/blocs/bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'timebased_component.dart';
-import 'exercise_component.dart';
 import 'package:reactive/supproting/app_router.dart';
+import 'package:flutter_reorderable_list/flutter_reorderable_list.dart';
 
 class TrainingSession extends StatelessWidget {
   TrainingSessionBloc bloc = TrainingSessionBloc();
@@ -22,6 +22,7 @@ class TrainingSession extends StatelessWidget {
           title: CupertinoTextField(
             placeholder: 'Title',
             textAlign: TextAlign.center,
+            onChanged: (text) {},
           ),
           actions: <Widget>[
             IconButton(
@@ -54,11 +55,39 @@ class TrainingSession extends StatelessWidget {
                     key: Key(activities[index].title),
                     direction: DismissDirection.endToStart,
                     confirmDismiss: (confirm) async {
-                      bloc.dispatch(RemoveActivityEvent(activity));
-                      activities.remove(activity);
-                      return true;
+                      final res = await showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AlertDialog(
+                            title: Text('Remove activity?'),
+                            actions: <Widget>[
+                              FlatButton(
+                                child: Text('Yes'),
+                                onPressed: () {
+                                  bloc.dispatch(RemoveActivityEvent(activity));
+                                  Navigator.of(context).pop();
+                                  return true;
+                                },
+                              ),
+                              FlatButton(
+                                child: Text('No'),
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  return false;
+                                },
+                              ),
+                            ],
+                          );
+                        },
+                      );
+
+                      return res;
                     },
-                    child: ActivityView(activity),
+                    child: ActivityView(activity, () {
+                      if (activity is Exercise) {
+                        AppRouter.toAddExercisePage(context, bloc, activity);
+                      }
+                    }),
                   );
                 }
               },
@@ -72,20 +101,23 @@ class TrainingSession extends StatelessWidget {
 
 class ActivityView extends StatelessWidget {
   final Activity activity;
-
-  ActivityView(this.activity);
+  final Function onTap;
+  ActivityView(this.activity, this.onTap);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding:
           const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 4.0, top: 4.0),
-      child: Container(
-        height: 60.0,
-        child: Center(child: Text(activity.title)),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20.0),
-          color: Colors.deepOrangeAccent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 60.0,
+          child: Center(child: Text(activity.title)),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20.0),
+            color: Colors.deepOrangeAccent,
+          ),
         ),
       ),
     );
@@ -94,7 +126,6 @@ class ActivityView extends StatelessWidget {
 
 class AddActivityView extends StatelessWidget {
   final TrainingSessionBloc bloc;
-
   AddActivityView(this.bloc);
 
   Widget activityTypeButton(Icon icon, Function onPressed) {
@@ -126,7 +157,7 @@ class AddActivityView extends StatelessWidget {
             activityTypeButton(
               Icon(Icons.fitness_center),
               () {
-                AppRouter.toAddExercisePage(context);
+                AppRouter.toAddExercisePage(context, bloc, null);
               },
             ),
             activityTypeButton(
