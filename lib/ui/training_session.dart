@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'timebased_component.dart';
 import 'package:reactive/supproting/app_router.dart';
-import 'package:flutter_reorderable_list/flutter_reorderable_list.dart';
+import 'package:reactive/supproting/database.dart';
 
 class TrainingSession extends StatelessWidget {
   TrainingSessionBloc bloc = TrainingSessionBloc();
@@ -22,16 +22,24 @@ class TrainingSession extends StatelessWidget {
           title: CupertinoTextField(
             placeholder: 'Title',
             textAlign: TextAlign.center,
-            onChanged: (text) {},
+            onChanged: (text) {
+              bloc.currentState.training.title = text;
+            },
           ),
           actions: <Widget>[
             IconButton(
-                icon: Icon(CupertinoIcons.check_mark), onPressed: () => {})
+              icon: Icon(CupertinoIcons.check_mark),
+              onPressed: () {
+                DBProvider.db.addTraining(bloc.currentState.training);
+              },
+            )
           ],
         ),
         body: BlocBuilder(
           bloc: bloc,
           builder: (context, state) {
+            DBProvider.db.fetchTrainings();
+
             final activities = bloc.currentState.training.activities;
 
             if (state is TrainingSessionActivityAdded) {

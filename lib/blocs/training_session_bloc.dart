@@ -6,7 +6,7 @@ import 'package:reactive/model/model.dart';
 class TrainingSessionBloc
     extends Bloc<TrainingSessionEvent, TrainingSessionState> {
   @override
-  TrainingSessionState get initialState => BasicTrainingSessionState(training: Training([]));
+  TrainingSessionState get initialState => BasicTrainingSessionState(training: Training.initial());
 
   @override
   Stream<TrainingSessionState> mapEventToState(
