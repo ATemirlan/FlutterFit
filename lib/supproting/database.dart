@@ -31,13 +31,6 @@ class DBProvider {
             'title TEXT'
             ')');
 
-        db.execute('CREATE TABLE Exercises('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'tite TEXT,'
-            'training_id INTEGER,'
-            'FOREIGN KEY(training_id) REFERENCES Trainings(id)'
-            ')');
-
         db.execute('CREATE TABLE Cardios('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT,'
@@ -49,7 +42,7 @@ class DBProvider {
         db.execute('CREATE TABLE Rests('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT,'
-            'duration REAL'
+            'duration REAL,'
             'training_id INTEGER,'
             'FOREIGN KEY(training_id) REFERENCES Trainings(id)'
             ')');
@@ -58,6 +51,13 @@ class DBProvider {
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT,'
             'duration REAL,'
+            'training_id INTEGER,'
+            'FOREIGN KEY(training_id) REFERENCES Trainings(id)'
+            ')');
+
+        db.execute('CREATE TABLE Exercises('
+            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
+            'tite TEXT,'
             'training_id INTEGER,'
             'FOREIGN KEY(training_id) REFERENCES Trainings(id)'
             ')');
@@ -87,28 +87,74 @@ class DBProvider {
     );
   }
 
-  addTraining(Training training) async {
-    final db = await database;
-    var res = await db.insert('Trainings', training.toMap());
-    return res;
-  }
-
   fetchTrainings() async {
     final db = await database;
-    var res = await db.query('Trainings');
+    var trainingsRes = await db.query('Trainings');
 
-    if (res.isEmpty) {
+    if (trainingsRes.isEmpty) {
       print('empty');
       return null;
     }
 
     List<Training> trainings = [];
-    for (final r in res) {
+    for (final r in trainingsRes) {
       final training = Training.fromJson(r);
-      print(r);
+
+//      final exerciseRes = await db.query('Exercise', where: 'training_id = ?', whereArgs: [training.id]);
+//      final targets = await db.query('Targets', where: 'Targets.exercise_id');
+//      training.activities.add(value)
+
       trainings.add(training);
+       
     }
 
     return trainings;
+  }
+
+  addTraining(Training training) async {
+    final db = await database;
+    await db.insert('Trainings', training.toMap());
+
+    final activities = training.activities;
+
+    for (final activity in activities) {
+      if (activity is Cardio) {
+        await addCardio(activity);
+      } else if (activity is Stretch) {
+        await addStretch(activity);
+      } else if (activity is Rest) {
+        await addRest(activity);
+      } else if (activity is Exercise) {
+
+      }
+    }
+  }
+
+  addCardio(Cardio cardio) async {
+    final db = await database;
+    await db.insert('Cardios', cardio.toMap());
+  }
+
+  addRest(Rest rest) async {
+    final db = await database;
+    await db.insert('Rests', rest.toMap());
+  }
+
+  addStretch(Stretch stretch) async {
+    final db = await database;
+    await db.insert('Stretches', stretch.toMap());
+  }
+
+  addExercise(Exercise exercise) async {
+    final db = await database;
+    await db.insert('Exercises', exercise.toMap());
+
+    exercise.targets.map((target) => db.insert('Targets', target.toMap()));
+    
+    for (final set in exercise.sets) {
+      if (set is RepsSet) {
+        await db.insert('RepsSets', set.toMap());
+      }
+    }
   }
 }

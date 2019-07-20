@@ -110,6 +110,7 @@ class TrainingSession extends StatelessWidget {
 class ActivityView extends StatelessWidget {
   final Activity activity;
   final Function onTap;
+
   ActivityView(this.activity, this.onTap);
 
   @override
@@ -134,6 +135,7 @@ class ActivityView extends StatelessWidget {
 
 class AddActivityView extends StatelessWidget {
   final TrainingSessionBloc bloc;
+
   AddActivityView(this.bloc);
 
   Widget activityTypeButton(Icon icon, Function onPressed) {
@@ -181,8 +183,11 @@ class AddActivityView extends StatelessWidget {
                       inMinutes: true,
                       onPressed: (context, title, duration) {
                         FocusScope.of(context).requestFocus(FocusNode());
-                        bloc.dispatch(
-                            AddActivityEvent(Cardio(title, duration)));
+                        bloc.dispatch(AddActivityEvent(Cardio(
+                          id: null,
+                          title: title,
+                          duration: duration,
+                        )));
                         Navigator.pop(context);
                       },
                     );
@@ -203,8 +208,11 @@ class AddActivityView extends StatelessWidget {
                       inMinutes: false,
                       onPressed: (context, title, duration) {
                         FocusScope.of(context).requestFocus(FocusNode());
-                        bloc.dispatch(
-                            AddActivityEvent(Stretch(title, duration)));
+                        bloc.dispatch(AddActivityEvent(Stretch(
+                          id: null,
+                          title: title,
+                          duration: duration,
+                        )));
                         Navigator.pop(context);
                       },
                     );
@@ -225,7 +233,11 @@ class AddActivityView extends StatelessWidget {
                       inMinutes: false,
                       onPressed: (context, title, duration) {
                         FocusScope.of(context).requestFocus(FocusNode());
-                        bloc.dispatch(AddActivityEvent(Rest(title, duration)));
+                        bloc.dispatch(AddActivityEvent(Rest(
+                          id: null,
+                          title: title,
+                          duration: duration,
+                        )));
                         Navigator.pop(context);
                       },
                     );

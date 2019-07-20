@@ -24,7 +24,7 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
   void initState() {
     if (widget.exercise == null) {
       isNewExercise = true;
-      exercise = Exercise(target: [], sets: [], title: 'title');
+      exercise = Exercise(targets: [], sets: [], title: 'title');
     } else {
       exercise = widget.exercise;
     }
@@ -33,7 +33,7 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
     super.initState();
   }
 
-  Widget targetTile(String title, bool isSelected, Function onPressed) {
+  Widget targetTile({String title, bool isSelected, Function onPressed}) {
     final mainColor = isSelected ? Colors.deepOrangeAccent : Colors.grey[300];
     return Padding(
       padding: const EdgeInsets.only(left: 2.0, right: 2.0),
@@ -61,7 +61,9 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
 
   @override
   Widget build(BuildContext context) {
-    final targets = ExerciseTarget.values;
+    final targets = ExerciseTargets.values.map((val) {
+      return ExerciseTarget(id: null, title: val.toString().split('.').last);
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -109,18 +111,19 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
                 scrollDirection: Axis.horizontal,
                 itemCount: targets.length,
                 itemBuilder: (context, index) {
+                  final isSelected = exercise.targets.length > 0 &&
+                      exercise.targets.contains(targets[index]);
                   return targetTile(
-                    targets[index].toString().split('.').last,
-                    exercise.target.length > 0 &&
-                        exercise.target.contains(targets[index]),
-                    () {
+                    title: targets[index].title,
+                    isSelected: isSelected,
+                    onPressed: () {
                       setState(() {
-                        if (exercise.target.contains(targets[index]))
-                          exercise.target.remove(targets[index]);
+                        if (exercise.targets.contains(targets[index]))
+                          exercise.targets.remove(targets[index]);
                         else
-                          exercise.target.add(targets[index]);
+                          exercise.targets.add(targets[index]);
                       });
-                    },
+                    }
                   );
                 },
               ),
