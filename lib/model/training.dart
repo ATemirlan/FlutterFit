@@ -4,6 +4,7 @@ class Training {
   final int id;
   String title;
   List<Activity> activities;
+
   Training({this.id, this.title, this.activities});
 
   factory Training.initial() {
@@ -15,12 +16,12 @@ class Training {
   }
 
   factory Training.fromJson(Map<String, dynamic> json) => Training(
-    id: json['id'],
-    title: json['title'],
-  );
+        id: json['id'],
+        title: json['title'],
+      );
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'title' : title,
-  };
+        'id': id,
+        'title': title,
+      };
 }

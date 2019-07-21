@@ -62,7 +62,7 @@ class _ExerciseComponentState extends State<ExerciseComponent> {
   @override
   Widget build(BuildContext context) {
     final targets = ExerciseTargets.values.map((val) {
-      return ExerciseTarget(id: null, title: val.toString().split('.').last);
+      return ExerciseTarget(title: val.toString().split('.').last);
     }).toList();
 
     return Scaffold(
