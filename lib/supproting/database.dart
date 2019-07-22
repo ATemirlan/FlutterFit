@@ -36,84 +36,91 @@ class DBProvider {
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT NOT NULL,'
             'duration REAL NOT NULL,'
-            'training_id INTEGER NOT NULL,'
-            'FOREIGN KEY(training_id) REFERENCES Trainings(id)'
+            'trainingId INTEGER NOT NULL,'
+            'FOREIGN KEY(trainingId) REFERENCES Trainings(id)'
             ')');
 
         db.execute('CREATE TABLE Rests('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT NOT NULL,'
             'duration REAL NOT NULL,'
-            'training_id INTEGER NOT NULL,'
-            'FOREIGN KEY(training_id) REFERENCES Trainings(id)'
+            'trainingId INTEGER NOT NULL,'
+            'FOREIGN KEY(trainingId) REFERENCES Trainings(id)'
             ')');
 
         db.execute('CREATE TABLE Stretches('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT NOT NULL,'
             'duration REAL NOT NULL,'
-            'training_id INTEGER NOT NULL,'
-            'FOREIGN KEY(training_id) REFERENCES Trainings(id)'
+            'trainingId INTEGER NOT NULL,'
+            'FOREIGN KEY(trainingId) REFERENCES Trainings(id)'
             ')');
 
         db.execute('CREATE TABLE Exercises('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT NOT NULL,'
-            'training_id INTEGER NOT NULL,'
-            'FOREIGN KEY(training_id) REFERENCES Trainings(id)'
+            'trainingId INTEGER NOT NULL,'
+            'FOREIGN KEY(trainingId) REFERENCES Trainings(id)'
             ')');
 
         db.execute('CREATE TABLE RepsSets('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'reps INTEGER NOT NULL,'
             'weight REAL NOT NULL,'
-            'exercise_id INTEGER NOT NULL,'
-            'FOREIGN KEY(exercise_id) REFERENCES Exercises(id)'
+            'exerciseId INTEGER NOT NULL,'
+            'FOREIGN KEY(exerciseId) REFERENCES Exercises(id)'
             ')');
 
         db.execute('CREATE TABLE TimeSets('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'time REAL NOT NULL,'
-            'exercise_id INTEGER NOT NULL,'
-            'FOREIGN KEY(exercise_id) REFERENCES Exercises(id)'
+            'exerciseId INTEGER NOT NULL,'
+            'FOREIGN KEY(exerciseId) REFERENCES Exercises(id)'
             ')');
 
         db.execute('CREATE TABLE Targets('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'target TEXT NOT NULL,'
-            'exercise_id INTEGER NOT NULL,'
-            'FOREIGN KEY(exercise_id) REFERENCES Exercises(id)'
+            'exerciseId INTEGER NOT NULL,'
+            'FOREIGN KEY(exerciseId) REFERENCES Exercises(id)'
             ')');
 
         db.execute('CREATE TABLE TrainingPlans('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'type TEXT NOT NULL,'
-            'training_id INTEGER, '
-            'cardio_id INTEGER, '
-            'rest_id INTEGER, '
-            'stretch_id INTEGER, '
-            'exercise_id INTEGER, '
-            'FOREIGN KEY(training_id) REFERENCES Trainings(id), '
-            'FOREIGN KEY(cardio_id) REFERENCES Cardios(id), '
-            'FOREIGN KEY(rest_id) REFERENCES Rests(id), '
-            'FOREIGN KEY(stretch_id) REFERENCES Stretches(id), '
-            'FOREIGN KEY(exercise_id) REFERENCES Exercises(id)'
+            'trainingId INTEGER, '
+            'cardioId INTEGER, '
+            'restId INTEGER, '
+            'stretchId INTEGER, '
+            'exerciseId INTEGER, '
+            'FOREIGN KEY(trainingId) REFERENCES Trainings(id), '
+            'FOREIGN KEY(cardioId) REFERENCES Cardios(id), '
+            'FOREIGN KEY(restId) REFERENCES Rests(id), '
+            'FOREIGN KEY(stretchId) REFERENCES Stretches(id), '
+            'FOREIGN KEY(exerciseId) REFERENCES Exercises(id)'
             ')');
       },
     );
   }
 
-  fetchTrainings() async {
+  Future<List<Training>> fetchTrainings() async {
     final db = await database;
-    var trainingsRes = await db.query('TrainingPlans');
 
-    if (trainingsRes.isEmpty) {
+    var idsRes = await db.rawQuery('SELECT DISTINCT trainingId FROM TrainingPlans');
+    var ids = idsRes.map((idRes) => idRes['trainingId']).toList();
+
+    var trainingPlans = await db.query('TrainingPlans');
+
+    if (trainingPlans.isEmpty) {
       return null;
     }
 
-    print(trainingsRes);
+    for (final plan in trainingPlans) {
+      final trainingId = plan['trainingId'];
 
-    return 1;
+    }
+
+    return null;
   }
 
   addTraining(Training training) async {
@@ -145,23 +152,23 @@ class DBProvider {
 
       switch (type) {
         case 'Cardio':
-          key = 'cardio_id';
+          key = 'cardioId';
           break;
         case 'Rest':
-          key = 'rest_id';
+          key = 'restId';
           break;
         case 'Stretch':
-          key = 'stretch_id';
+          key = 'stretchId';
           break;
         case 'Exercise':
-          key = 'exercise_id';
+          key = 'exerciseId';
           break;
       }
 
       await db.insert('TrainingPlans', {
         'id': null,
         'type': type,
-        'training_id': trainingId,
+        'trainingId': trainingId,
         key: value,
       });
     }
@@ -187,12 +194,17 @@ class DBProvider {
     final db = await database;
     await db.insert('Exercises', exercise.toMap(id));
 
-    exercise.targets.map((target) => db.insert('Targets', target.toMap()));
+    final res = await db.rawQuery('SELECT last_insert_rowid()');
+    final exerciseId = res.first['last_insert_rowid()'];
 
-    for (final set in exercise.sets) {
+    exercise.targets.map((target) async {
+      await db.insert('Targets', target.toMap(exerciseId));
+    });
+
+    exercise.sets.forEach((set) async {
       if (set is RepsSet) {
-        await db.insert('RepsSets', set.toMap());
+        await db.insert('RepsSets', set.toMap(exerciseId));
       }
-    }
+    });
   }
 }
