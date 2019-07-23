@@ -19,11 +19,10 @@ class Stretch implements Activity {
         duration: json['duration'],
       );
 
-  Map<String, dynamic> toMap(int trainingId) => {
+  Map<String, dynamic> toMap() => {
         'id': null,
         'title': title,
         'duration': duration,
-        'trainingId': trainingId,
       };
 }
 
@@ -39,11 +38,10 @@ class Rest implements Activity {
         duration: json['duration'],
       );
 
-  Map<String, dynamic> toMap(int trainingId) => {
+  Map<String, dynamic> toMap() => {
         'id': null,
         'title': title,
         'duration': duration,
-        'trainingId': trainingId,
       };
 }
 
@@ -59,11 +57,10 @@ class Cardio implements Activity {
         duration: json['duration'],
       );
 
-  Map<String, dynamic> toMap(int trainingId) => {
+  Map<String, dynamic> toMap() => {
         'id': null,
         'title': title,
         'duration': duration,
-        'trainingId': trainingId,
       };
 }
 
@@ -76,13 +73,13 @@ class Exercise implements Activity {
   Exercise({this.id, this.title, this.targets, this.sets});
 
   factory Exercise.fromJson(Map<String, dynamic> json) => Exercise(
+        id: json['id'],
         title: json['title'],
       );
 
-  Map<String, dynamic> toMap(int trainingId) => {
+  Map<String, dynamic> toMap() => {
         'id': null,
         'title': title,
-        'trainingId': trainingId,
       };
 }
 

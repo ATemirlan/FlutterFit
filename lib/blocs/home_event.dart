@@ -12,3 +12,5 @@ class DayPageViewChanged extends HomeEvent {
   final int index;
   DayPageViewChanged(this.index);
 }
+
+class FetchTrainingsEvent extends HomeEvent {}

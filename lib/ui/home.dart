@@ -22,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
       initialPage: homeBloc.currentState.currentDayIndex,
       keepPage: false,
     );
+    homeBloc.dispatch(FetchTrainingsEvent());
     super.initState();
   }
 
@@ -84,9 +85,19 @@ class _HomeScreenState extends State<HomeScreen> {
                       homeBloc.dispatch(DayPageViewChanged(index));
                     },
                     itemBuilder: (BuildContext context, int index) {
-                      return Container(
-                        child: Center(child: Text('')),
-                      );
+                      print('lengt: ${homeBloc.currentState.trainings.length}');
+                      if (homeBloc.currentState.trainings.length > 0) {
+                        return Container(
+                          child: Center(
+                            child: Text(
+                                '${homeBloc.currentState.trainings.length}'),
+                          ),
+                        );
+                      } else {
+                        return Container(
+                          child: Center(child: Text('')),
+                        );
+                      }
                     },
                   );
                 },

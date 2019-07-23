@@ -20,8 +20,7 @@ class _MainContainerState extends State<MainContainer>
   ];
 
   final containers = [
-//    HomeScreen(),
-    TrainingSession(),
+    HomeScreen(),
     Container(color: Colors.blue),
     Container(color: Colors.grey),
     Container(color: Colors.green),

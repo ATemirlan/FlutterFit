@@ -38,10 +38,7 @@ class TrainingSession extends StatelessWidget {
         body: BlocBuilder(
           bloc: bloc,
           builder: (context, state) {
-            DBProvider.db.fetchTrainings();
-
             final activities = bloc.currentState.training.activities;
-
             if (state is TrainingSessionActivityAdded) {
               Timer(
                   Duration(milliseconds: 100),
