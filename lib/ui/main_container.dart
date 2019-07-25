@@ -3,8 +3,8 @@ import 'package:flutter/cupertino.dart';
 import 'dart:io';
 import 'ios/ios_main.dart';
 import 'android/android_main.dart';
-import 'home.dart';
-import 'training_session.dart';
+import 'home/home.dart';
+import 'trainingSesssions/training_sessions_page.dart';
 
 class MainContainer extends StatefulWidget {
   @override
@@ -21,9 +21,9 @@ class _MainContainerState extends State<MainContainer>
 
   final containers = [
     HomeScreen(),
+    TrainingSessionsPage(),
     Container(color: Colors.blue),
-    Container(color: Colors.grey),
-    Container(color: Colors.green),
+    Container(color: Colors.blue),
   ];
 
   TabController tabController;
@@ -31,7 +31,7 @@ class _MainContainerState extends State<MainContainer>
   @override
   void initState() {
     super.initState();
-    tabController = TabController(length: 4, vsync: this);
+    tabController = TabController(length: 3, vsync: this);
   }
 
   @override

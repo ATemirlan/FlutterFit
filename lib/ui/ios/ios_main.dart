@@ -8,7 +8,7 @@ class IosHomePage extends StatelessWidget {
   final tabs;
   final containers;
 
-  final titles = ['May', 'Food', 'Settings'];
+  final titles = ['May', 'Training Session', 'Settings'];
   @override
   Widget build(BuildContext context) {
     return CupertinoTabScaffold(
@@ -18,7 +18,7 @@ class IosHomePage extends StatelessWidget {
           backgroundColor: Colors.white,
           items: [
             BottomNavigationBarItem(icon: Icon(Icons.home)),
-            BottomNavigationBarItem(icon: Icon(Icons.fastfood)),
+            BottomNavigationBarItem(icon: Icon(Icons.fitness_center)),
             BottomNavigationBarItem(icon: Icon(Icons.settings)),
           ],
         ),

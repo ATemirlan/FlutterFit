@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/supproting/app_router.dart';
 import 'package:reactive/supproting/utils.dart';
-import 'training_sessions_page.dart';
+import 'package:reactive/ui/trainingSesssions/training_sessions_page.dart';
 
 class HomeScreen extends StatefulWidget {
   @override

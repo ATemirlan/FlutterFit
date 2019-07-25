@@ -44,12 +44,6 @@ class DBProvider {
             'duration REAL NOT NULL'
             ')');
 
-        db.execute('CREATE TABLE Stretch('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'title TEXT NOT NULL,'
-            'duration REAL NOT NULL'
-            ')');
-
         db.execute('CREATE TABLE Exercise('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT NOT NULL'
@@ -82,11 +76,9 @@ class DBProvider {
             'type TEXT NOT NULL,'
             'cardioId INTEGER, '
             'restId INTEGER, '
-            'stretchId INTEGER, '
             'exerciseId INTEGER, '
             'FOREIGN KEY(cardioId) REFERENCES Cardio(id), '
             'FOREIGN KEY(restId) REFERENCES Rest(id), '
-            'FOREIGN KEY(stretchId) REFERENCES Stretch(id), '
             'FOREIGN KEY(exerciseId) REFERENCES Exercise(id)'
             ')');
 
@@ -111,13 +103,11 @@ class DBProvider {
 
     for (final training in trainings) {
       final cardios = await fetchCardio(training.id);
-      final stretches = await fetchStretch(training.id);
       final rests = await fetchRest(training.id);
       final exercises = await fetchExercise(training.id);
       List<Activity> allActivities = [];
 
       allActivities.addAll(cardios);
-      allActivities.addAll(stretches);
       allActivities.addAll(rests);
       allActivities.addAll(exercises);
       training.activities = allActivities;
@@ -128,13 +118,12 @@ class DBProvider {
 
   Future<bool> _canFetchActivity(String activity) async {
     final db = await database;
-    final count = (await db
-        .rawQuery('SELECT COUNT(*) FROM Activity WHERE type LIKE \'$activity\'')).toList();
+    final count = (await db.rawQuery(
+            'SELECT COUNT(*) FROM Activity WHERE type LIKE \'$activity\''))
+        .toList();
 
     final counter = count.first['COUNT(*)'];
-    print(activity);
-    print(counter);
-
+//    print('$activity: $counter');
     return counter > 0;
   }
 
@@ -144,7 +133,7 @@ class DBProvider {
     if (canFetch) {
       final db = await database;
       final cardiosJson = (await db.rawQuery(
-          'SELECT c.id, t.type, c.title, c.duration FROM TrainingPlans AS t '
+              'SELECT c.id, t.type, c.title, c.duration FROM TrainingPlans AS t '
               'INNER JOIN Activity AS a ON activityId = a.id '
               'INNER JOIN Cardio AS c ON a.cardioId = c.id '
               'WHERE t.trainingId = $trainingId AND t.type LIKE \'Cardio\''))
@@ -155,34 +144,17 @@ class DBProvider {
     }
   }
 
-  Future<List<Stretch>> fetchStretch(int trainingId) async {
-    final canFetch = await _canFetchActivity('Stretch');
-
-    if (canFetch) {
-      final db = await database;
-      final stretchesJson = (await db.rawQuery(
-          'SELECT s.id, t.type, s.title, s.duration FROM TrainingPlans AS t'
-              'INNER JOIN Activity AS a ON activityId = a.id '
-              'INNER JOIN Stretch AS s ON a.stretchId = s.id '
-              'WHERE t.trainingId = $trainingId AND t.type LIKE \'Stretch\''))
-          .toList();
-      return stretchesJson.map((json) => Stretch.fromJson(json)).toList();
-    } else {
-      return [];
-    }
-  }
-
   Future<List<Rest>> fetchRest(int trainingId) async {
     final canFetch = await _canFetchActivity('Rest');
 
     if (canFetch) {
       final db = await database;
-      final restsJson = (await db.rawQuery('select Rest.id, Rest.title, Rest.duration from TrainingPlans '
-          'INNER JOIN Activity ON TrainingPlans.activityId = Activity.id '
-          'INNER JOIN Rest ON restId = Rest.id '
-          'WHERE trainingId = $trainingId AND TrainingPlans.type LIKE \'Rest\''))
+      final restsJson = (await db.rawQuery(
+              'select Rest.id, Rest.title, Rest.duration from TrainingPlans '
+              'INNER JOIN Activity ON TrainingPlans.activityId = Activity.id '
+              'INNER JOIN Rest ON restId = Rest.id '
+              'WHERE trainingId = $trainingId AND TrainingPlans.type LIKE \'Rest\''))
           .toList();
-      print(restsJson);
       return restsJson.map((json) => Rest.fromJson(json)).toList();
     } else {
       return [];
@@ -194,12 +166,13 @@ class DBProvider {
     if (canFetch) {
       final db = await database;
       final exercisesJson = (await db.rawQuery(
-          'SELECT e.id, t.type, e.title FROM TrainingPlans AS t '
+              'SELECT e.id, t.type, e.title FROM TrainingPlans AS t '
               'INNER JOIN Activity AS a ON activityId = a.id '
               'INNER JOIN Exercise AS e ON a.exerciseId = e.id '
               'WHERE t.trainingId = $trainingId AND t.type LIKE \'Exercise\''))
           .toList();
-      final exercises = exercisesJson.map((json) => Exercise.fromJson(json)).toList();
+      final exercises =
+          exercisesJson.map((json) => Exercise.fromJson(json)).toList();
 
       for (var exercise in exercises) {
         final repsSetJson = await db.rawQuery(
@@ -247,9 +220,6 @@ class DBProvider {
     if (activity is Cardio) {
       type = 'Cardio';
       await addCardio(activity);
-    } else if (activity is Stretch) {
-      type = 'Stretch';
-      await addStretch(activity);
     } else if (activity is Rest) {
       type = 'Rest';
       await addRest(activity);
@@ -275,9 +245,6 @@ class DBProvider {
       case 'Rest':
         key = 'restId';
         break;
-      case 'Stretch':
-        key = 'stretchId';
-        break;
       case 'Exercise':
         key = 'exerciseId';
         break;
@@ -294,11 +261,6 @@ class DBProvider {
   addRest(Rest rest) async {
     final db = await database;
     await db.insert('Rest', rest.toMap());
-  }
-
-  addStretch(Stretch stretch) async {
-    final db = await database;
-    await db.insert('Stretch', stretch.toMap());
   }
 
   Future<int> addExercise(Exercise exercise) async {

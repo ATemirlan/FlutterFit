@@ -1,14 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:reactive/model/model.dart';
-import 'package:reactive/ui/training_sessions_page.dart';
-import 'package:reactive/ui/main_container.dart';
-import 'package:reactive/ui/exercise_component.dart';
+import 'package:reactive/ui/trainingSesssions/training_sessions_page.dart';
+import 'package:reactive/ui/trainingSesssions/add_training_session_page.dart';
+import 'package:reactive/ui/trainingSesssions/exercise_page.dart';
 import 'package:reactive/blocs/bloc.dart';
 
 class AppRoutes {
   static const homePage = '/homePage';
   static const trainingSessionPage = '/trainingSessionPage';
+  static const addExercisePage = '/addExercisePage';
 }
 
 class AppRouter {
@@ -19,10 +20,19 @@ class AppRouter {
     );
   }
 
-  static toAddExercisePage(BuildContext context, TrainingSessionBloc bloc, Exercise exercise) {
+  static toAddTrainingSessionPage({BuildContext context, Function(BuildContext context, Training training) onSaved}) {
     Navigator.push(
       context,
-      CupertinoPageRoute(builder: (context) => ExerciseComponent(bloc, exercise)),
+      CupertinoPageRoute(builder: (context) => AddTrainingSessionPage(onSaved)),
+    );
+  }
+
+  static toAddExercisePage(
+      {BuildContext context, Exercise exercise, Function onSave}) {
+    Navigator.push(
+      context,
+      CupertinoPageRoute(
+          builder: (context) => ExercisePage(exercise, onSave)),
     );
   }
 }

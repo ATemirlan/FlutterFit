@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 
-class TimeBasedActivityComponent extends StatefulWidget {
+class TimeBasedActivityModalPage extends StatefulWidget {
   final String title;
   final double basicDuration;
   final double step;
   final bool inMinutes;
   final Function(BuildContext context, String title, double duration) onPressed;
-  TimeBasedActivityComponent(
+  TimeBasedActivityModalPage(
       {this.title, this.basicDuration, this.step, this.inMinutes, this.onPressed});
 
   @override
-  _TimeBasedActivityComponentState createState() =>
-      _TimeBasedActivityComponentState();
+  _TimeBasedActivityModalPageState createState() =>
+      _TimeBasedActivityModalPageState();
 }
 
-class _TimeBasedActivityComponentState
-    extends State<TimeBasedActivityComponent> {
+class _TimeBasedActivityModalPageState
+    extends State<TimeBasedActivityModalPage> {
   double duration;
   String title ;
   TextEditingController controller;

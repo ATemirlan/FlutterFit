@@ -7,25 +7,6 @@ abstract class Activity {
   Activity(this.id, this.title);
 }
 
-class Stretch implements Activity {
-  final int id;
-  String title;
-  double duration;
-
-  Stretch({this.id, this.title, this.duration});
-
-  factory Stretch.fromJson(Map<String, dynamic> json) => Stretch(
-        title: json['title'],
-        duration: json['duration'],
-      );
-
-  Map<String, dynamic> toMap() => {
-        'id': null,
-        'title': title,
-        'duration': duration,
-      };
-}
-
 class Rest implements Activity {
   final int id;
   String title;
