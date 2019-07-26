@@ -4,7 +4,6 @@ import 'package:reactive/model/model.dart';
 import 'package:reactive/ui/trainingSesssions/training_sessions_page.dart';
 import 'package:reactive/ui/trainingSesssions/add_training_session_page.dart';
 import 'package:reactive/ui/trainingSesssions/exercise_page.dart';
-import 'package:reactive/blocs/bloc.dart';
 
 class AppRoutes {
   static const homePage = '/homePage';
@@ -20,7 +19,7 @@ class AppRouter {
     );
   }
 
-  static toAddTrainingSessionPage({BuildContext context, Function(BuildContext context, Training training) onSaved}) {
+  static toAddTrainingSessionPage({BuildContext context, Function(Training training) onSaved}) {
     Navigator.push(
       context,
       CupertinoPageRoute(builder: (context) => AddTrainingSessionPage(onSaved)),
@@ -29,6 +28,7 @@ class AppRouter {
 
   static toAddExercisePage(
       {BuildContext context, Exercise exercise, Function onSave}) {
+    print(exercise);
     Navigator.push(
       context,
       CupertinoPageRoute(

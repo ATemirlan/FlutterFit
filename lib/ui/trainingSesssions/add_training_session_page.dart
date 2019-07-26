@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/model.dart';
-import 'exercise_page.dart';
+import 'package:reactive/supproting/alert_controller.dart';
 import 'timebased_modal_page.dart';
 import 'package:reactive/supproting/app_router.dart';
-import 'package:reactive/supproting/database.dart';
 
 class AddTrainingSessionPage extends StatefulWidget {
-  final Function(BuildContext context, Training training) onSaved;
+  final Function(Training training) onSaved;
   AddTrainingSessionPage(this.onSaved);
 
   @override
@@ -40,7 +39,10 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
         actions: <Widget>[
           IconButton(
             icon: Icon(CupertinoIcons.check_mark),
-            onPressed: () => widget.onSaved(context, bloc.currentState.training),
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onSaved(bloc.currentState.training);
+            },
           )
         ],
       ),
@@ -66,9 +68,8 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                   exerciseTap: () => AppRouter.toAddExercisePage(
                     context: context,
                     exercise: null,
-                    onSave: () {
-                      print('try save');
-                    },
+                    onSave: (training) =>
+                        bloc.dispatch(AddActivityEvent(training)),
                   ),
                   cardioTap: () => showDialog(
                     context: context,
@@ -117,43 +118,25 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                   key: Key(activities[index].title),
                   direction: DismissDirection.endToStart,
                   confirmDismiss: (confirm) async {
-                    final res = await showDialog(
+                    final res = await AlertController.showDecision(
                       context: context,
-                      builder: (BuildContext context) {
-                        return AlertDialog(
-                          title: Text('Remove activity?'),
-                          actions: <Widget>[
-                            FlatButton(
-                              child: Text('Yes'),
-                              onPressed: () {
-                                bloc.dispatch(RemoveActivityEvent(activity));
-                                Navigator.of(context).pop();
-                                return true;
-                              },
-                            ),
-                            FlatButton(
-                              child: Text('No'),
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                                return false;
-                              },
-                            ),
-                          ],
-                        );
-                      },
+                      title: 'Remove set?',
                     );
-
+                    if (res) bloc.dispatch(RemoveActivityEvent(activity));
                     return res;
                   },
-                  child: ActivityView(activity, () {
-                    if (activity is Exercise) {
-                      AppRouter.toAddExercisePage(
-                        context: context,
-                        exercise: activity,
-                        onSave: () {},
-                      );
-                    }
-                  }),
+                  child: ActivityView(
+                    activity: activity,
+                    onTap: () {
+                      if (activity is Exercise) {
+                        AppRouter.toAddExercisePage(
+                          context: context,
+                          exercise: activity,
+                          onSave: (exercise) {},
+                        );
+                      }
+                    },
+                  ),
                 );
               }
             },
@@ -168,7 +151,7 @@ class ActivityView extends StatelessWidget {
   final Activity activity;
   final Function onTap;
 
-  ActivityView(this.activity, this.onTap);
+  ActivityView({this.activity, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -195,8 +178,7 @@ class AddActivityView extends StatelessWidget {
   final Function cardioTap;
   final Function restTap;
 
-  AddActivityView(
-      {this.exerciseTap, this.cardioTap, this.restTap});
+  AddActivityView({this.exerciseTap, this.cardioTap, this.restTap});
 
   Widget activityTypeButton({Icon icon, Function onPressed}) {
     return Container(

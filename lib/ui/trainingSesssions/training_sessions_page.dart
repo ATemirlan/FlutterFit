@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/app_router.dart';
 import 'package:reactive/blocs/bloc.dart';
-import 'add_training_session_page.dart';
 
 class TrainingSessionsPage extends StatefulWidget {
   @override
@@ -27,22 +26,20 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: Colors.grey,
       appBar: AppBar(
-        title: Text('Training sessions'),
+        title: Text('Your sessions'),
         elevation: 0.4,
         actions: <Widget>[
           IconButton(
             icon: Icon(Icons.add),
-            onPressed: () { AppRouter.toAddTrainingSessionPage(
-              context: context,
-              onSaved: (childContext, training) {
-                Navigator.of(childContext).pop();
-                bloc.dispatch(SaveTrainingSessionEvent(training));
-              }
-            ); },
+            onPressed: () {
+              AppRouter.toAddTrainingSessionPage(
+                context: context,
+                onSaved: (training) => bloc.dispatch(SaveTrainingSessionEvent(training)),
+              );
+            },
           )
         ],
       ),
@@ -57,7 +54,12 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
               itemBuilder: (_, index) {
                 return Container(
                   height: 44,
-                  child: Center(child: Text(trainings[index].title)),
+                  child: TrainingWidget(
+                    training: trainings[index],
+                    onTap: () {
+                      print('ola amigo');
+                    },
+                  ),
                 );
               },
             );
@@ -72,7 +74,7 @@ class TrainingWidget extends StatelessWidget {
   final Training training;
   final Function onTap;
 
-  TrainingWidget(this.training, this.onTap);
+  TrainingWidget({this.training, this.onTap});
 
   @override
   Widget build(BuildContext context) {

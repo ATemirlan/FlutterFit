@@ -123,7 +123,6 @@ class DBProvider {
         .toList();
 
     final counter = count.first['COUNT(*)'];
-//    print('$activity: $counter');
     return counter > 0;
   }
 

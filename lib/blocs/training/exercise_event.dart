@@ -40,18 +40,3 @@ class WeightChanged implements ExerciseEvent {
   final double step;
   WeightChanged(this.set, this.step);
 }
-
-
-//class NumberOfRepsDecremented implements ExerciseEvent {
-//  final Exercise exercise;
-//  final double step;
-//}
-//
-//class WeightIncremented implements ExerciseEvent {
-//  final Exercise exercise;
-//  final double step;
-//}
-//
-//class WeightDecremented implements ExerciseEvent {
-//
-//}

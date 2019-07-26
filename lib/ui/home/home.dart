@@ -85,7 +85,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       homeBloc.dispatch(DayPageViewChanged(index));
                     },
                     itemBuilder: (BuildContext context, int index) {
-                      print('lengt: ${homeBloc.currentState.trainings.length}');
                       if (homeBloc.currentState.trainings.length > 0) {
                         return Container(
                           child: Center(

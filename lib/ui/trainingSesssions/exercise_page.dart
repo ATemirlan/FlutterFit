@@ -3,9 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/blocs/bloc.dart';
+import 'package:reactive/supproting/alert_controller.dart';
 
 class ExercisePage extends StatefulWidget {
-  final Function onSave;
+  final Function(Exercise exercise) onSave;
   Exercise exercise;
   ExercisePage(this.exercise, this.onSave);
 
@@ -16,10 +17,7 @@ class ExercisePage extends StatefulWidget {
 class _ExercisePageState extends State<ExercisePage> {
   ExerciseBloc bloc = ExerciseBloc();
   TextEditingController controller;
-
   List<ExerciseTarget> targets;
-  double lastWeight = 50;
-  int lastReps = 8;
 
   @override
   void initState() {
@@ -56,13 +54,6 @@ class _ExercisePageState extends State<ExercisePage> {
     );
   }
 
-  void updateLastValues(RepsSet set, int index) {
-    if (index == bloc.currentState.exercise.sets.length - 1) {
-      lastWeight = set.weight;
-      lastReps = set.reps;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -81,7 +72,10 @@ class _ExercisePageState extends State<ExercisePage> {
         actions: <Widget>[
           IconButton(
             icon: Icon(CupertinoIcons.check_mark),
-            onPressed: () => widget.onSave,
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onSave(bloc.currentState.exercise);
+            },
           ),
         ],
       ),
@@ -125,8 +119,9 @@ class _ExercisePageState extends State<ExercisePage> {
                     itemCount: exercise.sets.length + 1,
                     itemBuilder: (context, index) {
                       if (index == exercise.sets.length) {
-                        ExerciseSet set =
-                            RepsSet(reps: lastReps, weight: lastWeight);
+                        ExerciseSet set = RepsSet(
+                            reps: bloc.currentState.lastReps,
+                            weight: bloc.currentState.lastWeight);
                         return AddSetComponent(
                           onTap: () => bloc.dispatch(SetAddedEvent(set)),
                         );
@@ -136,32 +131,11 @@ class _ExercisePageState extends State<ExercisePage> {
                           key: Key((set.weight + set.reps + index).toString()),
                           direction: DismissDirection.endToStart,
                           confirmDismiss: (_) async {
-                            final res = await showDialog(
+                            final res = await AlertController.showDecision(
                               context: context,
-                              builder: (BuildContext context) {
-                                return AlertDialog(
-                                  title: Text('Remove set?'),
-                                  actions: <Widget>[
-                                    FlatButton(
-                                      child: Text('Yes'),
-                                      onPressed: () {
-                                        bloc.dispatch(SetRemovedEvent(set));
-                                        Navigator.of(context).pop();
-                                        return true;
-                                      },
-                                    ),
-                                    FlatButton(
-                                      child: Text('No'),
-                                      onPressed: () {
-                                        Navigator.of(context).pop();
-                                        return false;
-                                      },
-                                    ),
-                                  ],
-                                );
-                              },
+                              title: 'Remove set?',
                             );
-
+                            if (res) bloc.dispatch(SetRemovedEvent(set));
                             return res;
                           },
                           child: SetComponent(

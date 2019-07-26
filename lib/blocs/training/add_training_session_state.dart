@@ -1,6 +1,5 @@
 import 'package:reactive/model/model.dart';
 
-
 class AddTrainingSessionState {
   final Training training;
   AddTrainingSessionState(this.training);

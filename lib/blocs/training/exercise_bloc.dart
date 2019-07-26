@@ -10,8 +10,6 @@ class ExerciseBloc extends Bloc<ExerciseEvent, ExerciseState> {
   Stream<ExerciseState> mapEventToState(
     ExerciseEvent event,
   ) async* {
-    print('Event happen $event');
-
     if (event is InitWithExercise) {
       yield currentState.copyWith(
         exercise: event.exercise,
@@ -43,12 +41,14 @@ class ExerciseBloc extends Bloc<ExerciseEvent, ExerciseState> {
       Exercise exercise = currentState.exercise;
       final index = exercise.sets.indexOf(event.set);
       (exercise.sets[index] as RepsSet).reps += event.step;
-      yield currentState.copyWith(exercise: exercise);
+      final lastReps = (exercise.sets[index] as RepsSet).reps;
+      yield currentState.copyWith(exercise: exercise, lastReps: lastReps);
     } else if (event is WeightChanged) {
       Exercise exercise = currentState.exercise;
       final index = exercise.sets.indexOf(event.set);
       (exercise.sets[index] as RepsSet).weight += event.step;
-      yield currentState.copyWith(exercise: exercise);
+      final lastWeight = (exercise.sets[index] as RepsSet).weight;
+      yield currentState.copyWith(exercise: exercise, lastWeight: lastWeight);
     }
   }
 }
