@@ -14,7 +14,22 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: MainContainer(),
       theme: ThemeData(
-        primaryColor: Colors.white,
+        appBarTheme: AppBarTheme(
+          color: Colors.white,
+          textTheme: TextTheme(
+            title: TextStyle(
+              color: Colors.black,
+            ),
+          ),
+          iconTheme: IconThemeData(
+            color: Colors.black,
+          ),
+        ),
+        cupertinoOverrideTheme: CupertinoThemeData(
+          textTheme: CupertinoTextThemeData(
+            primaryColor: Colors.black,
+          ),
+        ),
       ),
     );
   }

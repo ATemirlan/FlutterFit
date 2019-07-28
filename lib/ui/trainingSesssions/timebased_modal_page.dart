@@ -62,7 +62,6 @@ class _TimeBasedActivityModalPageState
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: CupertinoTextField(
-                style: TextStyle(fontSize: 22),
                 controller: controller,
                 textAlign: TextAlign.center,
                 placeholder: '${widget.title}',

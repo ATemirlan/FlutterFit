@@ -56,108 +56,110 @@ class _ExercisePageState extends State<ExercisePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0.0,
-        title: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: CupertinoTextField(
-            style: TextStyle(fontSize: 22),
-            controller: controller,
-            textAlign: TextAlign.center,
-            placeholder: 'title',
-            onChanged: (text) => bloc.dispatch(TitleChangedEvent(text)),
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
+      child: Scaffold(
+        appBar: AppBar(
+          elevation: 0.0,
+          title: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: CupertinoTextField(
+              controller: controller,
+              textAlign: TextAlign.center,
+              placeholder: 'title',
+              onChanged: (text) => bloc.dispatch(TitleChangedEvent(text)),
+            ),
           ),
+          actions: <Widget>[
+            IconButton(
+              icon: Icon(CupertinoIcons.check_mark),
+              onPressed: () {
+                Navigator.pop(context);
+                widget.onSave(bloc.currentState.exercise);
+              },
+            ),
+          ],
         ),
-        actions: <Widget>[
-          IconButton(
-            icon: Icon(CupertinoIcons.check_mark),
-            onPressed: () {
-              Navigator.pop(context);
-              widget.onSave(bloc.currentState.exercise);
-            },
-          ),
-        ],
-      ),
-      body: BlocBuilder(
-        bloc: bloc,
-        builder: (context, state) {
-          final exercise = bloc.currentState.exercise;
-          return Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16.0),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                SizedBox(height: 8.0),
-                Container(
-                  height: 34.0,
-                  child: ListView.builder(
-                    key: Key('Targets'),
-                    scrollDirection: Axis.horizontal,
-                    itemCount: targets.length,
-                    itemBuilder: (context, index) {
-                      return targetTile(
-                        title: targets[index].title,
-                        isSelected: bloc.currentState.exercise.targets
-                            .contains(targets[index]),
-                        onPressed: () {
-                          bloc.dispatch(TargetTapEvent(targets[index]));
-                        },
-                      );
-                    },
-                  ),
-                ),
-                SizedBox(height: 8.0),
-                Expanded(
-                  child: ListView.builder(
-                    key: Key('Sets'),
-                    scrollDirection: Axis.vertical,
-                    itemCount: exercise.sets.length + 1,
-                    itemBuilder: (context, index) {
-                      if (index == exercise.sets.length) {
-                        ExerciseSet set = RepsSet(
-                            reps: bloc.currentState.lastReps,
-                            weight: bloc.currentState.lastWeight);
-                        return AddSetComponent(
-                          onTap: () => bloc.dispatch(SetAddedEvent(set)),
-                        );
-                      } else {
-                        RepsSet set = exercise.sets[index];
-                        return Dismissible(
-                          key: Key((set.weight + set.reps + index).toString()),
-                          direction: DismissDirection.endToStart,
-                          confirmDismiss: (_) async {
-                            final res = await AlertController.showDecision(
-                              context: context,
-                              title: 'Remove set?',
-                            );
-                            if (res) bloc.dispatch(SetRemovedEvent(set));
-                            return res;
+        body: BlocBuilder(
+          bloc: bloc,
+          builder: (context, state) {
+            final exercise = bloc.currentState.exercise;
+            return Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16.0),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  SizedBox(height: 8.0),
+                  Container(
+                    height: 34.0,
+                    child: ListView.builder(
+                      key: Key('Targets'),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: targets.length,
+                      itemBuilder: (context, index) {
+                        return targetTile(
+                          title: targets[index].title,
+                          isSelected: bloc.currentState.exercise.targets
+                              .contains(targets[index]),
+                          onPressed: () {
+                            bloc.dispatch(TargetTapEvent(targets[index]));
                           },
-                          child: SetComponent(
-                            set: set,
-                            incrementReps: () =>
-                                bloc.dispatch(RepsChanged(set, 1)),
-                            decrementReps: () =>
-                                bloc.dispatch(RepsChanged(set, -1)),
-                            incrementWeight: () =>
-                                bloc.dispatch(WeightChanged(set, 10.0)),
-                            decrementWeight: () =>
-                                bloc.dispatch(WeightChanged(set, -10.0)),
-                          ),
                         );
-                      }
-                    },
+                      },
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                  SizedBox(height: 8.0),
+                  Expanded(
+                    child: ListView.builder(
+                      key: Key('Sets'),
+                      scrollDirection: Axis.vertical,
+                      itemCount: exercise.sets.length + 1,
+                      itemBuilder: (context, index) {
+                        if (index == exercise.sets.length) {
+                          ExerciseSet set = RepsSet(
+                              reps: bloc.currentState.lastReps,
+                              weight: bloc.currentState.lastWeight);
+                          return AddSetComponent(
+                            onTap: () => bloc.dispatch(SetAddedEvent(set)),
+                          );
+                        } else {
+                          RepsSet set = exercise.sets[index];
+                          return Dismissible(
+                            key: Key((set.weight + set.reps + index).toString()),
+                            direction: DismissDirection.endToStart,
+                            confirmDismiss: (_) async {
+                              final res = await AlertController.showDecision(
+                                context: context,
+                                title: 'Remove set?',
+                              );
+                              if (res) bloc.dispatch(SetRemovedEvent(set));
+                              return res;
+                            },
+                            child: SetComponent(
+                              set: set,
+                              incrementReps: () =>
+                                  bloc.dispatch(RepsChanged(set, 1)),
+                              decrementReps: () =>
+                                  bloc.dispatch(RepsChanged(set, -1)),
+                              incrementWeight: () =>
+                                  bloc.dispatch(WeightChanged(set, 10.0)),
+                              decrementWeight: () =>
+                                  bloc.dispatch(WeightChanged(set, -10.0)),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

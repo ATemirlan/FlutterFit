@@ -18,6 +18,7 @@ class AddTrainingSessionPage extends StatefulWidget {
 class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
   AddTrainingSessionBloc bloc = AddTrainingSessionBloc();
   ScrollController controller = ScrollController();
+  TextEditingController textFieldController = TextEditingController(text: 'Title');
 
   @override
   void dispose() {
@@ -27,121 +28,124 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0.4,
-        title: CupertinoTextField(
-          placeholder: 'Title',
-          textAlign: TextAlign.center,
-          onChanged: (text) =>
-              bloc.dispatch(TrainingSessionTitleChangedEvent(text)),
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
+      child: Scaffold(
+        appBar: AppBar(
+          elevation: 0.4,
+          title: CupertinoTextField(
+            controller: textFieldController,
+            textAlign: TextAlign.center,
+            onChanged: (text) =>
+                bloc.dispatch(TrainingSessionTitleChangedEvent(text)),
+          ),
+          actions: <Widget>[
+            IconButton(
+              icon: Icon(CupertinoIcons.check_mark),
+              onPressed: () {
+                Navigator.pop(context);
+                widget.onSaved(bloc.currentState.training);
+              },
+            )
+          ],
         ),
-        actions: <Widget>[
-          IconButton(
-            icon: Icon(CupertinoIcons.check_mark),
-            onPressed: () {
-              Navigator.pop(context);
-              widget.onSaved(bloc.currentState.training);
-            },
-          )
-        ],
-      ),
-      body: BlocBuilder(
-        bloc: bloc,
-        builder: (context, state) {
-          final activities = bloc.currentState.training.activities;
+        body: BlocBuilder(
+          bloc: bloc,
+          builder: (context, state) {
+            final activities = bloc.currentState.training.activities;
 
-          if (state is ActivityAdded) {
-            Timer(
-                Duration(milliseconds: 100),
-                () => controller.animateTo(controller.position.maxScrollExtent,
-                    duration: Duration(milliseconds: 200),
-                    curve: Curves.linear));
-          }
+            if (state is ActivityAdded) {
+              Timer(
+                  Duration(milliseconds: 100),
+                  () => controller.animateTo(controller.position.maxScrollExtent,
+                      duration: Duration(milliseconds: 200),
+                      curve: Curves.linear));
+            }
 
-          return ListView.builder(
-            controller: controller,
-            itemCount: activities.length + 1,
-            itemBuilder: (context, index) {
-              if (index == activities.length) {
-                return AddActivityView(
-                  exerciseTap: () => AppRouter.toAddExercisePage(
-                    context: context,
-                    exercise: null,
-                    onSave: (training) =>
-                        bloc.dispatch(AddActivityEvent(training)),
-                  ),
-                  cardioTap: () => showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return TimeBasedActivityModalPage(
-                        title: 'Cardio',
-                        basicDuration: 10,
-                        step: 0.5,
-                        inMinutes: true,
-                        onPressed: (context, title, duration) {
-                          FocusScope.of(context).requestFocus(FocusNode());
-                          bloc.dispatch(AddActivityEvent(Cardio(
-                            id: null,
-                            title: title,
-                            duration: duration,
-                          )));
-                          Navigator.pop(context);
-                        },
-                      );
-                    },
-                  ),
-                  restTap: () => showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return TimeBasedActivityModalPage(
-                        title: 'Rest',
-                        basicDuration: 60,
-                        step: 10,
-                        inMinutes: false,
-                        onPressed: (context, title, duration) {
-                          FocusScope.of(context).requestFocus(FocusNode());
-                          bloc.dispatch(AddActivityEvent(Rest(
-                            id: null,
-                            title: title,
-                            duration: duration,
-                          )));
-                          Navigator.pop(context);
-                        },
-                      );
-                    },
-                  ),
-                );
-              } else {
-                final activity = activities[index];
-                return Dismissible(
-                  key: Key(activities[index].title),
-                  direction: DismissDirection.endToStart,
-                  confirmDismiss: (confirm) async {
-                    final res = await AlertController.showDecision(
+            return ListView.builder(
+              controller: controller,
+              itemCount: activities.length + 1,
+              itemBuilder: (context, index) {
+                if (index == activities.length) {
+                  return AddActivityView(
+                    exerciseTap: () => AppRouter.toAddExercisePage(
                       context: context,
-                      title: 'Remove set?',
-                    );
-                    if (res) bloc.dispatch(RemoveActivityEvent(activity));
-                    return res;
-                  },
-                  child: ActivityView(
-                    activity: activity,
-                    onTap: () {
-                      if (activity is Exercise) {
-                        AppRouter.toAddExercisePage(
-                          context: context,
-                          exercise: activity,
-                          onSave: (exercise) {},
+                      exercise: null,
+                      onSave: (training) =>
+                          bloc.dispatch(AddActivityEvent(training)),
+                    ),
+                    cardioTap: () => showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return TimeBasedActivityModalPage(
+                          title: 'Cardio',
+                          basicDuration: 10,
+                          step: 0.5,
+                          inMinutes: true,
+                          onPressed: (context, title, duration) {
+                            FocusScope.of(context).requestFocus(FocusNode());
+                            bloc.dispatch(AddActivityEvent(Cardio(
+                              id: null,
+                              title: title,
+                              duration: duration,
+                            )));
+                            Navigator.pop(context);
+                          },
                         );
-                      }
+                      },
+                    ),
+                    restTap: () => showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return TimeBasedActivityModalPage(
+                          title: 'Rest',
+                          basicDuration: 60,
+                          step: 10,
+                          inMinutes: false,
+                          onPressed: (context, title, duration) {
+                            FocusScope.of(context).requestFocus(FocusNode());
+                            bloc.dispatch(AddActivityEvent(Rest(
+                              id: null,
+                              title: title,
+                              duration: duration,
+                            )));
+                            Navigator.pop(context);
+                          },
+                        );
+                      },
+                    ),
+                  );
+                } else {
+                  final activity = activities[index];
+                  return Dismissible(
+                    key: Key(activities[index].title),
+                    direction: DismissDirection.endToStart,
+                    confirmDismiss: (confirm) async {
+                      final res = await AlertController.showDecision(
+                        context: context,
+                        title: 'Remove set?',
+                      );
+                      if (res) bloc.dispatch(RemoveActivityEvent(activity));
+                      return res;
                     },
-                  ),
-                );
-              }
-            },
-          );
-        },
+                    child: ActivityView(
+                      activity: activity,
+                      onTap: () {
+                        if (activity is Exercise) {
+                          AppRouter.toAddExercisePage(
+                            context: context,
+                            exercise: activity,
+                            onSave: (exercise) {},
+                          );
+                        }
+                      },
+                    ),
+                  );
+                }
+              },
+            );
+          },
+        ),
       ),
     );
   }

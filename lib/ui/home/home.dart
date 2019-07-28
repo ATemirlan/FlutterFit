@@ -40,12 +40,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   '${Utils.readableDateFrom(homeBloc.currentState.date)}');
             },
           ),
-          actions: <Widget>[
-            IconButton(
-              icon: Icon(Icons.fitness_center),
-              onPressed: () => AppRouter.toTrainingSessionsPage(context),
-            )
-          ],
         ),
         body: Column(
           children: <Widget>[
