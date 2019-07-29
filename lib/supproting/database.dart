@@ -66,7 +66,7 @@ class DBProvider {
 
         db.execute('CREATE TABLE Target('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'target TEXT NOT NULL,'
+            'title TEXT NOT NULL,'
             'exerciseId INTEGER NOT NULL,'
             'FOREIGN KEY(exerciseId) REFERENCES Exercise(id)'
             ')');
@@ -170,6 +170,7 @@ class DBProvider {
               'INNER JOIN Exercise AS e ON a.exerciseId = e.id '
               'WHERE t.trainingId = $trainingId AND t.type LIKE \'Exercise\''))
           .toList();
+
       final exercises =
           exercisesJson.map((json) => Exercise.fromJson(json)).toList();
 
@@ -181,7 +182,12 @@ class DBProvider {
 
         final targetJson = await db
             .rawQuery('SELECT * FROM Target WHERE exerciseId = ${exercise.id}');
-        final targets = targetJson.map((json) => ExerciseTarget.fromJson(json));
+
+        List<ExerciseTarget> targets = [];
+        targetJson.forEach((json) {
+          targets.add(ExerciseTarget.fromJson(json));
+        });
+
         exercise.targets = targets;
       }
 
@@ -269,7 +275,7 @@ class DBProvider {
     final res = await db.rawQuery('SELECT last_insert_rowid()');
     final exerciseId = res.first['last_insert_rowid()'];
 
-    exercise.targets.map((target) async {
+    exercise.targets.forEach((target) async {
       await db.insert('Target', target.toMap(exerciseId));
     });
 

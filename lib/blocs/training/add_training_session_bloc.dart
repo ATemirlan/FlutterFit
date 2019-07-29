@@ -19,7 +19,6 @@ class AddTrainingSessionBloc
     } else if (event is AddActivityEvent) {
       final training = currentState.training;
       training.activities.add(event.activity);
-      print(training.activities);
       yield ActivityAdded(training: training);
     } else if (event is RemoveActivityEvent) {
       final training = currentState.training;

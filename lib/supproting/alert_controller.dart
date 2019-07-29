@@ -31,4 +31,20 @@ class AlertController {
 
     return res;
   }
+
+  static showError({BuildContext context, String error}) {
+    showDialog(context: context, builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(error),
+        actions: <Widget>[
+          FlatButton(
+            child: Text('OK'),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      );
+    });
+  }
 }

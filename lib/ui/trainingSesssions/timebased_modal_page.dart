@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:reactive/model/model.dart';
 
 class TimeBasedActivityModalPage extends StatefulWidget {
+  final Activity activity;
   final String title;
   final double basicDuration;
   final double step;
   final bool inMinutes;
-  final Function(BuildContext context, String title, double duration) onPressed;
-  TimeBasedActivityModalPage(
-      {this.title, this.basicDuration, this.step, this.inMinutes, this.onPressed});
+
+  final Function(BuildContext context, String title, double duration) onSave;
+//  final Function(BuildContext context, Activity activity) onUpdate;
+
+  TimeBasedActivityModalPage({
+    this.activity,
+    this.title,
+    this.basicDuration,
+    this.step,
+    this.inMinutes,
+    this.onSave,
+//    this.onUpdate,
+  });
 
   @override
   _TimeBasedActivityModalPageState createState() =>
@@ -18,14 +30,15 @@ class TimeBasedActivityModalPage extends StatefulWidget {
 class _TimeBasedActivityModalPageState
     extends State<TimeBasedActivityModalPage> {
   double duration;
-  String title ;
+  String title;
   TextEditingController controller;
 
   @override
   void initState() {
+    title = widget.title;
     duration = widget.basicDuration;
     controller = TextEditingController(text: widget.title);
-    title = widget.title;
+
     super.initState();
   }
 
@@ -84,7 +97,8 @@ class _TimeBasedActivityModalPageState
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.0)),
                 color: Colors.deepOrangeAccent,
-                onPressed: () => widget.onPressed(context, title, widget.inMinutes ? duration * 60.0 : duration),
+                onPressed: () => widget.onSave(context, title,
+                    widget.inMinutes ? duration * 60.0 : duration),
                 child: Text('add'),
               ),
             ),

@@ -14,7 +14,7 @@ class ExerciseState {
     return ExerciseState(
       exercise: Exercise(
         id: null,
-        title: 'title',
+        title: null,
         sets: [],
         targets: [],
       ),

@@ -70,15 +70,23 @@ class ExerciseTarget {
 
   ExerciseTarget({this.id, this.title});
 
-  factory ExerciseTarget.fromJson(Map<String, dynamic> json) => ExerciseTarget(
-        title: json['title'],
-      );
+  factory ExerciseTarget.fromJson(Map<String, dynamic> json)  {
+    return ExerciseTarget(
+      id: json['id'],
+      title: json['title'],
+    );
+  }
 
   Map<String, dynamic> toMap(int exerciseId) => {
         'id': null,
         'title': title,
         'exerciseId': exerciseId,
       };
+
+  @override
+  bool operator ==(other) {
+    return this.title == other.title;
+  }
 }
 
 abstract class ExerciseSet {}

@@ -19,10 +19,10 @@ class AppRouter {
     );
   }
 
-  static toAddTrainingSessionPage({BuildContext context, Function(Training training) onSaved}) {
+  static toAddTrainingSessionPage({BuildContext context, Training training, Function(Training training) onSaved}) {
     Navigator.push(
       context,
-      CupertinoPageRoute(builder: (context) => AddTrainingSessionPage(onSaved)),
+      CupertinoPageRoute(builder: (context) => AddTrainingSessionPage(training, onSaved)),
     );
   }
 
@@ -35,4 +35,5 @@ class AppRouter {
           builder: (context) => ExercisePage(exercise, onSave)),
     );
   }
+
 }

@@ -22,8 +22,6 @@ class _ExercisePageState extends State<ExercisePage> {
   @override
   void initState() {
     bloc.dispatch(InitWithExercise(widget.exercise));
-    controller =
-        TextEditingController(text: '${bloc.currentState.exercise.title}');
     targets = ExerciseTargets.values.map((val) {
       return ExerciseTarget(title: val.toString().split('.').last);
     }).toList();
@@ -56,35 +54,42 @@ class _ExercisePageState extends State<ExercisePage> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
-      child: Scaffold(
-        appBar: AppBar(
-          elevation: 0.0,
-          title: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: CupertinoTextField(
-              controller: controller,
-              textAlign: TextAlign.center,
-              placeholder: 'title',
-              onChanged: (text) => bloc.dispatch(TitleChangedEvent(text)),
+    return BlocBuilder(
+      bloc: bloc,
+      builder: (context, state) {
+        return GestureDetector(
+          onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
+          child: Scaffold(
+            appBar: AppBar(
+              elevation: 0.0,
+              title: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: CupertinoTextField(
+                  controller: TextEditingController(
+                      text: bloc.currentState.exercise.title),
+                  textAlign: TextAlign.center,
+                  placeholder: 'Title',
+                  onChanged: (text) => bloc.dispatch(TitleChangedEvent(text)),
+                ),
+              ),
+              actions: <Widget>[
+                IconButton(
+                  icon: Icon(CupertinoIcons.check_mark),
+                  onPressed: () {
+                    if (bloc.currentState.exercise.title != null) {
+                      Navigator.pop(context);
+                      widget.onSave(bloc.currentState.exercise);
+                    } else {
+                      AlertController.showError(
+                        context: context,
+                        error: 'Exercise title cannot be empty',
+                      );
+                    }
+                  },
+                ),
+              ],
             ),
-          ),
-          actions: <Widget>[
-            IconButton(
-              icon: Icon(CupertinoIcons.check_mark),
-              onPressed: () {
-                Navigator.pop(context);
-                widget.onSave(bloc.currentState.exercise);
-              },
-            ),
-          ],
-        ),
-        body: BlocBuilder(
-          bloc: bloc,
-          builder: (context, state) {
-            final exercise = bloc.currentState.exercise;
-            return Container(
+            body: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16.0),
@@ -105,9 +110,7 @@ class _ExercisePageState extends State<ExercisePage> {
                           title: targets[index].title,
                           isSelected: bloc.currentState.exercise.targets
                               .contains(targets[index]),
-                          onPressed: () {
-                            bloc.dispatch(TargetTapEvent(targets[index]));
-                          },
+                          onPressed: () => bloc.dispatch(TargetTapEvent(targets[index])),
                         );
                       },
                     ),
@@ -117,9 +120,9 @@ class _ExercisePageState extends State<ExercisePage> {
                     child: ListView.builder(
                       key: Key('Sets'),
                       scrollDirection: Axis.vertical,
-                      itemCount: exercise.sets.length + 1,
+                      itemCount: bloc.currentState.exercise.sets.length + 1,
                       itemBuilder: (context, index) {
-                        if (index == exercise.sets.length) {
+                        if (index == bloc.currentState.exercise.sets.length) {
                           ExerciseSet set = RepsSet(
                               reps: bloc.currentState.lastReps,
                               weight: bloc.currentState.lastWeight);
@@ -127,9 +130,10 @@ class _ExercisePageState extends State<ExercisePage> {
                             onTap: () => bloc.dispatch(SetAddedEvent(set)),
                           );
                         } else {
-                          RepsSet set = exercise.sets[index];
+                          RepsSet set = bloc.currentState.exercise.sets[index];
                           return Dismissible(
-                            key: Key((set.weight + set.reps + index).toString()),
+                            key:
+                                Key((set.weight + set.reps + index).toString()),
                             direction: DismissDirection.endToStart,
                             confirmDismiss: (_) async {
                               final res = await AlertController.showDecision(
@@ -157,10 +161,10 @@ class _ExercisePageState extends State<ExercisePage> {
                   ),
                 ],
               ),
-            );
-          },
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

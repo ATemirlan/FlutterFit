@@ -37,7 +37,8 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
             onPressed: () {
               AppRouter.toAddTrainingSessionPage(
                 context: context,
-                onSaved: (training) => bloc.dispatch(SaveTrainingSessionEvent(training)),
+                onSaved: (training) =>
+                    bloc.dispatch(SaveTrainingSessionEvent(training)),
               );
             },
           )
@@ -56,9 +57,13 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
                   height: 44,
                   child: TrainingWidget(
                     training: trainings[index],
-                    onTap: () {
-                      print('ola amigo');
-                    },
+                    onTap: () => AppRouter.toAddTrainingSessionPage(
+                      context: context,
+                      training: trainings[index],
+                      onSaved: (newTraining) {
+                        print('should be updated');
+                      },
+                    ),
                   ),
                 );
               },

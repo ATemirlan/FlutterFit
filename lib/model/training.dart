@@ -10,7 +10,7 @@ class Training {
   factory Training.initial() {
     return Training(
       id: null,
-      title: 'title',
+      title: null,
       activities: [],
     );
   }

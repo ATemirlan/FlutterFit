@@ -9,7 +9,8 @@ import 'package:reactive/supproting/app_router.dart';
 
 class AddTrainingSessionPage extends StatefulWidget {
   final Function(Training training) onSaved;
-  AddTrainingSessionPage(this.onSaved);
+  Training training;
+  AddTrainingSessionPage(this.training, this.onSaved);
 
   @override
   _AddTrainingSessionPageState createState() => _AddTrainingSessionPageState();
@@ -18,7 +19,14 @@ class AddTrainingSessionPage extends StatefulWidget {
 class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
   AddTrainingSessionBloc bloc = AddTrainingSessionBloc();
   ScrollController controller = ScrollController();
-  TextEditingController textFieldController = TextEditingController(text: 'Title');
+
+  @override
+  void initState() {
+    if (widget.training != null) {
+      bloc.dispatch(InitAddTrainingSessionEvent(widget.training));
+    }
+    super.initState();
+  }
 
   @override
   void dispose() {
@@ -28,41 +36,46 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
-      child: Scaffold(
-        appBar: AppBar(
-          elevation: 0.4,
-          title: CupertinoTextField(
-            controller: textFieldController,
-            textAlign: TextAlign.center,
-            onChanged: (text) =>
-                bloc.dispatch(TrainingSessionTitleChangedEvent(text)),
-          ),
-          actions: <Widget>[
-            IconButton(
-              icon: Icon(CupertinoIcons.check_mark),
-              onPressed: () {
-                Navigator.pop(context);
-                widget.onSaved(bloc.currentState.training);
-              },
-            )
-          ],
-        ),
-        body: BlocBuilder(
-          bloc: bloc,
-          builder: (context, state) {
-            final activities = bloc.currentState.training.activities;
+    return BlocBuilder(
+      bloc: bloc,
+      builder: (context, state) {
+        final activities = bloc.currentState.training.activities;
+        print(activities);
+        if (state is ActivityAdded) {
+          Timer(
+              Duration(milliseconds: 100),
+              () => controller.animateTo(controller.position.maxScrollExtent,
+                  duration: Duration(milliseconds: 200), curve: Curves.linear));
+        }
 
-            if (state is ActivityAdded) {
-              Timer(
-                  Duration(milliseconds: 100),
-                  () => controller.animateTo(controller.position.maxScrollExtent,
-                      duration: Duration(milliseconds: 200),
-                      curve: Curves.linear));
-            }
-
-            return ListView.builder(
+        return GestureDetector(
+          onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
+          child: Scaffold(
+            appBar: AppBar(
+              elevation: 0.4,
+              title: CupertinoTextField(
+                controller: TextEditingController(text: bloc.currentState.training.title),
+                textAlign: TextAlign.center,
+                placeholder: 'Title',
+                onChanged: (text) =>
+                    bloc.dispatch(TrainingSessionTitleChangedEvent(text)),
+              ),
+              actions: <Widget>[
+                IconButton(
+                  icon: Icon(CupertinoIcons.check_mark),
+                  onPressed: () {
+                    if (bloc.currentState.training.title != null) {
+                      Navigator.pop(context);
+                      widget.onSaved(bloc.currentState.training);
+                    } else {
+                      AlertController.showError(
+                          context: context, error: 'Title cannot be empty');
+                    }
+                  },
+                )
+              ],
+            ),
+            body: ListView.builder(
               controller: controller,
               itemCount: activities.length + 1,
               itemBuilder: (context, index) {
@@ -82,7 +95,7 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                           basicDuration: 10,
                           step: 0.5,
                           inMinutes: true,
-                          onPressed: (context, title, duration) {
+                          onSave: (context, title, duration) {
                             FocusScope.of(context).requestFocus(FocusNode());
                             bloc.dispatch(AddActivityEvent(Cardio(
                               id: null,
@@ -102,7 +115,7 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                           basicDuration: 60,
                           step: 10,
                           inMinutes: false,
-                          onPressed: (context, title, duration) {
+                          onSave: (context, title, duration) {
                             FocusScope.of(context).requestFocus(FocusNode());
                             bloc.dispatch(AddActivityEvent(Rest(
                               id: null,
@@ -143,10 +156,10 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                   );
                 }
               },
-            );
-          },
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
