@@ -6,10 +6,8 @@ import 'package:reactive/supproting/database.dart';
 
 class TrainingSessionBloc
     extends Bloc<TrainingSessionEvent, TrainingSessionState> {
-
   @override
-  TrainingSessionState get initialState =>
-      TrainingSessionState(trainings: []);
+  TrainingSessionState get initialState => TrainingSessionState(trainings: []);
 
   @override
   Stream<TrainingSessionState> mapEventToState(
@@ -23,15 +21,11 @@ class TrainingSessionBloc
       trainings.add(event.training);
       yield TrainingSessionState(trainings: trainings);
     } else if (event is DeleteTrainingEvent) {
-      final trainings = currentState.trainings;
-      trainings.remove(event.training);
-      yield TrainingSessionState(trainings: trainings);
-    } else if (event is ChangeTrainingEvent) {
-      final trainings = currentState.trainings;
-      final index = trainings.indexOf(event.training);
-      trainings.removeAt(index);
-      trainings.insert(index, event.changedTraining);
-      yield TrainingSessionState(trainings: trainings);
+      await DBProvider.db.deleteTraining(event.training);
+      dispatch(FetchTrainingsFromDatabase());
+    } else if (event is UpdateTrainingEvent) {
+      await DBProvider.db.updateTraining(event.training);
+      dispatch(FetchTrainingsFromDatabase());
     } else if (event is SaveTrainingSessionEvent) {
       DBProvider.db.addTraining(event.training);
       dispatch(FetchTrainingsFromDatabase());

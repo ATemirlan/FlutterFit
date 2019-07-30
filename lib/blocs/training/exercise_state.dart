@@ -24,11 +24,12 @@ class ExerciseState {
     );
   }
 
-  ExerciseState copyWith(
-      {Exercise exercise,
-      bool isNewExercise,
-      double lastWeight,
-      int lastReps}) {
+  ExerciseState copyWith({
+    Exercise exercise,
+    bool isNewExercise,
+    double lastWeight,
+    int lastReps,
+  }) {
     return ExerciseState(
       exercise: exercise ?? this.exercise,
       isNewExercise: isNewExercise ?? this.isNewExercise,

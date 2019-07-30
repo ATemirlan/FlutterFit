@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/app_router.dart';
 import 'package:reactive/blocs/bloc.dart';
+import 'package:reactive/supproting/alert_controller.dart';
 
 class TrainingSessionsPage extends StatefulWidget {
   @override
@@ -50,19 +51,32 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
           bloc: bloc,
           builder: (context, state) {
             final trainings = bloc.currentState.trainings;
+
             return ListView.builder(
               itemCount: trainings.length,
               itemBuilder: (_, index) {
-                return Container(
-                  height: 44,
-                  child: TrainingWidget(
-                    training: trainings[index],
-                    onTap: () => AppRouter.toAddTrainingSessionPage(
+                return Dismissible(
+                  key: Key('${trainings[index].id}'),
+                  direction: DismissDirection.endToStart,
+                  confirmDismiss: (_) async {
+                    final res = await AlertController.showDecision(
                       context: context,
+                      title: 'Remove training?',
+                    );
+                    if (res) bloc.dispatch(DeleteTrainingEvent(trainings[index]));
+                    return res;
+                  },
+                  child: Container(
+                    height: 60,
+                    child: TrainingWidget(
                       training: trainings[index],
-                      onSaved: (newTraining) {
-                        print('should be updated');
-                      },
+                      onTap: () => AppRouter.toAddTrainingSessionPage(
+                        context: context,
+                        training: trainings[index],
+                        onSaved: (newTraining) {
+                          bloc.dispatch(UpdateTrainingEvent(newTraining));
+                        },
+                      ),
                     ),
                   ),
                 );

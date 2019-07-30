@@ -21,8 +21,7 @@ class DeleteTrainingEvent implements TrainingSessionEvent {
   DeleteTrainingEvent(this.training);
 }
 
-class ChangeTrainingEvent implements TrainingSessionEvent {
+class UpdateTrainingEvent implements TrainingSessionEvent {
   final Training training;
-  final Training changedTraining;
-  ChangeTrainingEvent(this.training, this.changedTraining);
+  UpdateTrainingEvent(this.training);
 }

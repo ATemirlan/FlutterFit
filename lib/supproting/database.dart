@@ -197,6 +197,17 @@ class DBProvider {
     }
   }
 
+  updateTraining(Training training) async {
+    await deleteTraining(training);
+    await addTraining(training);
+  }
+
+  deleteTraining(Training training) async {
+    final db = await database;
+    await db.rawDelete('delete from TrainingPlans where trainingId = ${training.id}');
+    await db.rawDelete('delete from Training where id = ${training.id}');
+  }
+
   addTraining(Training training) async {
     final db = await database;
     await db.insert('Training', training.toMap());
@@ -287,4 +298,5 @@ class DBProvider {
 
     return exerciseId;
   }
+
 }

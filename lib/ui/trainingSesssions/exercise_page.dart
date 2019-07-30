@@ -77,8 +77,8 @@ class _ExercisePageState extends State<ExercisePage> {
                   icon: Icon(CupertinoIcons.check_mark),
                   onPressed: () {
                     if (bloc.currentState.exercise.title != null) {
-                      Navigator.pop(context);
                       widget.onSave(bloc.currentState.exercise);
+                      Navigator.pop(context);
                     } else {
                       AlertController.showError(
                         context: context,

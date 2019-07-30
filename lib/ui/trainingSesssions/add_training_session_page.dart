@@ -9,7 +9,7 @@ import 'package:reactive/supproting/app_router.dart';
 
 class AddTrainingSessionPage extends StatefulWidget {
   final Function(Training training) onSaved;
-  Training training;
+  final Training training;
   AddTrainingSessionPage(this.training, this.onSaved);
 
   @override
@@ -25,6 +25,7 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
     if (widget.training != null) {
       bloc.dispatch(InitAddTrainingSessionEvent(widget.training));
     }
+
     super.initState();
   }
 
@@ -40,7 +41,6 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
       bloc: bloc,
       builder: (context, state) {
         final activities = bloc.currentState.training.activities;
-        print(activities);
         if (state is ActivityAdded) {
           Timer(
               Duration(milliseconds: 100),
@@ -54,7 +54,8 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
             appBar: AppBar(
               elevation: 0.4,
               title: CupertinoTextField(
-                controller: TextEditingController(text: bloc.currentState.training.title),
+                controller: TextEditingController(
+                    text: bloc.currentState.training.title),
                 textAlign: TextAlign.center,
                 placeholder: 'Title',
                 onChanged: (text) =>
@@ -148,7 +149,7 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                           AppRouter.toAddExercisePage(
                             context: context,
                             exercise: activity,
-                            onSave: (exercise) {},
+                            onSave: (exercise) => bloc.dispatch(ReplaceActivityEvent(exercise)),
                           );
                         }
                       },
