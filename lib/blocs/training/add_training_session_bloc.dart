@@ -7,7 +7,7 @@ class AddTrainingSessionBloc
     extends Bloc<AddTrainingSessionEvent, AddTrainingSessionState> {
   @override
   AddTrainingSessionState get initialState =>
-      AddTrainingSessionState(Training.initial());
+      AddTrainingSessionState(TrainingTemplate.initial());
 
   @override
   Stream<AddTrainingSessionState> mapEventToState(
@@ -26,16 +26,14 @@ class AddTrainingSessionBloc
     } else if (event is ReplaceActivityEvent) {
       final training = currentState.training;
 
-      if (event.activity is Exercise) {
-        int index = 0;
+      int index = 0;
 
-        for (final e in training.activities) {
-          if (e.id == event.activity.id) {
-            final i = training.activities.indexOf(e);
-            index = i;
-            training.activities.remove(e);
-            training.activities.insert(index, event.activity);
-          }
+      for (final e in training.activities) {
+        if (e.id == event.activity.id) {
+          final i = training.activities.indexOf(e);
+          index = i;
+          training.activities.remove(e);
+          training.activities.insert(index, event.activity);
         }
       }
 

@@ -33,7 +33,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         currentDayIndex: event.index,
       );
     } else if (event is FetchTrainingsEvent) {
-      final trainings = await DBProvider.db.fetchTrainings();
+      final trainings = await DBProvider.db.fetchTrainingTemplates();
       yield currentState.copyWith(trainings: trainings);
     }
   }

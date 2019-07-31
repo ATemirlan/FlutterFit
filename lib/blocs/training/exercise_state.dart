@@ -1,7 +1,7 @@
 import 'package:reactive/model/model.dart';
 
 class ExerciseState {
-  final Exercise exercise;
+  final Activity exercise;
   final bool isNewExercise;
 
   final double lastWeight;
@@ -12,7 +12,7 @@ class ExerciseState {
 
   factory ExerciseState.initial() {
     return ExerciseState(
-      exercise: Exercise(
+      exercise: Activity(
         id: null,
         title: null,
         sets: [],
@@ -25,7 +25,7 @@ class ExerciseState {
   }
 
   ExerciseState copyWith({
-    Exercise exercise,
+    Activity exercise,
     bool isNewExercise,
     double lastWeight,
     int lastReps,

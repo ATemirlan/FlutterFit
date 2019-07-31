@@ -27,279 +27,129 @@ class DBProvider {
       path,
       version: 1,
       onCreate: (db, version) {
-        db.execute('CREATE TABLE Training('
+        db.execute('CREATE TABLE TrainingTemplate('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT NOT NULL'
             ')');
 
-        db.execute('CREATE TABLE Cardio('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'title TEXT NOT NULL,'
-            'position INTEGER NOT NULL, '
-            'duration REAL NOT NULL'
-            ')');
-
-        db.execute('CREATE TABLE Rest('
+        db.execute('CREATE TABLE Activity('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT NOT NULL, '
+            'type TEXT NOT NULL, '
             'position INTEGER NOT NULL, '
-            'duration REAL NOT NULL'
+            'duration REAL, '
+            'templateId INTEGER NOT NULL, '
+            'FOREIGN KEY(templateId) REFERENCES TrainingTemplate(id)'
             ')');
 
-        db.execute('CREATE TABLE Exercise('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'title TEXT NOT NULL, '
-            'position INTEGER NOT NULL'
-            ')');
-
-        db.execute('CREATE TABLE RepsSet('
+        db.execute('CREATE TABLE ExerciseSet('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'reps INTEGER NOT NULL,'
-            'weight REAL NOT NULL,'
-            'exerciseId INTEGER NOT NULL,'
-            'FOREIGN KEY(exerciseId) REFERENCES Exercise(id)'
-            ')');
-
-        db.execute('CREATE TABLE TimeSet('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'time REAL NOT NULL,'
-            'exerciseId INTEGER NOT NULL,'
-            'FOREIGN KEY(exerciseId) REFERENCES Exercise(id)'
+            'weight REAL NOT NULL, '
+            'activityId INTEGER NOT NULL,'
+            'FOREIGN KEY(activityId) REFERENCES Activity(id)'
             ')');
 
         db.execute('CREATE TABLE Target('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT NOT NULL,'
-            'exerciseId INTEGER NOT NULL,'
-            'FOREIGN KEY(exerciseId) REFERENCES Exercise(id)'
-            ')');
-
-        db.execute('CREATE TABLE Activity('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'type TEXT NOT NULL,'
-            'cardioId INTEGER, '
-            'restId INTEGER, '
-            'exerciseId INTEGER, '
-            'FOREIGN KEY(cardioId) REFERENCES Cardio(id), '
-            'FOREIGN KEY(restId) REFERENCES Rest(id), '
-            'FOREIGN KEY(exerciseId) REFERENCES Exercise(id)'
-            ')');
-
-        db.execute('CREATE TABLE TrainingPlans('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'type TEXT NOT NULL,'
-            'trainingId INTEGER, '
-            'activityId INTEGER, '
-            'FOREIGN KEY(trainingId) REFERENCES Training(id), '
+            'activityId INTEGER NOT NULL,'
             'FOREIGN KEY(activityId) REFERENCES Activity(id)'
             ')');
       },
     );
   }
 
-  Future<List<Training>> fetchTrainings() async {
+  Future<List<TrainingTemplate>> fetchTrainingTemplates() async {
     final db = await database;
 
-    final trainingsJson = await db.rawQuery('SELECT * from Training');
-    final trainings =
-        trainingsJson.map((json) => Training.fromJson(json)).toList();
+    final tjson = await db.rawQuery('SELECT * from TrainingTemplate');
+    final trainingTemplates =
+        tjson.map((json) => TrainingTemplate.fromJson(json)).toList();
 
-    for (final training in trainings) {
-      final cardios = await fetchCardio(training.id);
-      final rests = await fetchRest(training.id);
-      final exercises = await fetchExercise(training.id);
-      List<Activity> allActivities = [];
-
-      allActivities.addAll(cardios);
-      allActivities.addAll(rests);
-      allActivities.addAll(exercises);
-      training.activities = allActivities;
+    for (final template in trainingTemplates) {
+      final activities = await fetchActivities(template.id);
+      template.activities = activities;
     }
 
-    return trainings;
+    return trainingTemplates;
+  }
+  
+  deleteTrainingTemplate(TrainingTemplate template) async {
+    final db = await database;
+    
+    await db.rawDelete('DELETE FROM TrainingTemplalte WHERE id = ${template.id}');
+    await db.rawDelete('DELETE FROM Activity WHERE templateId = ${template.id}');
   }
 
-  Future<bool> _canFetchActivity(String activity) async {
+  updateTrainingTemplate(TrainingTemplate template) async {
+    await deleteTrainingTemplate(template);
+    await addTrainingTemplate(template);
+  }
+
+  Future<List<Activity>> fetchActivities(int templateId) async {
+    final db = await database;
+    final exercisesJson = (await db.rawQuery(
+            'SELECT * FROM Activity '
+            'WHERE templateId = $templateId'))
+        .toList();
+    
+    final exercises =
+        exercisesJson.map((json) => Activity.fromJson(json)).toList();
+    
+    for (final exercise in exercises) {
+      final repsSetJson = await db
+          .rawQuery('SELECT * FROM ExerciseSet WHERE activityId = ${exercise.id}');
+      final sets = repsSetJson.map((json) => ExerciseSet.fromJson(json)).toList();
+      exercise.sets = sets;
+
+      final targetJson = await db
+          .rawQuery('SELECT * FROM Target WHERE activityId = ${exercise.id}');
+
+      List<Target> targets = [];
+      targetJson.forEach((json) {
+        targets.add(Target.fromJson(json));
+      });
+
+      exercise.targets = targets;
+    }
+
+    return exercises;
+  }
+
+  Future<bool> _canFetchActivity(String templateId) async {
     final db = await database;
     final count = (await db.rawQuery(
-            'SELECT COUNT(*) FROM Activity WHERE type LIKE \'$activity\''))
+            'SELECT COUNT(*) FROM Activity WHERE templateId = $templateId'))
         .toList();
 
     final counter = count.first['COUNT(*)'];
     return counter > 0;
   }
 
-  Future<List<Cardio>> fetchCardio(int trainingId) async {
-    final canFetch = await _canFetchActivity('Cardio');
+  addTrainingTemplate(TrainingTemplate template) async {
+    final db = await database;
 
-    if (canFetch) {
-      final db = await database;
-      final cardiosJson = (await db.rawQuery(
-              'SELECT c.id, t.type, c.title, c.duration FROM TrainingPlans AS t '
-              'INNER JOIN Activity AS a ON activityId = a.id '
-              'INNER JOIN Cardio AS c ON a.cardioId = c.id '
-              'WHERE t.trainingId = $trainingId AND t.type LIKE \'Cardio\''))
-          .toList();
-      return cardiosJson.map((json) => Cardio.fromJson(json)).toList();
-    } else {
-      return [];
-    }
-  }
+    await db.insert('TrainingTemplate', template.toMap());
 
-  Future<List<Rest>> fetchRest(int trainingId) async {
-    final canFetch = await _canFetchActivity('Rest');
+    final res = await db.rawQuery('SELECT last_insert_rowid()');
+    final templateId = res.first['last_insert_rowid()'];
 
-    if (canFetch) {
-      final db = await database;
-      final restsJson = (await db.rawQuery(
-              'select Rest.id, Rest.title, Rest.duration from TrainingPlans '
-              'INNER JOIN Activity ON TrainingPlans.activityId = Activity.id '
-              'INNER JOIN Rest ON restId = Rest.id '
-              'WHERE trainingId = $trainingId AND TrainingPlans.type LIKE \'Rest\''))
-          .toList();
-      return restsJson.map((json) => Rest.fromJson(json)).toList();
-    } else {
-      return [];
-    }
-  }
+    for (final activity in template.activities) {
+      await db.insert('Activity', activity.toMap(templateId));
 
-  Future<List<Exercise>> fetchExercise(int trainingId) async {
-    final canFetch = await _canFetchActivity('Exercise');
-    if (canFetch) {
-      final db = await database;
-      final exercisesJson = (await db.rawQuery(
-              'SELECT e.id, t.type, e.title FROM TrainingPlans AS t '
-              'INNER JOIN Activity AS a ON activityId = a.id '
-              'INNER JOIN Exercise AS e ON a.exerciseId = e.id '
-              'WHERE t.trainingId = $trainingId AND t.type LIKE \'Exercise\''))
-          .toList();
+      if (activity.type == 'Exercise') {
+        final res = await db.rawQuery('SELECT last_insert_rowid()');
+        final activityId = res.first['last_insert_rowid()'];
 
-      final exercises =
-          exercisesJson.map((json) => Exercise.fromJson(json)).toList();
+        for (final target in activity.targets) {
+          await db.insert('Target', target.toMap(activityId));
+        }
 
-      for (var exercise in exercises) {
-        final repsSetJson = await db.rawQuery(
-            'SELECT * FROM RepsSet WHERE exerciseId = ${exercise.id}');
-        final sets = repsSetJson.map((json) => RepsSet.fromJson(json)).toList();
-        exercise.sets = sets;
-
-        final targetJson = await db
-            .rawQuery('SELECT * FROM Target WHERE exerciseId = ${exercise.id}');
-
-        List<ExerciseTarget> targets = [];
-        targetJson.forEach((json) {
-          targets.add(ExerciseTarget.fromJson(json));
-        });
-
-        exercise.targets = targets;
+        for (final set in activity.sets) {
+          await db.insert('ExerciseSet', set.toMap(activityId));
+        }
       }
-
-      return exercises;
-    } else {
-      return [];
     }
-  }
-
-  updateTraining(Training training) async {
-    await deleteTraining(training);
-    await addTraining(training);
-  }
-
-  deleteTraining(Training training) async {
-    final db = await database;
-    await db.rawDelete(
-        'delete from TrainingPlans where trainingId = ${training.id}');
-    await db.rawDelete('delete from Training where id = ${training.id}');
-  }
-
-  addTraining(Training training) async {
-    final db = await database;
-    await db.insert('Training', training.toMap());
-    final res = await db.rawQuery('SELECT last_insert_rowid()');
-    final trainingId = res.first['last_insert_rowid()'];
-    final activities = training.activities;
-
-    for (final activity in activities) {
-      final type = await addActivity(db, activity, trainingId);
-      final res = await db.rawQuery('SELECT last_insert_rowid()');
-      final activityId = res.first['last_insert_rowid()'];
-      await db.insert('TrainingPlans', {
-        'id': null,
-        'type': type,
-        'activityId': activityId,
-        'trainingId': trainingId,
-      });
-    }
-  }
-
-  Future<String> addActivity(
-      Database db, Activity activity, int trainingId) async {
-    var type = '';
-    var lastId;
-
-    if (activity is Cardio) {
-      type = 'Cardio';
-      await addCardio(activity);
-    } else if (activity is Rest) {
-      type = 'Rest';
-      await addRest(activity);
-    } else {
-      type = 'Exercise';
-      lastId = await addExercise(activity);
-    }
-
-    final res = await db.rawQuery('SELECT last_insert_rowid()');
-    final value = lastId ?? res.first['last_insert_rowid()'];
-
-    await db.insert('Activity', activityParams(type, value));
-    return type;
-  }
-
-  Map<String, dynamic> activityParams(String type, int value) {
-    var key = '';
-
-    switch (type) {
-      case 'Cardio':
-        key = 'cardioId';
-        break;
-      case 'Rest':
-        key = 'restId';
-        break;
-      case 'Exercise':
-        key = 'exerciseId';
-        break;
-    }
-
-    return {'id': null, 'type': type, key: value};
-  }
-
-  addCardio(Cardio cardio) async {
-    final db = await database;
-    await db.insert('Cardio', cardio.toMap());
-  }
-
-  addRest(Rest rest) async {
-    final db = await database;
-    await db.insert('Rest', rest.toMap());
-  }
-
-  Future<int> addExercise(Exercise exercise) async {
-    final db = await database;
-    await db.insert('Exercise', exercise.toMap());
-
-    final res = await db.rawQuery('SELECT last_insert_rowid()');
-    final exerciseId = res.first['last_insert_rowid()'];
-
-    exercise.targets.forEach((target) async {
-      await db.insert('Target', target.toMap(exerciseId));
-    });
-
-    exercise.sets.forEach((set) async {
-      if (set is RepsSet) {
-        await db.insert('RepsSet', set.toMap(exerciseId));
-      }
-    });
-
-    return exerciseId;
   }
 }

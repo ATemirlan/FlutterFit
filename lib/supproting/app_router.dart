@@ -19,12 +19,12 @@ class AppRouter {
     );
   }
 
-  static toAddTrainingSessionPage({BuildContext context, Training training, Function(Training training) onSaved}) {
+  static toAddTrainingSessionPage({BuildContext context, TrainingTemplate training, Function(TrainingTemplate training) onSaved}) {
     if (training != null) {
       List<Activity> newActivities = [];
       training.activities.forEach((activity) => newActivities.add(activity));
 
-      final newTraining = Training(
+      final newTraining = TrainingTemplate(
         id: training.id,
         title: training.title,
         activities: newActivities,
@@ -44,20 +44,21 @@ class AppRouter {
   }
 
   static toAddExercisePage(
-      {BuildContext context, Exercise exercise, Function onSave}) {
+      {BuildContext context, Activity exercise, Function onSave}) {
     if (exercise != null) {
-      List<RepsSet> newSets = [];
-      exercise.sets.forEach((s) => newSets.add(RepsSet(
-        id: (s as RepsSet).id,
-        reps: (s as RepsSet).reps,
-        weight: (s as RepsSet).weight,
+      List<ExerciseSet> newSets = [];
+      exercise.sets.forEach((s) => newSets.add(ExerciseSet(
+        id: s.id,
+        reps: s.reps,
+        weight: s.weight,
       )));
 
-      List<ExerciseTarget> newTargets = [];
+      List<Target> newTargets = [];
       exercise.targets.forEach((t) => newTargets.add(t));
 
-      final newExercise = Exercise(
+      final newExercise = Activity(
         id: exercise.id,
+        type: 'Exercise',
         title: exercise.title,
         position: exercise.position,
         sets: newSets,

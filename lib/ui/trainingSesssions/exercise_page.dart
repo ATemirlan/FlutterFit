@@ -6,8 +6,8 @@ import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/supproting/alert_controller.dart';
 
 class ExercisePage extends StatefulWidget {
-  final Function(Exercise exercise) onSave;
-  Exercise exercise;
+  final Function(Activity exercise) onSave;
+  Activity exercise;
   ExercisePage(this.exercise, this.onSave);
 
   @override
@@ -17,13 +17,13 @@ class ExercisePage extends StatefulWidget {
 class _ExercisePageState extends State<ExercisePage> {
   ExerciseBloc bloc = ExerciseBloc();
   TextEditingController controller;
-  List<ExerciseTarget> targets;
+  List<Target> targets;
 
   @override
   void initState() {
     bloc.dispatch(InitWithExercise(widget.exercise));
     targets = ExerciseTargets.values.map((val) {
-      return ExerciseTarget(title: val.toString().split('.').last);
+      return Target(title: val.toString().split('.').last);
     }).toList();
     super.initState();
   }
@@ -123,14 +123,14 @@ class _ExercisePageState extends State<ExercisePage> {
                       itemCount: bloc.currentState.exercise.sets.length + 1,
                       itemBuilder: (context, index) {
                         if (index == bloc.currentState.exercise.sets.length) {
-                          ExerciseSet set = RepsSet(
+                          ExerciseSet set = ExerciseSet(
                               reps: bloc.currentState.lastReps,
                               weight: bloc.currentState.lastWeight);
                           return AddSetComponent(
                             onTap: () => bloc.dispatch(SetAddedEvent(set)),
                           );
                         } else {
-                          RepsSet set = bloc.currentState.exercise.sets[index];
+                          ExerciseSet set = bloc.currentState.exercise.sets[index];
                           return Dismissible(
                             key:
                                 Key((set.weight + set.reps + index).toString()),
@@ -194,7 +194,7 @@ class AddSetComponent extends StatelessWidget {
 }
 
 class SetComponent extends StatelessWidget {
-  final RepsSet set;
+  final ExerciseSet set;
   final Function decrementWeight;
   final Function decrementReps;
   final Function incrementWeight;

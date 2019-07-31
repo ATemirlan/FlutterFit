@@ -5,7 +5,7 @@ import 'package:reactive/model/model.dart';
 abstract class ExerciseEvent {}
 
 class InitWithExercise implements ExerciseEvent {
-  final Exercise exercise;
+  final Activity exercise;
   InitWithExercise(this.exercise);
 }
 
@@ -15,7 +15,7 @@ class TitleChangedEvent implements ExerciseEvent {
 }
 
 class TargetTapEvent implements ExerciseEvent {
-  final ExerciseTarget target;
+  final Target target;
   TargetTapEvent(this.target);
 }
 

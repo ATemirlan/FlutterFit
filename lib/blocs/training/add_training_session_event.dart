@@ -3,7 +3,7 @@ import 'package:reactive/model/model.dart';
 abstract class AddTrainingSessionEvent {}
 
 class InitAddTrainingSessionEvent implements AddTrainingSessionEvent {
-  final Training training;
+  final TrainingTemplate training;
   InitAddTrainingSessionEvent(this.training);
 }
 

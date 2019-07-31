@@ -8,8 +8,8 @@ import 'timebased_modal_page.dart';
 import 'package:reactive/supproting/app_router.dart';
 
 class AddTrainingSessionPage extends StatefulWidget {
-  final Function(Training training) onSaved;
-  final Training training;
+  final Function(TrainingTemplate training) onSaved;
+  final TrainingTemplate training;
   AddTrainingSessionPage(this.training, this.onSaved);
 
   @override
@@ -89,7 +89,7 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                   return AddActivityView(
                     exerciseTap: () => AppRouter.toAddExercisePage(
                       context: context,
-                      exercise: Exercise.initial(index),
+                      exercise: Activity.initialExercise(index),
                       onSave: (exercise) =>
                           bloc.dispatch(AddActivityEvent(exercise)),
                     ),
@@ -97,12 +97,7 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                       context: context,
                       builder: (BuildContext context) {
                         return TimeBasedActivityModalPage(
-                          activity: Cardio(
-                            id: null,
-                            title: 'Cardio',
-                            position: index,
-                            duration: 10.0,
-                          ),
+                          activity: Activity.initialCardio(index, 10.0),
                           step: 0.5,
                           inMinutes: true,
                           onSave: (context, activity) {
@@ -117,12 +112,7 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                       context: context,
                       builder: (BuildContext context) {
                         return TimeBasedActivityModalPage(
-                          activity: Rest(
-                            id: null,
-                            title: 'Rest',
-                            position: index,
-                            duration: 1.0,
-                          ),
+                          activity: Activity.initialRest(index, 1.0),
                           step: 0.5,
                           inMinutes: false,
                           onSave: (context, activity) {
@@ -150,7 +140,7 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                     child: ActivityView(
                       activity: activity,
                       onTap: () {
-                        if (activity is Exercise) {
+                        if (activity.type == 'Exercise') {
                           AppRouter.toAddExercisePage(
                             context: context,
                             exercise: activity,
@@ -159,32 +149,32 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                           );
                         } else {
                           return;
-                          final activityToPass = (activity is Cardio)
-                              ? Cardio(
-                                  id: activity.id,
-                                  title: activity.title,
-                                  duration: activity.duration)
-                              : Rest(
-                                  id: activity.id,
-                                  title: activity.title,
-                                  duration: activity.duration);
-
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return TimeBasedActivityModalPage(
-                                activity: activityToPass,
-                                step: 0.5,
-                                inMinutes: false,
-                                onSave: (context, activity) {
-                                  FocusScope.of(context)
-                                      .requestFocus(FocusNode());
-                                  bloc.dispatch(ReplaceActivityEvent(activity));
-                                  Navigator.pop(context);
-                                },
-                              );
-                            },
-                          );
+//                          final activityToPass = (activity is Cardio)
+//                              ? Cardio(
+//                                  id: activity.id,
+//                                  title: activity.title,
+//                                  duration: activity.duration)
+//                              : Rest(
+//                                  id: activity.id,
+//                                  title: activity.title,
+//                                  duration: activity.duration);
+//
+//                          showDialog(
+//                            context: context,
+//                            builder: (BuildContext context) {
+//                              return TimeBasedActivityModalPage(
+//                                activity: activityToPass,
+//                                step: 0.5,
+//                                inMinutes: false,
+//                                onSave: (context, activity) {
+//                                  FocusScope.of(context)
+//                                      .requestFocus(FocusNode());
+//                                  bloc.dispatch(ReplaceActivityEvent(activity));
+//                                  Navigator.pop(context);
+//                                },
+//                              );
+//                            },
+//                          );
                         }
                       },
                     ),

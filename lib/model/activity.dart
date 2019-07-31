@@ -1,108 +1,85 @@
 enum ExerciseTargets { Abs, Back, Biceps, Chest, Legs, Shoulders, Triceps }
 
-abstract class Activity {
+class Activity {
   final int id;
   String title;
+  String type;
   double duration;
   int position;
-
-  Activity({this.id, this.title});
-}
-
-class Rest implements Activity {
-  final int id;
-  String title;
-  double duration;
-  int position;
-
-  Rest({this.id, this.title, this.duration, this.position});
-
-  factory Rest.fromJson(Map<String, dynamic> json) => Rest(
-        id: json['id'],
-        title: json['title'],
-        duration: json['duration'],
-        position: json['position'],
-      );
-
-  Map<String, dynamic> toMap() => {
-        'id': null,
-        'title': title,
-        'position': position,
-        'duration': duration,
-      };
-}
-
-class Cardio implements Activity {
-  final int id;
-  String title;
-  double duration;
-  int position;
-
-  Cardio({this.id, this.title, this.duration, this.position});
-
-  factory Cardio.fromJson(Map<String, dynamic> json) => Cardio(
-        id: json['id'],
-        title: json['title'],
-        duration: json['duration'],
-        position: json['position'],
-      );
-
-  Map<String, dynamic> toMap() => {
-        'id': null,
-        'title': title,
-        'position': position,
-        'duration': duration,
-      };
-}
-
-class Exercise implements Activity {
-  final int id;
-  String title;
-  int position;
-  List<ExerciseTarget> targets;
+  int templateId;
+  List<Target> targets;
   List<ExerciseSet> sets;
-  double duration;
 
-  Exercise({this.id, this.title, this.targets, this.sets, this.position});
+  Activity({
+    this.id,
+    this.title,
+    this.position,
+    this.type,
+    this.duration,
+    this.targets,
+    this.sets,
+  });
 
-  factory Exercise.initial(int position) => Exercise(
-        id: null,
-        title: null,
-        position: position,
-        targets: [],
-        sets: [],
-      );
+  factory Activity.fromJson(Map<String, dynamic> json) => Activity(
+    id: json['id'],
+    title: json['title'],
+    type: json['type'],
+    duration: json['duration'],
+    position: json['position'],
+  );
 
-  factory Exercise.fromJson(Map<String, dynamic> json) => Exercise(
-        id: json['id'],
-        title: json['title'],
-        position: json['position'],
-      );
+  factory Activity.initialExercise(int position) => Activity(
+    id: null,
+    title: null,
+    type: 'Exercise',
+    position: position,
+    sets: [],
+    targets: [],
+  );
 
-  Map<String, dynamic> toMap() => {
-        'id': null,
-        'title': title,
-        'position': position,
-      };
+  factory Activity.initialCardio(int position, double duration) => Activity(
+    id: null,
+    title: 'Cardio',
+    type: 'Cardio',
+    position: position,
+    duration: duration,
+  );
+
+  factory Activity.initialRest(int position, double duration) => Activity(
+    id: null,
+    title: 'Rest',
+    type: 'Rest',
+    position: position,
+    duration: duration,
+  );
+
+  Map<String, dynamic> toMap(int templateId) => {
+    'id': null,
+    'title': title,
+    'type': type,
+    'position': position,
+    'duration': duration,
+    'templateId': templateId,
+  };
 }
 
-class ExerciseTarget {
+class Target {
   final int id;
   String title;
 
-  ExerciseTarget({this.id, this.title});
+  Target({this.id, this.title});
 
-  factory ExerciseTarget.fromJson(Map<String, dynamic> json) {
-    return ExerciseTarget(
+  factory Target.fromJson(Map<String, dynamic> json) {
+    return Target(
       id: json['id'],
       title: json['title'],
     );
   }
 
-  Map<String, dynamic> toMap(int exerciseId) => {
+  Map<String, dynamic> toMap(int activityId) => {
         'id': null,
         'title': title,
-        'exerciseId': exerciseId,
+        'activityId': activityId,
       };
 
   @override
@@ -111,30 +88,23 @@ class ExerciseTarget {
   }
 }
 
-abstract class ExerciseSet {}
-
-class RepsSet implements ExerciseSet {
+class ExerciseSet {
   final int id;
   int reps;
   double weight;
 
-  RepsSet({this.id, this.reps, this.weight});
+  ExerciseSet({this.id, this.reps, this.weight});
 
-  factory RepsSet.fromJson(Map<String, dynamic> json) => RepsSet(
+  factory ExerciseSet.fromJson(Map<String, dynamic> json) => ExerciseSet(
         id: json['id'],
         reps: json['reps'],
         weight: json['weight'],
       );
 
-  Map<String, dynamic> toMap(int exerciseId) => {
+  Map<String, dynamic> toMap(int activityId) => {
         'id': null,
         'reps': reps,
         'weight': weight,
-        'exerciseId': exerciseId,
+        'activityId': activityId,
       };
-}
-
-class TimeSet implements ExerciseSet {
-  double time;
-  TimeSet(this.time);
 }

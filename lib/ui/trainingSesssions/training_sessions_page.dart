@@ -101,7 +101,7 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
 }
 
 class TrainingWidget extends StatelessWidget {
-  final Training training;
+  final TrainingTemplate training;
   final Function onTap;
 
   TrainingWidget({this.training, this.onTap});
