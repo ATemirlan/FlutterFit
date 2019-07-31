@@ -4,22 +4,15 @@ import 'package:reactive/model/model.dart';
 
 class TimeBasedActivityModalPage extends StatefulWidget {
   final Activity activity;
-  final String title;
-  final double basicDuration;
   final double step;
   final bool inMinutes;
-
-  final Function(BuildContext context, String title, double duration) onSave;
-//  final Function(BuildContext context, Activity activity) onUpdate;
+  final Function(BuildContext context, Activity activity) onSave;
 
   TimeBasedActivityModalPage({
     this.activity,
-    this.title,
-    this.basicDuration,
     this.step,
     this.inMinutes,
     this.onSave,
-//    this.onUpdate,
   });
 
   @override
@@ -29,28 +22,25 @@ class TimeBasedActivityModalPage extends StatefulWidget {
 
 class _TimeBasedActivityModalPageState
     extends State<TimeBasedActivityModalPage> {
-  double duration;
-  String title;
+  Activity activity;
   TextEditingController controller;
 
   @override
   void initState() {
-    title = widget.title;
-    duration = widget.basicDuration;
-    controller = TextEditingController(text: widget.title);
-
+    activity = widget.activity;
+    controller = TextEditingController(text: activity.title);
     super.initState();
   }
 
   void _increment() {
     setState(() {
-      duration += widget.step;
+      activity.duration += widget.step;
     });
   }
 
   void _decrement() {
     setState(() {
-      duration -= widget.step;
+      activity.duration -= widget.step;
     });
   }
 
@@ -77,9 +67,9 @@ class _TimeBasedActivityModalPageState
               child: CupertinoTextField(
                 controller: controller,
                 textAlign: TextAlign.center,
-                placeholder: '${widget.title}',
+                placeholder: '${activity.title}',
                 onChanged: (text) {
-                  title = text;
+                  activity.title = text;
                 },
               ),
             ),
@@ -87,7 +77,7 @@ class _TimeBasedActivityModalPageState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 FlatButton(onPressed: _decrement, child: Text('-')),
-                Text('$duration ${widget.inMinutes ? 'm' : 's'}'),
+                Text('${activity.duration} \'m\''),
                 FlatButton(onPressed: _increment, child: Text('+')),
               ],
             ),
@@ -97,9 +87,9 @@ class _TimeBasedActivityModalPageState
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.0)),
                 color: Colors.deepOrangeAccent,
-                onPressed: () => widget.onSave(context, title,
-                    widget.inMinutes ? duration * 60.0 : duration),
                 child: Text('add'),
+                onPressed: () =>
+                    widget.onSave(context, activity),
               ),
             ),
           ],

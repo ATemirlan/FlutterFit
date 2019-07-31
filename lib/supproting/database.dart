@@ -35,18 +35,21 @@ class DBProvider {
         db.execute('CREATE TABLE Cardio('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
             'title TEXT NOT NULL,'
+            'position INTEGER NOT NULL, '
             'duration REAL NOT NULL'
             ')');
 
         db.execute('CREATE TABLE Rest('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'title TEXT NOT NULL,'
+            'title TEXT NOT NULL, '
+            'position INTEGER NOT NULL, '
             'duration REAL NOT NULL'
             ')');
 
         db.execute('CREATE TABLE Exercise('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'title TEXT NOT NULL'
+            'title TEXT NOT NULL, '
+            'position INTEGER NOT NULL'
             ')');
 
         db.execute('CREATE TABLE RepsSet('
@@ -204,7 +207,8 @@ class DBProvider {
 
   deleteTraining(Training training) async {
     final db = await database;
-    await db.rawDelete('delete from TrainingPlans where trainingId = ${training.id}');
+    await db.rawDelete(
+        'delete from TrainingPlans where trainingId = ${training.id}');
     await db.rawDelete('delete from Training where id = ${training.id}');
   }
 
@@ -298,5 +302,4 @@ class DBProvider {
 
     return exerciseId;
   }
-
 }

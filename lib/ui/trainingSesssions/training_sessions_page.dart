@@ -38,8 +38,13 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
             onPressed: () {
               AppRouter.toAddTrainingSessionPage(
                 context: context,
-                onSaved: (training) =>
-                    bloc.dispatch(SaveTrainingSessionEvent(training)),
+                onSaved: (training) {
+                  print('on save');
+                  for (final a in training.activities) {
+                    print(a.position);
+                  }
+                  bloc.dispatch(SaveTrainingSessionEvent(training));
+                },
               );
             },
           )
@@ -63,7 +68,8 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
                       context: context,
                       title: 'Remove training?',
                     );
-                    if (res) bloc.dispatch(DeleteTrainingEvent(trainings[index]));
+                    if (res)
+                      bloc.dispatch(DeleteTrainingEvent(trainings[index]));
                     return res;
                   },
                   child: Container(
@@ -74,6 +80,11 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
                         context: context,
                         training: trainings[index],
                         onSaved: (newTraining) {
+//                          print('on save');
+//                          for (final a in newTraining.activities) {
+//                            print(a.position);
+//                          }
+
                           bloc.dispatch(UpdateTrainingEvent(newTraining));
                         },
                       ),

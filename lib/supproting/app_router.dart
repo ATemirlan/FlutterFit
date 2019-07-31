@@ -20,19 +20,27 @@ class AppRouter {
   }
 
   static toAddTrainingSessionPage({BuildContext context, Training training, Function(Training training) onSaved}) {
-    List<Activity> newActivities = [];
-    training.activities.forEach((activity) => newActivities.add(activity));
+    if (training != null) {
+      List<Activity> newActivities = [];
+      training.activities.forEach((activity) => newActivities.add(activity));
 
-    final newTraining = Training(
-      id: training.id,
-      title: training.title,
-      activities: newActivities,
-    );
+      final newTraining = Training(
+        id: training.id,
+        title: training.title,
+        activities: newActivities,
+      );
 
-    Navigator.push(
-      context,
-      CupertinoPageRoute(builder: (context) => AddTrainingSessionPage(newTraining, onSaved)),
-    );
+      Navigator.push(
+        context,
+        CupertinoPageRoute(builder: (context) => AddTrainingSessionPage(newTraining, onSaved)),
+      );
+    } else {
+      Navigator.push(
+        context,
+        CupertinoPageRoute(
+            builder: (context) => AddTrainingSessionPage(null, onSaved)),
+      );
+    }
   }
 
   static toAddExercisePage(
@@ -51,6 +59,7 @@ class AppRouter {
       final newExercise = Exercise(
         id: exercise.id,
         title: exercise.title,
+        position: exercise.position,
         sets: newSets,
         targets: newTargets,
       );
