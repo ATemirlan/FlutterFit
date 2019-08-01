@@ -19,11 +19,13 @@ class AddTrainingSessionPage extends StatefulWidget {
 class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
   AddTrainingSessionBloc bloc = AddTrainingSessionBloc();
   ScrollController controller = ScrollController();
+  TextEditingController textController;
 
   @override
   void initState() {
     if (widget.training != null) {
       bloc.dispatch(InitAddTrainingSessionEvent(widget.training));
+      textController = TextEditingController(text: widget.training.title);
     }
 
     super.initState();
@@ -41,10 +43,6 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
       bloc: bloc,
       builder: (context, state) {
         final activities = bloc.currentState.training.activities;
-        print(activities);
-//        activities.sort((a, b) {
-//          return a.position.compareTo(b.position);
-//        });
 
         if (state is ActivityAdded) {
           Timer(
@@ -59,12 +57,13 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
             appBar: AppBar(
               elevation: 0.4,
               title: CupertinoTextField(
-                controller: TextEditingController(
-                    text: bloc.currentState.training.title),
+                controller: textController,
                 textAlign: TextAlign.center,
                 placeholder: 'Title',
-                onChanged: (text) =>
-                    bloc.dispatch(TrainingSessionTitleChangedEvent(text)),
+                onChanged: (text) {
+                  bloc.dispatch(TrainingSessionTitleChangedEvent(text));
+                  textController.value = textController.value.copyWith(text: text);
+                },
               ),
               actions: <Widget>[
                 IconButton(

@@ -25,6 +25,10 @@ class _ExercisePageState extends State<ExercisePage> {
     targets = ExerciseTargets.values.map((val) {
       return Target(title: val.toString().split('.').last);
     }).toList();
+
+
+    controller = TextEditingController(
+        text: widget.exercise.title);
     super.initState();
   }
 
@@ -65,11 +69,13 @@ class _ExercisePageState extends State<ExercisePage> {
               title: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: CupertinoTextField(
-                  controller: TextEditingController(
-                      text: bloc.currentState.exercise.title),
+                  controller: controller,
                   textAlign: TextAlign.center,
                   placeholder: 'Title',
-                  onChanged: (text) => bloc.dispatch(TitleChangedEvent(text)),
+                  onChanged: (text) {
+                    controller.value = controller.value.copyWith(text: text);
+                    bloc.dispatch(TitleChangedEvent(text));
+                  },
                 ),
               ),
               actions: <Widget>[
@@ -110,7 +116,8 @@ class _ExercisePageState extends State<ExercisePage> {
                           title: targets[index].title,
                           isSelected: bloc.currentState.exercise.targets
                               .contains(targets[index]),
-                          onPressed: () => bloc.dispatch(TargetTapEvent(targets[index])),
+                          onPressed: () =>
+                              bloc.dispatch(TargetTapEvent(targets[index])),
                         );
                       },
                     ),
@@ -130,7 +137,8 @@ class _ExercisePageState extends State<ExercisePage> {
                             onTap: () => bloc.dispatch(SetAddedEvent(set)),
                           );
                         } else {
-                          ExerciseSet set = bloc.currentState.exercise.sets[index];
+                          ExerciseSet set =
+                              bloc.currentState.exercise.sets[index];
                           return Dismissible(
                             key:
                                 Key((set.weight + set.reps + index).toString()),

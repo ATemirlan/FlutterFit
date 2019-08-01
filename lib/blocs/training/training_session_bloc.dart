@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:reactive/blocs/bloc.dart';
-import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/database.dart';
 
 class TrainingSessionBloc
@@ -27,7 +26,7 @@ class TrainingSessionBloc
       await DBProvider.db.updateTrainingTemplate(event.training);
       dispatch(FetchTrainingsFromDatabase());
     } else if (event is SaveTrainingSessionEvent) {
-      DBProvider.db.addTrainingTemplate(event.training);
+      await DBProvider.db.addTrainingTemplate(event.training);
       dispatch(FetchTrainingsFromDatabase());
     }
   }

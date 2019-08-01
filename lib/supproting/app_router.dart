@@ -65,8 +65,6 @@ class AppRouter {
         targets: newTargets,
       );
 
-      print(newSets);
-
       Navigator.push(
         context,
         CupertinoPageRoute(

@@ -78,7 +78,7 @@ class DBProvider {
   deleteTrainingTemplate(TrainingTemplate template) async {
     final db = await database;
     
-    await db.rawDelete('DELETE FROM TrainingTemplalte WHERE id = ${template.id}');
+    await db.rawDelete('DELETE FROM TrainingTemplate WHERE id = ${template.id}');
     await db.rawDelete('DELETE FROM Activity WHERE templateId = ${template.id}');
   }
 
@@ -115,16 +115,6 @@ class DBProvider {
     }
 
     return exercises;
-  }
-
-  Future<bool> _canFetchActivity(String templateId) async {
-    final db = await database;
-    final count = (await db.rawQuery(
-            'SELECT COUNT(*) FROM Activity WHERE templateId = $templateId'))
-        .toList();
-
-    final counter = count.first['COUNT(*)'];
-    return counter > 0;
   }
 
   addTrainingTemplate(TrainingTemplate template) async {

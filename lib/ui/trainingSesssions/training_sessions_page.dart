@@ -39,10 +39,6 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
               AppRouter.toAddTrainingSessionPage(
                 context: context,
                 onSaved: (training) {
-                  print('on save');
-                  for (final a in training.activities) {
-                    print(a.position);
-                  }
                   bloc.dispatch(SaveTrainingSessionEvent(training));
                 },
               );
@@ -82,7 +78,7 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
                         onSaved: (newTraining) {
 //                          print('on save');
 //                          for (final a in newTraining.activities) {
-//                            print(a.position);
+//                            print(a.title);
 //                          }
 
                           bloc.dispatch(UpdateTrainingEvent(newTraining));
