@@ -62,7 +62,8 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                 placeholder: 'Title',
                 onChanged: (text) {
                   bloc.dispatch(TrainingSessionTitleChangedEvent(text));
-                  textController.value = textController.value.copyWith(text: text);
+                  textController.value =
+                      textController.value.copyWith(text: text);
                 },
               ),
               actions: <Widget>[
@@ -147,33 +148,30 @@ class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
                                 bloc.dispatch(ReplaceActivityEvent(exercise)),
                           );
                         } else {
-                          return;
-//                          final activityToPass = (activity is Cardio)
-//                              ? Cardio(
-//                                  id: activity.id,
-//                                  title: activity.title,
-//                                  duration: activity.duration)
-//                              : Rest(
-//                                  id: activity.id,
-//                                  title: activity.title,
-//                                  duration: activity.duration);
-//
-//                          showDialog(
-//                            context: context,
-//                            builder: (BuildContext context) {
-//                              return TimeBasedActivityModalPage(
-//                                activity: activityToPass,
-//                                step: 0.5,
-//                                inMinutes: false,
-//                                onSave: (context, activity) {
-//                                  FocusScope.of(context)
-//                                      .requestFocus(FocusNode());
-//                                  bloc.dispatch(ReplaceActivityEvent(activity));
-//                                  Navigator.pop(context);
-//                                },
-//                              );
-//                            },
-//                          );
+                          final activityToPass = Activity(
+                            id: activity.id,
+                            type: activity.type,
+                            title: activity.title,
+                            duration: activity.duration,
+                            position: activity.position,
+                          );
+
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return TimeBasedActivityModalPage(
+                                activity: activityToPass,
+                                step: 0.5,
+                                inMinutes: false,
+                                onSave: (context, activity) {
+                                  FocusScope.of(context)
+                                      .requestFocus(FocusNode());
+                                  bloc.dispatch(ReplaceActivityEvent(activity));
+                                  Navigator.pop(context);
+                                },
+                              );
+                            },
+                          );
                         }
                       },
                     ),

@@ -75,14 +75,7 @@ class _TrainingSessionsPageState extends State<TrainingSessionsPage> {
                       onTap: () => AppRouter.toAddTrainingSessionPage(
                         context: context,
                         training: trainings[index],
-                        onSaved: (newTraining) {
-//                          print('on save');
-//                          for (final a in newTraining.activities) {
-//                            print(a.title);
-//                          }
-
-                          bloc.dispatch(UpdateTrainingEvent(newTraining));
-                        },
+                        onSaved: (newTraining) => bloc.dispatch(UpdateTrainingEvent(newTraining)),
                       ),
                     ),
                   ),

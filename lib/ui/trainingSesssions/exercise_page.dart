@@ -22,13 +22,13 @@ class _ExercisePageState extends State<ExercisePage> {
   @override
   void initState() {
     bloc.dispatch(InitWithExercise(widget.exercise));
+
     targets = ExerciseTargets.values.map((val) {
       return Target(title: val.toString().split('.').last);
     }).toList();
 
+    controller = TextEditingController(text: widget.exercise.title);
 
-    controller = TextEditingController(
-        text: widget.exercise.title);
     super.initState();
   }
 

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/blocs/bloc.dart';
+import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/app_router.dart';
 import 'package:reactive/supproting/utils.dart';
-import 'package:reactive/ui/trainingSesssions/training_sessions_page.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -13,145 +13,130 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  HomeBloc homeBloc = HomeBloc();
+  HomeBloc bloc = HomeBloc();
   PageController controller;
 
   @override
   void initState() {
-    controller = PageController(
-      initialPage: homeBloc.currentState.currentDayIndex,
-      keepPage: false,
-    );
-    homeBloc.dispatch(FetchTrainingsEvent());
+    bloc.dispatch(FetchTrainingsEvent());
     super.initState();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      bloc: homeBloc,
-      child: Scaffold(
-        appBar: AppBar(
-          elevation: 0.0,
-          title: BlocBuilder(
-            bloc: homeBloc,
-            builder: (context, state) {
-              return Text(
-                  '${Utils.readableDateFrom(homeBloc.currentState.date)}');
-            },
-          ),
-        ),
-        body: Column(
-          children: <Widget>[
-            Container(
-              color: Colors.white,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 16.0, right: 16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-                      .map((str) => _weekDayWidget(str))
-                      .toList(),
-                ),
-              ),
-            ),
-            Container(
-              height: 44,
-              color: Colors.white,
-              child: BlocBuilder<HomeEvent, HomeState>(
-                bloc: homeBloc,
-                builder: (context, state) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 16.0, left: 16.0),
-                    child: _weekWidget(homeBloc),
-                  );
-                },
-              ),
-            ),
-            Container(height: 0.4, color: Colors.grey[300]),
-            Expanded(
-              child: BlocBuilder<HomeEvent, HomeState>(
-                bloc: homeBloc,
-                builder: (context, state) {
-                  return PageView.builder(
-                    controller: controller,
-                    onPageChanged: (index) {
-                      homeBloc.dispatch(DayPageViewChanged(index));
-                    },
-                    itemBuilder: (BuildContext context, int index) {
-                      if (homeBloc.currentState.trainings.length > 0) {
-                        return Container(
-                          child: Center(
-                            child: Text(
-                                '${homeBloc.currentState.trainings.length}'),
-                          ),
-                        );
-                      } else {
-                        return Container(
-                          child: Center(child: Text('')),
-                        );
-                      }
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
   void dispose() {
-    homeBloc.dispose();
+    bloc.dispose();
     super.dispose();
   }
 
-  Widget _weekWidget(HomeBloc bloc) {
-    final date = bloc.currentState.date;
-
-    final startOfWeek = date.subtract(Duration(days: date.weekday - 1));
-
-    List<Widget> days = [];
-    for (int i = 0; i < 7; i++) {
-      days.add(_dayWidget(bloc, startOfWeek.add(Duration(days: i))));
-    }
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: days,
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder(
+      bloc: bloc,
+      builder: (context, state) {
+        return Scaffold(
+          body: CustomScrollView(
+            physics: NeverScrollableScrollPhysics(),
+            slivers: <Widget>[
+              CupertinoSliverNavigationBar(
+                largeTitle: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text('Dashboard'),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 16.0),
+                      child: Text(
+                        'August, ${DateTime.now().day}',
+                        style: TextStyle(fontSize: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SliverFillRemaining(child: _body(bloc.currentState.trainings)),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  Widget _dayWidget(HomeBloc bloc, DateTime date) {
-    final formatter = DateFormat('yyyy-MM-dd');
-    final isSelected =
-        formatter.format(bloc.currentState.date) == formatter.format(date);
-    return Container(
-      width: 40,
-      height: 40,
-      child: RawMaterialButton(
-        onPressed: () {
-          bloc.dispatch(DayChooseEvent(date, controller));
-        },
-        child: Text(
-          '${date.day}',
-          style: TextStyle(color: isSelected ? Colors.white : Colors.black),
+  Widget _body(List<TrainingTemplate> templates) {
+    return Column(
+      children: <Widget>[
+        Container(
+          height: 80,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _cell('322 kc', 'calories left'),
+              Container(width: 0.2, color: Colors.grey),
+              _cell('64 kg', 'current weight'),
+              Container(width: 0.2, color: Colors.grey),
+              _cell('70 kg', 'your goal'),
+            ],
+          ),
         ),
-        shape: CircleBorder(),
-        fillColor: isSelected ? Colors.red : Colors.white,
-        elevation: 1.0,
+        Container(height: 0.2, color: Colors.grey),
+        _meal(),
+        Container(height: 0.2, color: Colors.grey),
+        Expanded(child: workouts(templates)),
+      ],
+    );
+  }
+
+  Widget _cell(String head, String subhead) {
+    return Expanded(
+      child: Container(
+        child: Center(
+            child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              head,
+              style: TextStyle(fontSize: 17.0),
+            ),
+            Text(subhead),
+          ],
+        )),
       ),
     );
   }
 
-  Widget _weekDayWidget(String day) {
+  Widget _meal() {
     return Container(
-      width: 40,
-      height: 20,
-      child: Center(
-        child: Text(day, style: TextStyle(color: Colors.black, fontSize: 12.0)),
+      height: 120,
+    );
+  }
+
+  Widget workouts(List<TrainingTemplate> workouts) {
+    final items = workouts.map((workout) => _card(workout)).toList();
+    return CarouselSlider(
+      enableInfiniteScroll: false,
+      items: items,
+    );
+  }
+
+  Widget _card(TrainingTemplate workout) {
+
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Card(
+        elevation: 0,
+        color: Colors.deepPurple,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Container(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+
+            children: <Widget>[
+              Text(workout.title),
+              Text('Number of exercise: ${workout.activities.length}'),
+            ],
+          ),
+        ),
       ),
     );
   }

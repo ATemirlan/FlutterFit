@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:io';
-import 'ios/ios_main.dart';
-import 'android/android_main.dart';
 import 'home/home.dart';
 import 'trainingSesssions/training_sessions_page.dart';
 
@@ -30,16 +27,36 @@ class _MainContainerState extends State<MainContainer>
 
   @override
   void initState() {
-    super.initState();
     tabController = TabController(length: 3, vsync: this);
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    tabController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (Platform.isIOS) {
-      return IosHomePage(tabController, tabs, containers);
-    } else {
-      return AndroidHomePage(tabController, tabs, containers);
-    }
+    return CupertinoTabScaffold(
+      tabBar: CupertinoTabBar(
+        inactiveColor: CupertinoColors.lightBackgroundGray,
+        activeColor:  CupertinoColors.black,
+        backgroundColor: Colors.white,
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.home)),
+          BottomNavigationBarItem(icon: Icon(Icons.fitness_center)),
+          BottomNavigationBarItem(icon: Icon(Icons.settings)),
+        ],
+      ),
+      tabBuilder: (BuildContext context, int index) {
+        return CupertinoTabView(
+          builder: (BuildContext context) {
+            return containers[index];
+          },
+        );
+      },
+    );
   }
 }
