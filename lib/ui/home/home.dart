@@ -6,6 +6,8 @@ import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/app_router.dart';
 import 'package:reactive/supproting/utils.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:reactive/ui/widgets/themes.dart';
+import 'package:reactive/ui/widgets/widget.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -77,9 +79,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        Container(height: 0.2, color: Colors.grey),
+        Separator(),
         _meal(),
-        Container(height: 0.2, color: Colors.grey),
+        Separator(),
         Expanded(child: workouts(templates)),
       ],
     );
@@ -106,36 +108,107 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _meal() {
     return Container(
-      height: 120,
+      height: 180,
+      child: Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text('Meal', style: Style.header()),
+                HeaderButton('Show all'),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Container(),
+          ),
+        ],
+      ),
     );
   }
 
   Widget workouts(List<TrainingTemplate> workouts) {
     final items = workouts.map((workout) => _card(workout)).toList();
-    return CarouselSlider(
-      enableInfiniteScroll: false,
-      items: items,
+    return Column(
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text('Workouts', style: Style.header()),
+              HeaderButton('Show all'),
+            ],
+          ),
+        ),
+        Expanded(
+          child: CarouselSlider(
+            enableInfiniteScroll: false,
+            items: items,
+          ),
+        ),
+      ],
     );
   }
 
   Widget _card(TrainingTemplate workout) {
+    List<Widget> activities = [];
+
+    for (var i = 0; i < 3; i++) {
+      if (i < workout.activities.length)
+        activities.add(exerciseTile(workout.activities[i]));
+    }
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Card(
-        elevation: 0,
-        color: Colors.deepPurple,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Container(
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF7D00D5), Color(0xFF3A2A45)],
+            begin: const FractionalOffset(0.0, 0.0),
+            end: const FractionalOffset(1.1, 0.0),
+            stops: [0.0, 1.0],
+          ),
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(
+              left: 16.0, top: 16.0, right: 16.0, bottom: 8.0),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-
             children: <Widget>[
-              Text(workout.title),
-              Text('Number of exercise: ${workout.activities.length}'),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(workout.title, style: Style.title()),
+                ],
+              ),
+              Column(children: activities),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: <Widget>[
+                  PrimaryButton('Edit'),
+                  PrimaryButton('Start'),
+                ],
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget exerciseTile(Activity activity) {
+    return Container(
+      child: Center(
+        child: Row(
+          children: <Widget>[
+            Text('• ', style: Style.body()),
+            Text('${activity.title}', style: Style.body()),
+          ],
         ),
       ),
     );
