@@ -1,9 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:reactive/model/model.dart';
+import 'package:reactive/supproting/fade_page_route.dart';
 import 'package:reactive/ui/trainingSesssions/training_sessions_page.dart';
 import 'package:reactive/ui/trainingSesssions/add_training_session_page.dart';
 import 'package:reactive/ui/trainingSesssions/exercise_page.dart';
+import 'package:reactive/ui/home/start_workout_page.dart';
 
 class AppRoutes {
   static const homePage = '/homePage';
@@ -17,6 +19,11 @@ class AppRouter {
       context,
       CupertinoPageRoute(builder: (context) => TrainingSessionsPage()),
     );
+  }
+
+  static toStartWokoutPage(BuildContext context, TrainingTemplate workout) {
+    Navigator.of(context)
+        .push(FadePageRoute(widget: StartWorkoutPage(workout)));
   }
 
   static toAddTrainingSessionPage({BuildContext context, TrainingTemplate training, Function(TrainingTemplate training) onSaved}) {

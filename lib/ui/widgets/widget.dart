@@ -11,15 +11,15 @@ class Separator extends StatelessWidget {
 
 class PrimaryButton extends StatelessWidget {
   final String text;
+  final Function onPressed;
 
-  PrimaryButton(this.text);
+  PrimaryButton({this.text, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return RaisedButton(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
-      onPressed: () {},
-      child: Text(text, style: Style.button(),),
+      onPressed: onPressed,
+      child: Text(text, style: Style.button()),
       color: Color(0xFFA339FA),
       elevation: 0.5,
     );
@@ -35,8 +35,37 @@ class HeaderButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FlatButton(
       onPressed: () {},
-      child: Text(text, style: Style.header(),),
+      child: Text(text, style: Style.header()),
     );
   }
 }
 
+class SizeConfig {
+  static MediaQueryData _mediaQueryData;
+  static double screenWidth;
+  static double screenHeight;
+  static double blockSizeHorizontal;
+  static double blockSizeVertical;
+
+  static double _safeAreaHorizontal;
+  static double _safeAreaVertical;
+  static double safeBlockHorizontal;
+  static double safeBlockVertical;
+
+  void init(BuildContext context) {
+    _mediaQueryData = MediaQuery.of(context);
+    screenWidth = _mediaQueryData.size.width;
+    screenHeight = _mediaQueryData.size.height;
+    blockSizeHorizontal = screenWidth / 100;
+    blockSizeVertical = screenHeight / 100;
+
+    _safeAreaHorizontal = _mediaQueryData.padding.left +
+        _mediaQueryData.padding.right;
+    _safeAreaVertical = _mediaQueryData.padding.top +
+        _mediaQueryData.padding.bottom;
+    safeBlockHorizontal = (screenWidth -
+        _safeAreaHorizontal) / 100;
+    safeBlockVertical = (screenHeight -
+        _safeAreaVertical) / 100;
+  }
+}

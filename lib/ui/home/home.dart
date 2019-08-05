@@ -8,8 +8,11 @@ import 'package:reactive/supproting/utils.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
+import 'package:flutter_sparkline/flutter_sparkline.dart';
+import 'package:reactive/ui/widgets/workout_card.dart';
 
 class HomeScreen extends StatefulWidget {
+//  final double screenHeight;
   @override
   _HomeScreenState createState() => _HomeScreenState();
 }
@@ -17,6 +20,10 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   HomeBloc bloc = HomeBloc();
   PageController controller;
+
+  double cellHeight;
+  double mealHeight;
+  double workoutHeight;
 
   @override
   void initState() {
@@ -32,30 +39,41 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    cellHeight = 80.0;
+    mealHeight = 200.0;
+    workoutHeight = screenHeight - cellHeight - mealHeight;
+
+    print(screenHeight);
+    print(workoutHeight);
+    SizeConfig().init(context);
+
     return BlocBuilder(
       bloc: bloc,
       builder: (context, state) {
         return Scaffold(
-          body: CustomScrollView(
-            physics: NeverScrollableScrollPhysics(),
-            slivers: <Widget>[
-              CupertinoSliverNavigationBar(
-                largeTitle: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text('Dashboard'),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 16.0),
-                      child: Text(
-                        'August, ${DateTime.now().day}',
-                        style: TextStyle(fontSize: 18),
+          body: SliverSafeArea(
+            sliver: CustomScrollView(
+              physics: NeverScrollableScrollPhysics(),
+              slivers: <Widget>[
+                CupertinoSliverNavigationBar(
+                  largeTitle: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Text('Dashboard'),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 16.0),
+                        child: Text(
+                          'August, ${DateTime.now().day}',
+                          style: TextStyle(fontSize: 18),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              SliverFillRemaining(child: _body(bloc.currentState.trainings)),
-            ],
+                SliverFillRemaining(child: _body(bloc.currentState.trainings)),
+              ],
+            ),
           ),
         );
       },
@@ -66,7 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: <Widget>[
         Container(
-          height: 80,
+          height: SizeConfig.blockSizeVertical * 10,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,24 +109,22 @@ class _HomeScreenState extends State<HomeScreen> {
     return Expanded(
       child: Container(
         child: Center(
-            child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              head,
-              style: TextStyle(fontSize: 17.0),
-            ),
-            Text(subhead),
-          ],
-        )),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(head, style: TextStyle(fontSize: 17.0)),
+              Text(subhead),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _meal() {
     return Container(
-      height: 180,
+      height: SizeConfig.blockSizeVertical * 25,
       child: Column(
         children: <Widget>[
           Padding(
@@ -130,11 +146,46 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget workouts(List<TrainingTemplate> workouts) {
-    final items = workouts.map((workout) => _card(workout)).toList();
+    final items = workouts.map((workout) {
+      return Padding(
+        padding: const EdgeInsets.only(right: 16.0, left: 16.0),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF7D00D5), Color(0xFF3A2A45)],
+              begin: const FractionalOffset(0.0, 0.0),
+              end: const FractionalOffset(1.1, 0.0),
+              stops: [0.0, 1.0],
+            ),
+          ),
+          child: Column(
+            children: <Widget>[
+              Hero(tag: workout.id, child: WorkoutCard(workout, false)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: <Widget>[
+                  PrimaryButton(
+                    text: 'Edit',
+                    onPressed: () =>
+                        AppRouter.toStartWokoutPage(context, workout),
+                  ),
+                  PrimaryButton(
+                    text: 'Start',
+                    onPressed: () =>
+                        AppRouter.toStartWokoutPage(context, workout),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }).toList();
+
     return Column(
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
@@ -143,74 +194,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        Expanded(
+        Container(
+          height: SizeConfig.blockSizeVertical * 20,
           child: CarouselSlider(
             enableInfiniteScroll: false,
             items: items,
+            height: workoutHeight,
           ),
         ),
       ],
-    );
-  }
-
-  Widget _card(TrainingTemplate workout) {
-    List<Widget> activities = [];
-
-    for (var i = 0; i < 3; i++) {
-      if (i < workout.activities.length)
-        activities.add(exerciseTile(workout.activities[i]));
-    }
-
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF7D00D5), Color(0xFF3A2A45)],
-            begin: const FractionalOffset(0.0, 0.0),
-            end: const FractionalOffset(1.1, 0.0),
-            stops: [0.0, 1.0],
-          ),
-          borderRadius: BorderRadius.circular(16.0),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.only(
-              left: 16.0, top: 16.0, right: 16.0, bottom: 8.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(workout.title, style: Style.title()),
-                ],
-              ),
-              Column(children: activities),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: <Widget>[
-                  PrimaryButton('Edit'),
-                  PrimaryButton('Start'),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget exerciseTile(Activity activity) {
-    return Container(
-      child: Center(
-        child: Row(
-          children: <Widget>[
-            Text('• ', style: Style.body()),
-            Text('${activity.title}', style: Style.body()),
-          ],
-        ),
-      ),
     );
   }
 }

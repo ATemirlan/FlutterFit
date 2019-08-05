@@ -11,7 +11,7 @@ class Style {
 
   static subTitle() {
     return TextStyle(
-      fontSize: 14,
+      fontSize: 12,
       color: Colors.white,
     );
   }
