@@ -21,7 +21,7 @@ class AppRouter {
     );
   }
 
-  static toStartWokoutPage(BuildContext context, TrainingTemplate workout) {
+  static toStartWorkoutPage(BuildContext context, TrainingTemplate workout) {
     Navigator.of(context)
         .push(FadePageRoute(widget: StartWorkoutPage(workout)));
   }

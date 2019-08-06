@@ -19,11 +19,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   HomeBloc bloc = HomeBloc();
+  bool isSmallScreen;
   PageController controller;
-
-  double cellHeight;
-  double mealHeight;
-  double workoutHeight;
 
   @override
   void initState() {
@@ -40,43 +37,48 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
-    cellHeight = 80.0;
-    mealHeight = 200.0;
-    workoutHeight = screenHeight - cellHeight - mealHeight;
-
-    print(screenHeight);
-    print(workoutHeight);
-    SizeConfig().init(context);
+    isSmallScreen = Utils.isSmall(screenHeight);
 
     return BlocBuilder(
       bloc: bloc,
       builder: (context, state) {
-        return Scaffold(
-          body: SliverSafeArea(
-            sliver: CustomScrollView(
-              physics: NeverScrollableScrollPhysics(),
-              slivers: <Widget>[
-                CupertinoSliverNavigationBar(
-                  largeTitle: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Text('Dashboard'),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 16.0),
-                        child: Text(
-                          'August, ${DateTime.now().day}',
-                          style: TextStyle(fontSize: 18),
-                        ),
-                      ),
-                    ],
+        return isSmallScreen ? smallContent() : bigContent();
+      },
+    );
+  }
+
+  Widget smallContent() {
+    return Scaffold(
+      appBar: CupertinoNavigationBar(
+        middle: Text('Dashboard'),
+      ),
+      body: _body(bloc.currentState.trainings),
+    );
+  }
+
+  Widget bigContent() {
+    return Scaffold(
+      body: CustomScrollView(
+        physics: NeverScrollableScrollPhysics(),
+        slivers: <Widget>[
+          CupertinoSliverNavigationBar(
+            largeTitle: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text('Dashboard'),
+                Padding(
+                  padding: const EdgeInsets.only(right: 16.0),
+                  child: Text(
+                    'August, ${DateTime.now().day}',
+                    style: TextStyle(fontSize: 18),
                   ),
                 ),
-                SliverFillRemaining(child: _body(bloc.currentState.trainings)),
               ],
             ),
           ),
-        );
-      },
+          SliverFillRemaining(child: _body(bloc.currentState.trainings)),
+        ],
+      ),
     );
   }
 
@@ -84,16 +86,16 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: <Widget>[
         Container(
-          height: SizeConfig.blockSizeVertical * 10,
+          height: isSmallScreen ? 64 : 80,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _cell('322 kc', 'calories left'),
-              Container(width: 0.2, color: Colors.grey),
-              _cell('64 kg', 'current weight'),
-              Container(width: 0.2, color: Colors.grey),
-              _cell('70 kg', 'your goal'),
+              Cell('322 kc', 'calories left'),
+              VerticalSeparator(),
+              Cell('64 kg', 'current weight'),
+              VerticalSeparator(),
+              Cell('70 kg', 'your goal'),
             ],
           ),
         ),
@@ -105,26 +107,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _cell(String head, String subhead) {
-    return Expanded(
-      child: Container(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(head, style: TextStyle(fontSize: 17.0)),
-              Text(subhead),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _meal() {
     return Container(
-      height: SizeConfig.blockSizeVertical * 25,
+      height: isSmallScreen ? 140 : 200,
       child: Column(
         children: <Widget>[
           Padding(
@@ -146,46 +131,27 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget workouts(List<TrainingTemplate> workouts) {
-    final items = workouts.map((workout) {
-      return Padding(
-        padding: const EdgeInsets.only(right: 16.0, left: 16.0),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF7D00D5), Color(0xFF3A2A45)],
-              begin: const FractionalOffset(0.0, 0.0),
-              end: const FractionalOffset(1.1, 0.0),
-              stops: [0.0, 1.0],
+    final items = workouts
+        .map(
+          (workout) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: WorkoutCard(
+              workout: workout,
+              isNavigation: false,
+              isSmallScreen: true,
+              onTap: () {
+                AppRouter.toStartWorkoutPage(context, workout);
+              },
             ),
           ),
-          child: Column(
-            children: <Widget>[
-              Hero(tag: workout.id, child: WorkoutCard(workout, false)),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: <Widget>[
-                  PrimaryButton(
-                    text: 'Edit',
-                    onPressed: () =>
-                        AppRouter.toStartWokoutPage(context, workout),
-                  ),
-                  PrimaryButton(
-                    text: 'Start',
-                    onPressed: () =>
-                        AppRouter.toStartWokoutPage(context, workout),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    }).toList();
+        )
+        .toList();
 
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: const EdgeInsets.only(left: 16.0, right: 16.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
@@ -194,12 +160,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        Container(
-          height: SizeConfig.blockSizeVertical * 20,
+        Expanded(
           child: CarouselSlider(
             enableInfiniteScroll: false,
             items: items,
-            height: workoutHeight,
           ),
         ),
       ],

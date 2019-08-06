@@ -9,6 +9,14 @@ class Separator extends StatelessWidget {
   }
 }
 
+class VerticalSeparator extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(width: 0.5, color: Constants.separatorColor);
+  }
+}
+
+
 class PrimaryButton extends StatelessWidget {
   final String text;
   final Function onPressed;
@@ -39,6 +47,32 @@ class HeaderButton extends StatelessWidget {
     );
   }
 }
+
+class Cell extends StatelessWidget {
+  final String head;
+  final String subhead;
+
+  Cell(this.head, this.subhead);
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(head, style: TextStyle(fontSize: 17.0)),
+              Text(subhead),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 
 class SizeConfig {
   static MediaQueryData _mediaQueryData;

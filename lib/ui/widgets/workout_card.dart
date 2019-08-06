@@ -8,31 +8,43 @@ import 'themes.dart';
 class WorkoutCard extends StatelessWidget {
   final TrainingTemplate workout;
   final bool isNavigation;
-  WorkoutCard(this.workout, this.isNavigation);
+  final bool isSmallScreen;
+  final Function onStart;
+  final Function onEdit;
+  final Function onTap;
+  WorkoutCard({
+    this.workout,
+    this.isNavigation,
+    this.isSmallScreen,
+    this.onStart,
+    this.onEdit,
+    this.onTap,
+  });
+
+  BoxDecoration _decoration = BoxDecoration(
+    gradient: LinearGradient(
+      colors: [Color(0xFF7D00D5), Color(0xFF3A2A45)],
+      begin: const FractionalOffset(0.0, 0.0),
+      end: const FractionalOffset(1.1, 0.0),
+      stops: [0.0, 1.0],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    List<Widget> activities = [];
-
-    for (var i = 0; i < 3; i++) {
-      if (i < workout.activities.length)
-        activities.add(exerciseTile(workout.activities[i]));
-    }
-
-    return Material(
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF7D00D5), Color(0xFF3A2A45)],
-            begin: const FractionalOffset(0.0, 0.0),
-            end: const FractionalOffset(1.1, 0.0),
-            stops: [0.0, 1.0],
+    return InkWell(
+      onTap: onTap,
+      child: Hero(
+        tag: workout.id,
+        child: Material(
+          child: Container(
+            decoration: _decoration,
+            child: Padding(
+              padding: const EdgeInsets.only(
+                  left: 16.0, top: 16.0, right: 16.0, bottom: 8.0),
+              child: isNavigation ? navigationContent() : cardContent(),
+            ),
           ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 16.0, top: 16.0, right: 16.0),
-          child: Container(),
-//          child: isNavigation ? navigationContent() : cardContent(),
         ),
       ),
     );
@@ -49,7 +61,7 @@ class WorkoutCard extends StatelessWidget {
     );
 
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Column(
