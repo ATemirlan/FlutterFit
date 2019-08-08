@@ -21,14 +21,7 @@ class WorkoutCard extends StatelessWidget {
     this.onTap,
   });
 
-  BoxDecoration _decoration = BoxDecoration(
-    gradient: LinearGradient(
-      colors: [Color(0xFF7D00D5), Color(0xFF3A2A45)],
-      begin: const FractionalOffset(0.0, 0.0),
-      end: const FractionalOffset(1.1, 0.0),
-      stops: [0.0, 1.0],
-    ),
-  );
+
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +31,10 @@ class WorkoutCard extends StatelessWidget {
         tag: workout.id,
         child: Material(
           child: Container(
-            decoration: _decoration,
+            decoration: CommonWidgets.decoration,
+            height: !isNavigation ? 226.0 : 150.0,
             child: Padding(
-              padding: const EdgeInsets.only(
-                  left: 16.0, top: 16.0, right: 16.0, bottom: 8.0),
+              padding: EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
               child: isNavigation ? navigationContent() : cardContent(),
             ),
           ),
@@ -61,11 +54,10 @@ class WorkoutCard extends StatelessWidget {
     );
 
     return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(workout.title, style: Style.title()),
             Text('Number of exercises: ${workout.activities.length}',
@@ -73,8 +65,26 @@ class WorkoutCard extends StatelessWidget {
           ],
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 8.0),
+          padding: const EdgeInsets.all(16),
           child: sparkLine,
+        ),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                children: <Widget>[
+                  Text('7', style: Style.title()),
+                  Text('times completed', style: Style.subTitle())
+                ],
+              ),
+            ),
+            Expanded(
+              child: PrimaryButton(
+                text: 'Start',
+                onPressed: () {},
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -91,11 +101,9 @@ class WorkoutCard extends StatelessWidget {
     );
 
     return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 8.0),
+          padding: const EdgeInsets.only(top: 0.0),
           child: sparkLine,
         ),
       ],

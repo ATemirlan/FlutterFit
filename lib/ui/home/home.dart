@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/app_router.dart';
+import 'package:reactive/supproting/constsants.dart';
 import 'package:reactive/supproting/utils.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:reactive/ui/widgets/themes.dart';
@@ -42,56 +43,78 @@ class _HomeScreenState extends State<HomeScreen> {
     return BlocBuilder(
       bloc: bloc,
       builder: (context, state) {
-        return isSmallScreen ? smallContent() : bigContent();
+        final workouts = bloc.currentState.trainings;
+
+        List<Widget> items = [];
+        for (int i = 0; i < workouts.length + 1; i++) {
+          if (i == workouts.length) {
+            items.add(_addWorkout());
+          } else {
+            items.add(Card(
+              elevation: 2.0,
+              child: WorkoutCard(
+                workout: workouts[i],
+                isNavigation: false,
+                isSmallScreen: isSmallScreen,
+                onTap: () => AppRouter.toStartWorkoutPage(context, workouts[i]),
+                onStart: () {},
+              ),
+            ));
+          }
+        }
+
+        return Material(
+          child: CustomScrollView(
+            slivers: <Widget>[
+              CupertinoSliverNavigationBar(
+                largeTitle: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text('Dashboard'),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 16.0),
+                      child: Text(
+                        'August, ${DateTime.now().day}',
+                        style: TextStyle(fontSize: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _buttons(),
+              SliverList(
+                delegate: SliverChildListDelegate(items),
+              ),
+            ],
+          ),
+        );
       },
     );
   }
 
-  Widget smallContent() {
-    return Scaffold(
-      appBar: CupertinoNavigationBar(
-        middle: Text('Dashboard'),
-      ),
-      body: _body(bloc.currentState.trainings),
-    );
-  }
-
-  Widget bigContent() {
-    return Scaffold(
-      body: CustomScrollView(
-        physics: NeverScrollableScrollPhysics(),
-        slivers: <Widget>[
-          CupertinoSliverNavigationBar(
-            largeTitle: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Dashboard'),
-                Padding(
-                  padding: const EdgeInsets.only(right: 16.0),
-                  child: Text(
-                    'August, ${DateTime.now().day}',
-                    style: TextStyle(fontSize: 18),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SliverFillRemaining(child: _body(bloc.currentState.trainings)),
-        ],
+  Widget _addWorkout() {
+    return Card(
+      child: InkWell(
+        onTap: () {},
+        child: Container(
+          decoration: CommonWidgets.decoration,
+          height: 44.0,
+          child: Center(child: Text('Add workout', style: Style.title())),
+        ),
       ),
     );
   }
 
-  Widget _body(List<TrainingTemplate> templates) {
-    return Column(
-      children: <Widget>[
+  Widget _buttons() {
+    return SliverList(
+      delegate: SliverChildListDelegate([
         Container(
-          height: isSmallScreen ? 64 : 80,
+          height: isSmallScreen ? 80 : 100,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Cell('322 kc', 'calories left'),
+              Cell('10 000 kg', 'tonnage lifted'),
               VerticalSeparator(),
               Cell('64 kg', 'current weight'),
               VerticalSeparator(),
@@ -100,73 +123,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         Separator(),
-        _meal(),
-        Separator(),
-        Expanded(child: workouts(templates)),
-      ],
-    );
-  }
-
-  Widget _meal() {
-    return Container(
-      height: isSmallScreen ? 140 : 200,
-      child: Column(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(left: 16.0, right: 16.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Meal', style: Style.header()),
-                HeaderButton('Show all'),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Container(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget workouts(List<TrainingTemplate> workouts) {
-    final items = workouts
-        .map(
-          (workout) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: WorkoutCard(
-              workout: workout,
-              isNavigation: false,
-              isSmallScreen: true,
-              onTap: () {
-                AppRouter.toStartWorkoutPage(context, workout);
-              },
-            ),
-          ),
-        )
-        .toList();
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: <Widget>[
         Padding(
-          padding: const EdgeInsets.only(left: 16.0, right: 16.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text('Workouts', style: Style.header()),
-              HeaderButton('Show all'),
-            ],
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: Text('MY WORKOUTS', style: Style.header()),
         ),
-        Expanded(
-          child: CarouselSlider(
-            enableInfiniteScroll: false,
-            items: items,
-          ),
-        ),
-      ],
+      ]),
     );
   }
 }

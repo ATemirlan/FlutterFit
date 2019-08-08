@@ -17,11 +17,10 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: CustomScrollView(
-        physics: NeverScrollableScrollPhysics(),
         slivers: <Widget>[
           SliverAppBar(
             title: Text(widget.workout.title),
-            expandedHeight: 150,
+            expandedHeight: 226,
             backgroundColor: Colors.transparent,
             flexibleSpace: FlexibleSpaceBar(
               background: WorkoutCard(
@@ -31,7 +30,7 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
               ),
             ),
           ),
-          SliverFillRemaining(child: _body())
+
         ],
       ),
     );
@@ -40,20 +39,8 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
   Widget _body() {
     return Column(
       children: <Widget>[
-        Container(
-          height: 80,
-          child: Row(
-            children: <Widget>[
-              Cell('25kk kg', 'lifted total'),
-              VerticalSeparator(),
-              Cell('12', 'completed workouts'),
-            ],
-          ),
-        ),
-        Separator(),
         Expanded(
           child: Container(
-            color: Colors.grey,
             child: ListView.builder(
               padding: EdgeInsets.all(0.0),
               itemCount: widget.workout.activities.length,
@@ -63,12 +50,36 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
             ),
           ),
         ),
-        FlatButton(onPressed: () {}, child: Text('Start workout')),
       ],
     );
   }
 
   Widget _activity(Activity activity) {
+    String subhead = '';
+    if (activity.type == 'Exercise') {
+      subhead = '${activity.sets.length} sets';
+    } else {
+      subhead = '${activity.duration} s';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
+      child: Container(
+        height: 44.0,
+        color: Colors.white70,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            Text('${activity.title}'),
+            Text('$subhead'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _activityWithSets(Activity activity) {
     final child = activity.type == 'Exercise'
         ? _exercise(activity)
         : _timeBased(activity);
@@ -83,7 +94,9 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
   }
 
   Widget _exercise(Activity activity) {
-    final sets = activity.sets.map((set) => _set(set, activity.sets.indexOf(set) + 1)).toList();
+    final sets = activity.sets
+        .map((set) => _set(set, activity.sets.indexOf(set) + 1))
+        .toList();
 
     return Container(
       color: Colors.blue,
@@ -93,7 +106,6 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
           Column(
             children: sets,
           ),
-          FlatButton(onPressed: () {}, child: Text('Done')),
         ],
       ),
     );

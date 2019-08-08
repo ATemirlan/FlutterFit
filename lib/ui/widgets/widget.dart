@@ -2,6 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:reactive/supproting/constsants.dart';
 import 'themes.dart';
 
+class CommonWidgets {
+
+  static BoxDecoration decoration = BoxDecoration(
+    borderRadius: BorderRadius.circular(4.0),
+    gradient: LinearGradient(
+      colors: [Color(0xFF7D00D5), Color(0xFF3A2A45)],
+      begin: const FractionalOffset(0.0, 0.0),
+      end: const FractionalOffset(1.1, 0.0),
+      stops: [0.0, 1.0],
+    ),
+  );
+
+}
+
 class Separator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -15,7 +29,6 @@ class VerticalSeparator extends StatelessWidget {
     return Container(width: 0.5, color: Constants.separatorColor);
   }
 }
-
 
 class PrimaryButton extends StatelessWidget {
   final String text;
