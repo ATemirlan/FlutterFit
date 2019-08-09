@@ -4,16 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/app_router.dart';
-import 'package:reactive/supproting/constsants.dart';
 import 'package:reactive/supproting/utils.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
-import 'package:flutter_sparkline/flutter_sparkline.dart';
 import 'package:reactive/ui/widgets/workout_card.dart';
 
 class HomeScreen extends StatefulWidget {
-//  final double screenHeight;
   @override
   _HomeScreenState createState() => _HomeScreenState();
 }
@@ -45,23 +41,18 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, state) {
         final workouts = bloc.currentState.trainings;
 
-        List<Widget> items = [];
-        for (int i = 0; i < workouts.length + 1; i++) {
-          if (i == workouts.length) {
-            items.add(_addWorkout());
-          } else {
-            items.add(Card(
-              elevation: 2.0,
-              child: WorkoutCard(
-                workout: workouts[i],
-                isNavigation: false,
-                isSmallScreen: isSmallScreen,
-                onTap: () => AppRouter.toStartWorkoutPage(context, workouts[i]),
-                onStart: () {},
-              ),
-            ));
-          }
-        }
+        final items = workouts.map(
+          (workout) => Card(
+            elevation: 2.0,
+            child: WorkoutCard(
+              workout: workout,
+              isNavigation: false,
+              isSmallScreen: isSmallScreen,
+              onTap: () => AppRouter.toStartWorkoutPage(context, workout),
+              onStart: () {},
+            ),
+          ),
+        ).toList();
 
         return Material(
           child: CustomScrollView(
@@ -92,19 +83,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _addWorkout() {
-    return Card(
-      child: InkWell(
-        onTap: () {},
-        child: Container(
-          decoration: CommonWidgets.decoration,
-          height: 44.0,
-          child: Center(child: Text('Add workout', style: Style.title())),
-        ),
-      ),
-    );
-  }
-
   Widget _buttons() {
     return SliverList(
       delegate: SliverChildListDelegate([
@@ -125,7 +103,17 @@ class _HomeScreenState extends State<HomeScreen> {
         Separator(),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: Text('MY WORKOUTS', style: Style.header()),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text('MY WORKOUTS', style: Style.header()),
+              HeaderButton(text: 'ADD', onPressed: () {
+                AppRouter.toAddTrainingSessionPage(
+
+                );
+              }),
+            ],
+          ),
         ),
       ]),
     );

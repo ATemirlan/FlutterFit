@@ -49,13 +49,14 @@ class PrimaryButton extends StatelessWidget {
 
 class HeaderButton extends StatelessWidget {
   final String text;
+  final Function onPressed;
 
-  HeaderButton(this.text);
+  HeaderButton({this.text, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return FlatButton(
-      onPressed: () {},
+      onPressed: onPressed,
       child: Text(text, style: Style.header()),
     );
   }
