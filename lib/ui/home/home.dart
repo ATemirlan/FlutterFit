@@ -41,45 +41,40 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, state) {
         final workouts = bloc.currentState.trainings;
 
-        final items = workouts.map(
-          (workout) => Card(
-            elevation: 2.0,
-            child: WorkoutCard(
-              workout: workout,
-              isNavigation: false,
-              isSmallScreen: isSmallScreen,
-              onTap: () => AppRouter.toStartWorkoutPage(context, workout),
-              onStart: () {},
-            ),
-          ),
-        ).toList();
+        final slivers = workouts.length == 0
+            ? [_navigationBar(), _buttons(), _emptyWorkouts()]
+            : [
+                _navigationBar(),
+                _buttons(),
+                _workoutHeaders(),
+                _workouts(workouts)
+              ];
 
         return Material(
           child: CustomScrollView(
-            slivers: <Widget>[
-              CupertinoSliverNavigationBar(
-                largeTitle: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text('Dashboard'),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 16.0),
-                      child: Text(
-                        'August, ${DateTime.now().day}',
-                        style: TextStyle(fontSize: 18),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _buttons(),
-              SliverList(
-                delegate: SliverChildListDelegate(items),
-              ),
-            ],
+            physics: workouts.length == 0 ? NeverScrollableScrollPhysics() : AlwaysScrollableScrollPhysics(),
+            slivers: slivers,
           ),
         );
       },
+    );
+  }
+
+  Widget _navigationBar() {
+    return CupertinoSliverNavigationBar(
+      largeTitle: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Text('Dashboard'),
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: Text(
+              'August, ${DateTime.now().day}',
+              style: TextStyle(fontSize: 18),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -101,21 +96,76 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         Separator(),
+      ]),
+    );
+  }
+
+  Widget _workoutHeaders() {
+    return SliverList(
+      delegate: SliverChildListDelegate([
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text('MY WORKOUTS', style: Style.header()),
-              HeaderButton(text: 'ADD', onPressed: () {
-                AppRouter.toAddTrainingSessionPage(
-
-                );
-              }),
+              HeaderButton(
+                text: 'ADD',
+                onPressed: () {
+                  AppRouter.toAddTrainingSessionPage(
+                    training: null,
+                    context: context,
+                    onSaved: (newWorkout) {},
+                  );
+                },
+              ),
             ],
           ),
         ),
       ]),
+    );
+  }
+
+  Widget _workouts(List<TrainingTemplate> workouts) {
+    final items = workouts
+        .map(
+          (workout) => Card(
+            elevation: 2.0,
+            child: WorkoutCard(
+              workout: workout,
+              isNavigation: false,
+              isSmallScreen: isSmallScreen,
+              onTap: () => AppRouter.toStartWorkoutPage(context, workout),
+              onStart: () {},
+            ),
+          ),
+        )
+        .toList();
+
+    return SliverList(delegate: SliverChildListDelegate(items));
+  }
+
+  Widget _emptyWorkouts() {
+    final emptyCard = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        Text('You currently don\'t have any workouts', style: Style.header()),
+        SizedBox(height: 16.0),
+        PrimaryButton(
+          text: 'ADD WORKOUT',
+          onPressed: () {
+            AppRouter.toAddTrainingSessionPage(
+              training: null,
+              context: context,
+              onSaved: (newWorkout) {},
+            );
+          },
+        ),
+      ],
+    );
+
+    return SliverFillRemaining(
+      child: emptyCard,
     );
   }
 }

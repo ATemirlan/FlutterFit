@@ -12,6 +12,7 @@ class WorkoutCard extends StatelessWidget {
   final Function onStart;
   final Function onEdit;
   final Function onTap;
+
   WorkoutCard({
     this.workout,
     this.isNavigation,
@@ -20,8 +21,6 @@ class WorkoutCard extends StatelessWidget {
     this.onEdit,
     this.onTap,
   });
-
-
 
   @override
   Widget build(BuildContext context) {
