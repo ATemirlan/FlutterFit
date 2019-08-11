@@ -7,16 +7,16 @@ import 'package:reactive/supproting/alert_controller.dart';
 import 'timebased_modal_page.dart';
 import 'package:reactive/supproting/app_router.dart';
 
-class AddTrainingSessionPage extends StatefulWidget {
+class WorkoutPage extends StatefulWidget {
   final Function(TrainingTemplate training) onSaved;
   final TrainingTemplate training;
-  AddTrainingSessionPage(this.training, this.onSaved);
+  WorkoutPage(this.training, this.onSaved);
 
   @override
-  _AddTrainingSessionPageState createState() => _AddTrainingSessionPageState();
+  _WorkoutPageState createState() => _WorkoutPageState();
 }
 
-class _AddTrainingSessionPageState extends State<AddTrainingSessionPage> {
+class _WorkoutPageState extends State<WorkoutPage> {
   AddTrainingSessionBloc bloc = AddTrainingSessionBloc();
   ScrollController controller = ScrollController();
   TextEditingController textController;

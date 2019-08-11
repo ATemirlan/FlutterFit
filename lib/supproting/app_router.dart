@@ -2,8 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/fade_page_route.dart';
-import 'package:reactive/ui/trainingSesssions/training_sessions_page.dart';
-import 'package:reactive/ui/trainingSesssions/add_training_session_page.dart';
+import 'package:reactive/ui/trainingSesssions/workout_page.dart';
 import 'package:reactive/ui/trainingSesssions/exercise_page.dart';
 import 'package:reactive/ui/home/start_workout_page.dart';
 
@@ -14,19 +13,13 @@ class AppRoutes {
 }
 
 class AppRouter {
-  static toTrainingSessionsPage(BuildContext context) {
-    Navigator.push(
-      context,
-      CupertinoPageRoute(builder: (context) => TrainingSessionsPage()),
-    );
-  }
 
   static toStartWorkoutPage(BuildContext context, TrainingTemplate workout) {
     Navigator.of(context)
         .push(FadePageRoute(widget: StartWorkoutPage(workout)));
   }
 
-  static toAddTrainingSessionPage({BuildContext context, TrainingTemplate training, Function(TrainingTemplate training) onSaved}) {
+  static toWorkoutPage({BuildContext context, TrainingTemplate training, Function(TrainingTemplate training) onSaved}) {
     if (training != null) {
       List<Activity> newActivities = [];
       training.activities.forEach((activity) => newActivities.add(activity));
@@ -39,13 +32,13 @@ class AppRouter {
 
       Navigator.push(
         context,
-        CupertinoPageRoute(builder: (context) => AddTrainingSessionPage(newTraining, onSaved)),
+        CupertinoPageRoute(builder: (context) => WorkoutPage(newTraining, onSaved)),
       );
     } else {
       Navigator.push(
         context,
         CupertinoPageRoute(
-            builder: (context) => AddTrainingSessionPage(null, onSaved)),
+            builder: (context) => WorkoutPage(null, onSaved)),
       );
     }
   }

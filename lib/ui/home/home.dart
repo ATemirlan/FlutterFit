@@ -112,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
               HeaderButton(
                 text: 'ADD',
                 onPressed: () {
-                  AppRouter.toAddTrainingSessionPage(
+                  AppRouter.toWorkoutPage(
                     training: null,
                     context: context,
                     onSaved: (newWorkout) {},
@@ -154,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
         PrimaryButton(
           text: 'ADD WORKOUT',
           onPressed: () {
-            AppRouter.toAddTrainingSessionPage(
+            AppRouter.toWorkoutPage(
               training: null,
               context: context,
               onSaved: (newWorkout) {},

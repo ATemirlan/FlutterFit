@@ -26,38 +26,83 @@ class DBProvider {
     return await openDatabase(
       path,
       version: 1,
-      onCreate: (db, version) {
-        db.execute('CREATE TABLE TrainingTemplate('
+      onCreate: (db, version) async {
+        await _createWorkoutTemplate(db);
+        await _createWorkout(db);
+        await db.execute('CREATE TABLE WorkoutRecord('
             'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'title TEXT NOT NULL'
-            ')');
-
-        db.execute('CREATE TABLE Activity('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'title TEXT NOT NULL, '
-            'type TEXT NOT NULL, '
-            'position INTEGER NOT NULL, '
-            'duration REAL, '
-            'templateId INTEGER NOT NULL, '
-            'FOREIGN KEY(templateId) REFERENCES TrainingTemplate(id)'
-            ')');
-
-        db.execute('CREATE TABLE ExerciseSet('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'reps INTEGER NOT NULL,'
-            'weight REAL NOT NULL, '
-            'activityId INTEGER NOT NULL,'
-            'FOREIGN KEY(activityId) REFERENCES Activity(id)'
-            ')');
-
-        db.execute('CREATE TABLE Target('
-            'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
-            'title TEXT NOT NULL,'
-            'activityId INTEGER NOT NULL,'
-            'FOREIGN KEY(activityId) REFERENCES Activity(id)'
+            'date TEXT NOT NULL,'
+            'templateId INTEGER NOT NULL,'
+            'workoutId INTEGER NOT NULL,'
+            'FOREIGN KEY(templateId) REFERENCES WorkoutTemplate(id),'
+            'FOREIGN KEY(workoutId) REFERENCES Workout(id)'
             ')');
       },
     );
+  }
+
+  Future _createWorkoutTemplate(Database db) async {
+    await db.execute('CREATE TABLE WorkoutTemplate('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
+        'title TEXT NOT NULL'
+        ')');
+
+    await db.execute('CREATE TABLE ActivityTemplate('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
+        'title TEXT NOT NULL, '
+        'type TEXT NOT NULL, '
+        'position INTEGER NOT NULL, '
+        'duration REAL, '
+        'workoutId INTEGER NOT NULL, '
+        'FOREIGN KEY(workoutId) REFERENCES WorkoutTemplate(id)'
+        ')');
+
+    await db.execute('CREATE TABLE ExerciseSetTemplate('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
+        'reps INTEGER NOT NULL,'
+        'weight REAL NOT NULL, '
+        'activityId INTEGER NOT NULL,'
+        'FOREIGN KEY(activityId) REFERENCES ActivityTemplate(id)'
+        ')');
+
+    await db.execute('CREATE TABLE TargetTemplate('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
+        'title TEXT NOT NULL,'
+        'activityId INTEGER NOT NULL,'
+        'FOREIGN KEY(activityId) REFERENCES ActivityTemplate(id)'
+        ')');
+  }
+
+  Future _createWorkout(Database db) async {
+    await db.execute('CREATE TABLE Workout('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
+        'title TEXT NOT NULL'
+        ')');
+
+    await db.execute('CREATE TABLE Activity('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
+        'title TEXT NOT NULL, '
+        'type TEXT NOT NULL, '
+        'position INTEGER NOT NULL, '
+        'duration REAL, '
+        'workoutId INTEGER NOT NULL, '
+        'FOREIGN KEY(workoutId) REFERENCES Workout(id)'
+        ')');
+
+    await db.execute('CREATE TABLE ExerciseSet('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
+        'reps INTEGER NOT NULL,'
+        'weight REAL NOT NULL, '
+        'activityId INTEGER NOT NULL,'
+        'FOREIGN KEY(activityId) REFERENCES ActivityTemplate(id)'
+        ')');
+
+    await db.execute('CREATE TABLE Target('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,'
+        'title TEXT NOT NULL,'
+        'activityId INTEGER NOT NULL,'
+        'FOREIGN KEY(activityId) REFERENCES ActivityTemplate(id)'
+        ')');
   }
 
   Future<List<TrainingTemplate>> fetchTrainingTemplates() async {

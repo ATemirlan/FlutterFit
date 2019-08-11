@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'home/home.dart';
-import 'trainingSesssions/training_sessions_page.dart';
 
 class MainContainer extends StatefulWidget {
   @override
@@ -18,7 +17,6 @@ class _MainContainerState extends State<MainContainer>
 
   final containers = [
     HomeScreen(),
-    TrainingSessionsPage(),
     Container(color: Colors.blue),
     Container(color: Colors.blue),
   ];
