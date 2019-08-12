@@ -4,6 +4,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/alert_controller.dart';
+import 'package:reactive/supproting/constsants.dart';
+import 'package:reactive/ui/widgets/themes.dart';
+import 'package:reactive/ui/widgets/widget.dart';
 import 'timebased_modal_page.dart';
 import 'package:reactive/supproting/app_router.dart';
 
@@ -51,138 +54,132 @@ class _WorkoutPageState extends State<WorkoutPage> {
                   duration: Duration(milliseconds: 200), curve: Curves.linear));
         }
 
-        return GestureDetector(
-          onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
-          child: Scaffold(
-            appBar: AppBar(
-              elevation: 0.4,
-              title: CupertinoTextField(
+        return Scaffold(
+          resizeToAvoidBottomInset: false,
+          body: GestureDetector(
+            onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
+            child: CustomScrollView(
+              slivers: <Widget>[
+                _appBar(),
+                _exercises(),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _appBar() {
+    return SliverAppBar(
+      elevation: 0,
+      expandedHeight: 110.0,
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Text('Add workout', style: Style.title()),
+          FlatButton(
+            onPressed: () {
+              if (bloc.currentState.training.title != null) {
+                Navigator.pop(context);
+                widget.onSaved(bloc.currentState.training);
+              } else {
+                AlertController.showError(
+                  context: context,
+                  error: 'Title cannot be empty',
+                );
+              }
+            },
+            child: Text('Save', style: Style.button()),
+          )
+        ],
+      ),
+      flexibleSpace: Container(decoration: CommonWidgets.decoration),
+      bottom: PreferredSize(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text('Workout title', style: Style.subTitle()),
+              CupertinoTextField(
+                decoration: BoxDecoration(
+                  border: Border(
+                      bottom: BorderSide(
+                          color: Constants.separatorColor, width: 1.0)),
+                ),
+                padding: EdgeInsets.only(left: 0.0, top: 8.0, bottom: 8.0),
+                placeholder: 'Text',
+                cursorColor: Constants.separatorColor,
                 controller: textController,
-                textAlign: TextAlign.center,
-                placeholder: 'Title',
                 onChanged: (text) {
                   bloc.dispatch(TrainingSessionTitleChangedEvent(text));
                   textController.value =
                       textController.value.copyWith(text: text);
                 },
               ),
-              actions: <Widget>[
-                IconButton(
-                  icon: Icon(CupertinoIcons.check_mark),
-                  onPressed: () {
-                    if (bloc.currentState.training.title != null) {
-                      Navigator.pop(context);
-                      widget.onSaved(bloc.currentState.training);
-                    } else {
-                      AlertController.showError(
-                          context: context, error: 'Title cannot be empty');
-                    }
-                  },
-                )
-              ],
-            ),
-            body: ListView.builder(
-              controller: controller,
-              itemCount: activities.length + 1,
-              itemBuilder: (context, index) {
-                if (index == activities.length) {
-                  return AddActivityView(
-                    exerciseTap: () => AppRouter.toAddExercisePage(
-                      context: context,
-                      exercise: Activity.initialExercise(index),
-                      onSave: (exercise) =>
-                          bloc.dispatch(AddActivityEvent(exercise)),
-                    ),
-                    cardioTap: () => showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return TimeBasedActivityModalPage(
-                          activity: Activity.initialCardio(index, 10.0),
-                          step: 0.5,
-                          inMinutes: true,
-                          onSave: (context, activity) {
-                            FocusScope.of(context).requestFocus(FocusNode());
-                            bloc.dispatch(AddActivityEvent(activity));
-                            Navigator.pop(context);
-                          },
-                        );
-                      },
-                    ),
-                    restTap: () => showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return TimeBasedActivityModalPage(
-                          activity: Activity.initialRest(index, 1.0),
-                          step: 0.5,
-                          inMinutes: false,
-                          onSave: (context, activity) {
-                            FocusScope.of(context).requestFocus(FocusNode());
-                            bloc.dispatch(AddActivityEvent(activity));
-                            Navigator.pop(context);
-                          },
-                        );
-                      },
-                    ),
-                  );
-                } else {
-                  final activity = activities[index];
-                  return Dismissible(
-                    key: Key(activities[index].title),
-                    direction: DismissDirection.endToStart,
-                    confirmDismiss: (confirm) async {
-                      final res = await AlertController.showDecision(
-                        context: context,
-                        title: 'Remove set?',
-                      );
-                      if (res) bloc.dispatch(RemoveActivityEvent(activity));
-                      return res;
-                    },
-                    child: ActivityView(
-                      activity: activity,
-                      onTap: () {
-                        if (activity.type == 'Exercise') {
-                          AppRouter.toAddExercisePage(
-                            context: context,
-                            exercise: activity,
-                            onSave: (exercise) =>
-                                bloc.dispatch(ReplaceActivityEvent(exercise)),
-                          );
-                        } else {
-                          final activityToPass = Activity(
-                            id: activity.id,
-                            type: activity.type,
-                            title: activity.title,
-                            duration: activity.duration,
-                            position: activity.position,
-                          );
-
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return TimeBasedActivityModalPage(
-                                activity: activityToPass,
-                                step: 0.5,
-                                inMinutes: false,
-                                onSave: (context, activity) {
-                                  FocusScope.of(context)
-                                      .requestFocus(FocusNode());
-                                  bloc.dispatch(ReplaceActivityEvent(activity));
-                                  Navigator.pop(context);
-                                },
-                              );
-                            },
-                          );
-                        }
-                      },
-                    ),
-                  );
-                }
-              },
-            ),
+            ],
           ),
-        );
-      },
+        ),
+        preferredSize: Size(0.0, 0.0),
+      ),
     );
+  }
+
+  Widget _exercises() {
+    final activities = bloc.currentState.training.activities;
+
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          if (index == activities.length) {
+            return _addActivityCard();
+          } else {
+            return Container();
+          }
+        },
+        childCount: activities.length + 1,
+      ),
+    );
+  }
+
+  Widget _addActivityCard() {
+    Widget activityTypeButton({Icon icon, Function onPressed}) {
+      return Container(
+        height: 44.0,
+        width: 44.0,
+        decoration: BoxDecoration(
+          color: Colors.black12,
+          borderRadius: BorderRadius.circular(8.0),
+        ),
+        child: IconButton(icon: icon, onPressed: onPressed),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, bottom: 8.0, right: 16.0, top: 8.0),
+      child: Card(
+        child: InkWell(
+          onTap: () {
+            AppRouter.toAddExercisePage(
+              context: context,
+              exercise: null,
+              onSave: () {
+
+              },
+            );
+          },
+          child: Container(
+            height: 64.0,
+            child: Center(child: Text('Add activity', style: Style.titleBlack())),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _activityCard() {
+    return Card();
   }
 }
 

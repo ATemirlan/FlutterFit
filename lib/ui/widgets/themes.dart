@@ -9,10 +9,17 @@ class Style {
     );
   }
 
+  static titleBlack() {
+    return TextStyle(
+      fontSize: 20,
+      color: Colors.black,
+    );
+  }
+
   static subTitle() {
     return TextStyle(
       fontSize: 12,
-      color: Colors.white,
+      color: Colors.grey,
     );
   }
 

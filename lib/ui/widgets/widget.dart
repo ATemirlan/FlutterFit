@@ -16,6 +16,32 @@ class CommonWidgets {
 
 }
 
+class Field extends StatelessWidget {
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text('Workout title', style: Style.subTitle()),
+        TextField(
+          style: Style.body(),
+          cursorColor: Colors.white,
+          decoration: InputDecoration(
+            enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.black12)),
+            focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Constants.separatorColor)),
+          ),
+
+        ),
+      ],
+    );
+  }
+}
+
+
 class Separator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
