@@ -144,18 +144,6 @@ class _WorkoutPageState extends State<WorkoutPage> {
   }
 
   Widget _addActivityCard() {
-    Widget activityTypeButton({Icon icon, Function onPressed}) {
-      return Container(
-        height: 44.0,
-        width: 44.0,
-        decoration: BoxDecoration(
-          color: Colors.black12,
-          borderRadius: BorderRadius.circular(8.0),
-        ),
-        child: IconButton(icon: icon, onPressed: onPressed),
-      );
-    }
-
     return Padding(
       padding: const EdgeInsets.only(left: 16.0, bottom: 8.0, right: 16.0, top: 8.0),
       child: Card(
@@ -164,7 +152,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
             AppRouter.toAddExercisePage(
               context: context,
               exercise: null,
-              onSave: () {
+              onSave: (activity) {
 
               },
             );

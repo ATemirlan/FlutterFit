@@ -14,8 +14,8 @@ class ExerciseState {
     return ExerciseState(
       exercise: Activity(
         id: null,
-        title: null,
-        sets: [],
+        title: '',
+        sets: [ExerciseSet.initial()],
         targets: [],
       ),
       isNewExercise: false,

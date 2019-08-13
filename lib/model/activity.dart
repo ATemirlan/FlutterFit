@@ -95,6 +95,14 @@ class ExerciseSet {
 
   ExerciseSet({this.id, this.reps, this.weight});
 
+  factory ExerciseSet.initial() {
+    return ExerciseSet(
+      id: null,
+      weight: 0.0,
+      reps: 0,
+    );
+  }
+
   factory ExerciseSet.fromJson(Map<String, dynamic> json) => ExerciseSet(
         id: json['id'],
         reps: json['reps'],

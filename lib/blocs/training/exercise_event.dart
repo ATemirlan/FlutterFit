@@ -31,12 +31,12 @@ class SetRemovedEvent implements ExerciseEvent {
 
 class RepsChanged implements ExerciseEvent {
   final ExerciseSet set;
-  final int step;
-  RepsChanged(this.set, this.step);
+  final int value;
+  RepsChanged(this.set, this.value);
 }
 
 class WeightChanged implements ExerciseEvent {
   final ExerciseSet set;
-  final double step;
-  WeightChanged(this.set, this.step);
+  final double value;
+  WeightChanged(this.set, this.value);
 }
