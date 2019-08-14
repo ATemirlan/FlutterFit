@@ -4,8 +4,8 @@ class ExerciseState {
   final Activity exercise;
   final bool isNewExercise;
 
-  final double lastWeight;
-  final int lastReps;
+  final String lastWeight;
+  final String lastReps;
 
   ExerciseState(
       {this.exercise, this.isNewExercise, this.lastReps, this.lastWeight});
@@ -15,20 +15,20 @@ class ExerciseState {
       exercise: Activity(
         id: null,
         title: '',
-        sets: [ExerciseSet.initial()],
+        sets: [ExerciseSet.initial('', '')],
         targets: [],
       ),
       isNewExercise: false,
-      lastReps: 8,
-      lastWeight: 50,
+      lastReps: '',
+      lastWeight: '',
     );
   }
 
   ExerciseState copyWith({
     Activity exercise,
     bool isNewExercise,
-    double lastWeight,
-    int lastReps,
+    String lastWeight,
+    String lastReps,
   }) {
     return ExerciseState(
       exercise: exercise ?? this.exercise,

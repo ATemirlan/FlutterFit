@@ -135,7 +135,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
           if (index == activities.length) {
             return _addActivityCard();
           } else {
-            return Container();
+            return _activityCard(activities[index]);
           }
         },
         childCount: activities.length + 1,
@@ -166,8 +166,14 @@ class _WorkoutPageState extends State<WorkoutPage> {
     );
   }
 
-  Widget _activityCard() {
-    return Card();
+  Widget _activityCard(Activity activity) {
+    return Card(
+      elevation: 2.0,
+      child: Container(
+        height: 64.0,
+        child: Text('${activity.title}', style: Style.titleBlack(),),
+      ),
+    ); 
   }
 }
 

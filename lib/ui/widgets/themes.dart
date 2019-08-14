@@ -30,6 +30,13 @@ class Style {
     );
   }
 
+  static bodyBlack() {
+    return TextStyle(
+      fontSize: 14,
+      color: Colors.black,
+    );
+  }
+
   static button() {
     return TextStyle(
       fontSize: 15,

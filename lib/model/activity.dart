@@ -90,16 +90,16 @@ class Target {
 
 class ExerciseSet {
   final int id;
-  int reps;
-  double weight;
+  String reps;
+  String weight;
 
   ExerciseSet({this.id, this.reps, this.weight});
 
-  factory ExerciseSet.initial() {
+  factory ExerciseSet.initial(String reps, String weight) {
     return ExerciseSet(
       id: null,
-      weight: 0.0,
-      reps: 0,
+      weight: weight ?? '0',
+      reps: reps ?? '0',
     );
   }
 

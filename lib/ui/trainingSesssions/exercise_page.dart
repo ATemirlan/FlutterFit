@@ -5,6 +5,7 @@ import 'package:reactive/model/model.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/supproting/alert_controller.dart';
 import 'package:reactive/supproting/constsants.dart';
+import 'package:reactive/ui/widgets/exercise_set_widget.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 
@@ -21,7 +22,7 @@ class _ExercisePageState extends State<ExercisePage> {
   ExerciseBloc bloc = ExerciseBloc();
   TextEditingController textController;
   List<Target> targets;
-  int index = 0;
+  int segmentIndex = 0;
 
   @override
   void initState() {
@@ -179,15 +180,15 @@ class _ExercisePageState extends State<ExercisePage> {
               children: {0: Text('Exercise'), 1: Text('Time based')},
               onValueChanged: (index) {
                 setState(() {
-                  this.index = index;
+                  this.segmentIndex = index;
                 });
               },
-              groupValue: index,
+              groupValue: segmentIndex,
             ),
             SizedBox(height: 8.0),
             Card(
               elevation: 2.0,
-              child: segments[index],
+              child: segments[segmentIndex],
             ),
           ],
         ),
@@ -197,7 +198,7 @@ class _ExercisePageState extends State<ExercisePage> {
 
   Widget setControlButton({String title, Function onTap, TextStyle style}) {
     return InkWell(
-      onTap: () => onTap,
+      onTap: onTap,
       child: Container(
         child: Center(child: Text('$title', style: style)),
       ),
@@ -208,71 +209,25 @@ class _ExercisePageState extends State<ExercisePage> {
     final cardWidth = SizeConfig.screenWidth - 40.0;
 
     final sets = bloc.currentState.exercise.sets.map((set) {
-      final repsController = TextEditingController(text: '${set.reps}');
-      final weightController = TextEditingController(text: '${set.weight}');
-
-      return Container(
-        height: 44.0,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Container(
-              width: cardWidth * 0.2,
-              child: Center(
-                  child: Text('Set ${index + 1}', style: Style.titleBlack())),
+      final setIndex = bloc.currentState.exercise.sets.indexOf(set);  
+      return Row(
+        children: <Widget>[
+          Container(
+            width: cardWidth * 0.2,
+            child: Center(
+                child: Text('Set ${setIndex + 1}', style: Style.bodyBlack())),
+          ),
+          Container(
+            height: 60.0,
+            width: cardWidth * 0.8,
+            child: ExerciseSetWidget(
+              set: set,
+              readOnly: false,
+              onRepsChanged: (text) => bloc.dispatch(RepsChanged(set, text)),
+              onWeightChanged: (text) => bloc.dispatch(WeightChanged(set, text)),
             ),
-            Container(
-              width: cardWidth * 0.4,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Container(
-                    width: cardWidth * 0.4 - 26,
-                    child: CupertinoTextField(
-                      textAlign: TextAlign.center,
-                      decoration: BoxDecoration(
-                          border: Border.all(color: Colors.transparent)),
-                      keyboardType:
-                          TextInputType.numberWithOptions(decimal: false),
-                      controller: repsController,
-                      onChanged: (text) {
-                        repsController.value =
-                            repsController.value.copyWith(text: text);
-                        bloc.dispatch(RepsChanged(set, int.parse(text)));
-                      },
-                    ),
-                  ),
-                  Text('reps', style: Style.subTitle()),
-                ],
-              ),
-            ),
-            Container(
-              width: cardWidth * 0.4,
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: CupertinoTextField(
-                      textAlign: TextAlign.center,
-                      decoration: BoxDecoration(
-                          border: Border.all(color: Colors.transparent)),
-                      keyboardType:
-                          TextInputType.numberWithOptions(decimal: true),
-                      controller: weightController,
-
-                      onChanged: (text) {
-                        weightController.value =
-                            weightController.value.copyWith(text: text);
-                        bloc.dispatch(WeightChanged(set, double.parse(text)));
-                      },
-                    ),
-                  ),
-                  Text('kg', style: Style.subTitle()),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       );
     }).toList();
 
@@ -284,14 +239,18 @@ class _ExercisePageState extends State<ExercisePage> {
           Column(children: sets),
           Separator(),
           Container(
-            height: 44.0,
+            height: 60.0,
             child: Row(
               children: <Widget>[
                 Expanded(
                   child: setControlButton(
                     title: 'Remove',
                     style: TextStyle(fontSize: 16.0, color: Colors.red),
-                    onTap: () {},
+                    onTap: () {
+                      if (bloc.currentState.exercise.sets.length > 0) {
+                        bloc.dispatch(RemoveSetEvent(bloc.currentState.exercise.sets.last));
+                      }
+                    },
                   ),
                 ),
                 VerticalSeparator(),
@@ -299,7 +258,7 @@ class _ExercisePageState extends State<ExercisePage> {
                   child: setControlButton(
                     title: 'Add',
                     style: TextStyle(fontSize: 16.0, color: Colors.black),
-                    onTap: () {},
+                    onTap: () => bloc.dispatch(AddSetEvent()),
                   ),
                 ),
               ],
@@ -313,170 +272,6 @@ class _ExercisePageState extends State<ExercisePage> {
   Widget _timeBased() {
     return Container(
       child: Text('Time based'),
-    );
-  }
-
-  Widget _bodyTemp() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.0),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SizedBox(height: 8.0),
-          Expanded(
-            child: ListView.builder(
-              key: Key('Sets'),
-              scrollDirection: Axis.vertical,
-              itemCount: bloc.currentState.exercise.sets.length + 1,
-              itemBuilder: (context, index) {
-                if (index == bloc.currentState.exercise.sets.length) {
-                  ExerciseSet set = ExerciseSet(
-                      reps: bloc.currentState.lastReps,
-                      weight: bloc.currentState.lastWeight);
-                  return AddSetComponent(
-                    onTap: () => bloc.dispatch(SetAddedEvent(set)),
-                  );
-                } else {
-                  ExerciseSet set = bloc.currentState.exercise.sets[index];
-                  return Dismissible(
-                    key: Key((set.weight + set.reps + index).toString()),
-                    direction: DismissDirection.endToStart,
-                    confirmDismiss: (_) async {
-                      final res = await AlertController.showDecision(
-                        context: context,
-                        title: 'Remove set?',
-                      );
-                      if (res) bloc.dispatch(SetRemovedEvent(set));
-                      return res;
-                    },
-                    child: SetComponent(
-                      set: set,
-                      incrementReps: () => bloc.dispatch(RepsChanged(set, 1)),
-                      decrementReps: () => bloc.dispatch(RepsChanged(set, -1)),
-                      incrementWeight: () =>
-                          bloc.dispatch(WeightChanged(set, 10.0)),
-                      decrementWeight: () =>
-                          bloc.dispatch(WeightChanged(set, -10.0)),
-                    ),
-                  );
-                }
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class AddSetComponent extends StatelessWidget {
-  final Function onTap;
-  AddSetComponent({this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding:
-          const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 4.0, top: 4.0),
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          height: 60.0,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20.0),
-            color: Colors.deepOrangeAccent,
-          ),
-          child: Center(child: Text('New set')),
-        ),
-      ),
-    );
-  }
-}
-
-class SetComponent extends StatelessWidget {
-  final ExerciseSet set;
-  final Function decrementWeight;
-  final Function decrementReps;
-  final Function incrementWeight;
-  final Function incrementReps;
-
-  SetComponent({
-    this.set,
-    this.decrementWeight,
-    this.decrementReps,
-    this.incrementWeight,
-    this.incrementReps,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding:
-          const EdgeInsets.only(left: 16.0, right: 16.0, top: 4.0, bottom: 4.0),
-      child: Container(
-        height: 60,
-        decoration: BoxDecoration(
-          color: Colors.deepOrangeAccent,
-          borderRadius: BorderRadius.circular(20.0),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: <Widget>[
-            _stepper(
-              title: 'weight',
-              value: set.weight,
-              increment: incrementWeight,
-              decrement: decrementWeight,
-            ),
-            _stepper(
-              title: 'reps',
-              value: set.reps,
-              increment: incrementReps,
-              decrement: decrementReps,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _stepper(
-      {String title, dynamic value, Function decrement, Function increment}) {
-    return Container(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          Container(child: Text('$title')),
-          Container(
-            height: 30.0,
-            child: Row(
-              children: <Widget>[
-                Container(
-                  width: 30,
-                  child: FlatButton(
-                    onPressed: decrement,
-                    child:
-                        Center(child: Text('-', textAlign: TextAlign.center)),
-                  ),
-                ),
-                Text('$value'),
-                Container(
-                  width: 30,
-                  child: FlatButton(
-                    onPressed: increment,
-                    child:
-                        Center(child: Text('+', textAlign: TextAlign.center)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

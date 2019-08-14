@@ -19,24 +19,23 @@ class TargetTapEvent implements ExerciseEvent {
   TargetTapEvent(this.target);
 }
 
-class SetAddedEvent implements ExerciseEvent {
-  final ExerciseSet set;
-  SetAddedEvent(this.set);
+class AddSetEvent implements ExerciseEvent {
+
 }
 
-class SetRemovedEvent implements ExerciseEvent {
+class RemoveSetEvent implements ExerciseEvent {
   final ExerciseSet set;
-  SetRemovedEvent(this.set);
+  RemoveSetEvent(this.set);
 }
 
 class RepsChanged implements ExerciseEvent {
   final ExerciseSet set;
-  final int value;
+  final String value;
   RepsChanged(this.set, this.value);
 }
 
 class WeightChanged implements ExerciseEvent {
   final ExerciseSet set;
-  final double value;
+  final String value;
   WeightChanged(this.set, this.value);
 }

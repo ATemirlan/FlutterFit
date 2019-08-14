@@ -29,11 +29,11 @@ class ExerciseBloc extends Bloc<ExerciseEvent, ExerciseState> {
       }
 
       yield currentState.copyWith(exercise: exercise);
-    } else if (event is SetAddedEvent) {
+    } else if (event is AddSetEvent) {
       Activity exercise = currentState.exercise;
-      exercise.sets.add(event.set);
+      exercise.sets.add(ExerciseSet.initial(currentState.lastReps, currentState.lastWeight));
       yield currentState.copyWith(exercise: exercise);
-    } else if (event is SetRemovedEvent) {
+    } else if (event is RemoveSetEvent) {
       Activity exercise = currentState.exercise;
       exercise.sets.remove(event.set);
       yield currentState.copyWith(exercise: exercise);
@@ -41,13 +41,13 @@ class ExerciseBloc extends Bloc<ExerciseEvent, ExerciseState> {
       Activity exercise = currentState.exercise;
       final index = exercise.sets.indexOf(event.set);
       exercise.sets[index].reps = event.value;
-      final lastReps = exercise.sets[index].reps;
+      final lastReps = event.value;
       yield currentState.copyWith(exercise: exercise, lastReps: lastReps);
     } else if (event is WeightChanged) {
       Activity exercise = currentState.exercise;
       final index = exercise.sets.indexOf(event.set);
       exercise.sets[index].weight = event.value;
-      final lastWeight = exercise.sets[index].weight;
+      final lastWeight = event.value;
       yield currentState.copyWith(exercise: exercise, lastWeight: lastWeight);
     }
   }
