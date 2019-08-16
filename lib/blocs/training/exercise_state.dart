@@ -3,38 +3,43 @@ import 'package:reactive/model/model.dart';
 class ExerciseState {
   final Activity exercise;
   final bool isNewExercise;
+  final bool setAdded;
 
-  final String lastWeight;
-  final String lastReps;
+  final double lastWeight;
+  final int lastReps;
 
   ExerciseState(
-      {this.exercise, this.isNewExercise, this.lastReps, this.lastWeight});
+      {this.exercise, this.isNewExercise, this.setAdded, this.lastReps, this.lastWeight});
 
   factory ExerciseState.initial() {
     return ExerciseState(
       exercise: Activity(
         id: null,
         title: '',
-        sets: [ExerciseSet.initial('', '')],
+        sets: [ExerciseSet.initial(10, 10.0)],
         targets: [],
+        duration: 0.0,
       ),
       isNewExercise: false,
-      lastReps: '',
-      lastWeight: '',
+      lastReps: 10,
+      lastWeight: 10.0,
+      setAdded: false,
     );
   }
 
   ExerciseState copyWith({
     Activity exercise,
     bool isNewExercise,
-    String lastWeight,
-    String lastReps,
+    double lastWeight,
+    int lastReps,
+    bool setAdded,
   }) {
     return ExerciseState(
       exercise: exercise ?? this.exercise,
       isNewExercise: isNewExercise ?? this.isNewExercise,
       lastWeight: lastWeight ?? this.lastWeight,
       lastReps: lastReps ?? this.lastReps,
+      setAdded: setAdded ?? false,
     );
   }
 }

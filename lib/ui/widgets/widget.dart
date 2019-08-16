@@ -7,7 +7,7 @@ class CommonWidgets {
   static BoxDecoration decoration = BoxDecoration(
     borderRadius: BorderRadius.circular(4.0),
     gradient: LinearGradient(
-      colors: [Color(0xFF7D00D5), Color(0xFF3A2A45)],
+      colors: [Constants.purple, Constants.darkPurple],
       begin: const FractionalOffset(0.0, 0.0),
       end: const FractionalOffset(1.1, 0.0),
       stops: [0.0, 1.0],
@@ -67,7 +67,7 @@ class PrimaryButton extends StatelessWidget {
     return RaisedButton(
       onPressed: onPressed,
       child: Text(text, style: Style.button()),
-      color: Color(0xFFA339FA),
+      color: Constants.purple,
       elevation: 0.5,
     );
   }
@@ -112,7 +112,6 @@ class Cell extends StatelessWidget {
     );
   }
 }
-
 
 class SizeConfig {
   static MediaQueryData _mediaQueryData;

@@ -6,20 +6,8 @@ import 'themes.dart';
 
 class ExerciseSetWidget extends StatelessWidget {
   final ExerciseSet set;
-  final bool readOnly;
-  final TextEditingController repsController;
-  final TextEditingController weightController;
-  final Function(String) onRepsChanged;
-  final Function(String) onWeightChanged;
 
-  ExerciseSetWidget({
-    this.set,
-    this.readOnly,
-    this.repsController,
-    this.weightController,
-    this.onRepsChanged,
-    this.onWeightChanged,
-  });
+  ExerciseSetWidget(this.set);
 
   @override
   Widget build(BuildContext context) {
@@ -34,16 +22,7 @@ class ExerciseSetWidget extends StatelessWidget {
               Center(
                 child: Container(
                   width: 50,
-                  child: CupertinoTextField(
-                    readOnly: readOnly,
-                    textAlign: TextAlign.center,
-                    placeholder: '10',
-                    decoration: BoxDecoration(
-                        border: Border.all(color: Colors.transparent)),
-                    keyboardType: TextInputType.numberWithOptions(),
-                    controller: TextEditingController(text: '${set.reps}'),
-                    onChanged: (text) => onRepsChanged(text),
-                  ),
+                  child: Text('${set.reps}'),
                 ),
               ),
               Align(
@@ -60,18 +39,8 @@ class ExerciseSetWidget extends StatelessWidget {
             children: <Widget>[
               Center(
                 child: Container(
-                  width: 50.0,
-                  child: CupertinoTextField(
-                    readOnly: readOnly,
-                    textAlign: TextAlign.center,
-                    placeholder: '10.0',
-                    decoration: BoxDecoration(
-                        border: Border.all(color: Colors.transparent)),
-                    controller: TextEditingController(text: '${set.weight}'),
-                    keyboardType:
-                        TextInputType.numberWithOptions(decimal: true),
-                    onChanged: (text) => onWeightChanged(text),
-                  ),
+                  width: 50,
+                  child: Text('${set.weight}'),
                 ),
               ),
               Align(

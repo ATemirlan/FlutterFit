@@ -121,7 +121,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
             ],
           ),
         ),
-        preferredSize: Size(0.0, 0.0),
+        preferredSize: Size(0.0, 11.0),
       ),
     );
   }
@@ -173,7 +173,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         height: 64.0,
         child: Text('${activity.title}', style: Style.titleBlack(),),
       ),
-    ); 
+    );
   }
 }
 

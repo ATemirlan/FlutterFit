@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +11,7 @@ import 'package:reactive/supproting/constsants.dart';
 import 'package:reactive/ui/widgets/exercise_set_widget.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
+import 'package:flutter_picker/flutter_picker.dart';
 
 class ExercisePage extends StatefulWidget {
   final Function(Activity exercise) onSave;
@@ -21,6 +25,7 @@ class ExercisePage extends StatefulWidget {
 class _ExercisePageState extends State<ExercisePage> {
   ExerciseBloc bloc = ExerciseBloc();
   TextEditingController textController;
+  ScrollController scrollController = ScrollController();
   List<Target> targets;
   int segmentIndex = 0;
 
@@ -45,21 +50,35 @@ class _ExercisePageState extends State<ExercisePage> {
   }
 
   Widget targetTile({String title, bool isSelected, Function onPressed}) {
-    final mainColor = isSelected ? Colors.deepOrangeAccent : Colors.grey[300];
+    final mainColor = isSelected ? Constants.purple : Colors.grey[300];
+
+    final selected = FlatButton(
+      onPressed: onPressed,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      color: Colors.white,
+      child: Text(
+        title,
+        style: TextStyle(color: mainColor),
+      ),
+    );
+
+    final unselected = OutlineButton(
+      onPressed: onPressed,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      highlightedBorderColor: mainColor,
+      color: Colors.grey[300],
+      borderSide: BorderSide(color: mainColor),
+      child: Text(
+        title,
+        style: TextStyle(color: mainColor),
+      ),
+    );
+
     return Padding(
       padding: const EdgeInsets.only(left: 2.0, right: 2.0),
-      child: OutlineButton(
-        onPressed: onPressed,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        highlightedBorderColor: mainColor,
-        borderSide: BorderSide(color: mainColor),
-        child: Text(
-          title,
-          style: TextStyle(color: mainColor),
-        ),
-      ),
+      child: isSelected ? selected : unselected,
     );
   }
 
@@ -69,11 +88,21 @@ class _ExercisePageState extends State<ExercisePage> {
     return BlocBuilder(
       bloc: bloc,
       builder: (context, state) {
+        if (bloc.currentState.setAdded) {
+          Timer(Duration(milliseconds: 100), () {
+            scrollController.animateTo(
+              scrollController.position.maxScrollExtent,
+              duration: Duration(milliseconds: 200),
+              curve: Curves.linear,
+            );
+          });
+        }
+
         return GestureDetector(
           onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
           child: Scaffold(
             body: CustomScrollView(
-              physics: NeverScrollableScrollPhysics(),
+              controller: scrollController,
               slivers: <Widget>[
                 _appBar(),
                 _body(),
@@ -89,6 +118,7 @@ class _ExercisePageState extends State<ExercisePage> {
     return SliverAppBar(
       elevation: 0,
       expandedHeight: 154.0,
+      pinned: true,
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
@@ -162,7 +192,7 @@ class _ExercisePageState extends State<ExercisePage> {
             ),
           ],
         ),
-        preferredSize: Size(0.0, 0.0),
+        preferredSize: Size(0.0, 61.0),
       ),
     );
   }
@@ -170,28 +200,36 @@ class _ExercisePageState extends State<ExercisePage> {
   Widget _body() {
     final segments = [_exercise(), _timeBased()];
 
-    return SliverFillRemaining(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CupertinoSegmentedControl(
-              children: {0: Text('Exercise'), 1: Text('Time based')},
-              onValueChanged: (index) {
-                setState(() {
-                  this.segmentIndex = index;
-                });
-              },
-              groupValue: segmentIndex,
+    return SliverList(
+      delegate: SliverChildListDelegate(
+        [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CupertinoSegmentedControl(
+                  pressedColor: Colors.purple[50],
+                  borderColor: Constants.purple,
+                  selectedColor: Constants.purple,
+                  unselectedColor: Colors.white,
+                  children: {0: Text('Exercise'), 1: Text('Time based')},
+                  onValueChanged: (index) {
+                    setState(() {
+                      this.segmentIndex = index;
+                    });
+                  },
+                  groupValue: segmentIndex,
+                ),
+                SizedBox(height: 8.0),
+                Card(
+                  elevation: 2.0,
+                  child: segments[segmentIndex],
+                ),
+              ],
             ),
-            SizedBox(height: 8.0),
-            Card(
-              elevation: 2.0,
-              child: segments[segmentIndex],
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -209,25 +247,30 @@ class _ExercisePageState extends State<ExercisePage> {
     final cardWidth = SizeConfig.screenWidth - 40.0;
 
     final sets = bloc.currentState.exercise.sets.map((set) {
-      final setIndex = bloc.currentState.exercise.sets.indexOf(set);  
-      return Row(
-        children: <Widget>[
-          Container(
-            width: cardWidth * 0.2,
-            child: Center(
-                child: Text('Set ${setIndex + 1}', style: Style.bodyBlack())),
-          ),
-          Container(
-            height: 60.0,
-            width: cardWidth * 0.8,
-            child: ExerciseSetWidget(
-              set: set,
-              readOnly: false,
-              onRepsChanged: (text) => bloc.dispatch(RepsChanged(set, text)),
-              onWeightChanged: (text) => bloc.dispatch(WeightChanged(set, text)),
+      final setIndex = bloc.currentState.exercise.sets.indexOf(set);
+      return InkWell(
+        onTap: () {
+          AlertController.showExercisePicker(
+            context: context,
+            set: set,
+            onConfirm: (reps, weight) =>
+                bloc.dispatch(SetValuesChangedEvent(set, reps, weight)),
+          );
+        },
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: cardWidth * 0.2,
+              child: Center(
+                  child: Text('Set ${setIndex + 1}', style: Style.bodyBlack())),
             ),
-          ),
-        ],
+            Container(
+              height: 60.0,
+              width: cardWidth * 0.8,
+              child: ExerciseSetWidget(set),
+            ),
+          ],
+        ),
       );
     }).toList();
 
@@ -248,7 +291,8 @@ class _ExercisePageState extends State<ExercisePage> {
                     style: TextStyle(fontSize: 16.0, color: Colors.red),
                     onTap: () {
                       if (bloc.currentState.exercise.sets.length > 0) {
-                        bloc.dispatch(RemoveSetEvent(bloc.currentState.exercise.sets.last));
+                        bloc.dispatch(RemoveSetEvent(
+                            bloc.currentState.exercise.sets.last));
                       }
                     },
                   ),
@@ -271,7 +315,18 @@ class _ExercisePageState extends State<ExercisePage> {
 
   Widget _timeBased() {
     return Container(
-      child: Text('Time based'),
+      height: 64.0,
+      child: InkWell(
+        onTap: () => AlertController.showTimeBasedPicker(
+          context: context,
+          selectedValue: bloc.currentState.exercise.duration ?? 10.0,
+          onConfirm: (duration) =>
+              bloc.dispatch(DurationChangedEvent(duration)),
+        ),
+        child: Center(
+          child: Text('${bloc.currentState.exercise.duration} min'),
+        ),
+      ),
     );
   }
 }

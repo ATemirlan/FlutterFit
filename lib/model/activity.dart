@@ -33,24 +33,9 @@ class Activity {
     title: null,
     type: 'Exercise',
     position: position,
+    duration: 0.0,
     sets: [],
     targets: [],
-  );
-
-  factory Activity.initialCardio(int position, double duration) => Activity(
-    id: null,
-    title: 'Cardio',
-    type: 'Cardio',
-    position: position,
-    duration: duration,
-  );
-
-  factory Activity.initialRest(int position, double duration) => Activity(
-    id: null,
-    title: 'Rest',
-    type: 'Rest',
-    position: position,
-    duration: duration,
   );
 
   Map<String, dynamic> toMap(int templateId) => {
@@ -90,16 +75,16 @@ class Target {
 
 class ExerciseSet {
   final int id;
-  String reps;
-  String weight;
+  int reps;
+  double weight;
 
   ExerciseSet({this.id, this.reps, this.weight});
 
-  factory ExerciseSet.initial(String reps, String weight) {
+  factory ExerciseSet.initial(int reps, double weight) {
     return ExerciseSet(
       id: null,
-      weight: weight ?? '0',
-      reps: reps ?? '0',
+      weight: weight ?? 10.0,
+      reps: reps ?? 10,
     );
   }
 

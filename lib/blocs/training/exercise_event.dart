@@ -1,7 +1,5 @@
-import 'package:meta/meta.dart';
 import 'package:reactive/model/model.dart';
 
-@immutable
 abstract class ExerciseEvent {}
 
 class InitWithExercise implements ExerciseEvent {
@@ -19,23 +17,22 @@ class TargetTapEvent implements ExerciseEvent {
   TargetTapEvent(this.target);
 }
 
-class AddSetEvent implements ExerciseEvent {
-
-}
+class AddSetEvent implements ExerciseEvent {}
 
 class RemoveSetEvent implements ExerciseEvent {
   final ExerciseSet set;
   RemoveSetEvent(this.set);
 }
 
-class RepsChanged implements ExerciseEvent {
+class SetValuesChangedEvent implements ExerciseEvent {
   final ExerciseSet set;
-  final String value;
-  RepsChanged(this.set, this.value);
+  final int reps;
+  final double weight;
+
+  SetValuesChangedEvent(this.set, this.reps, this.weight);
 }
 
-class WeightChanged implements ExerciseEvent {
-  final ExerciseSet set;
-  final String value;
-  WeightChanged(this.set, this.value);
+class DurationChangedEvent implements ExerciseEvent {
+  final double duration;
+  DurationChangedEvent(this.duration);
 }
