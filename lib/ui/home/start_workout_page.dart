@@ -5,7 +5,7 @@ import 'package:reactive/ui/widgets/widget.dart';
 import 'package:reactive/ui/widgets/workout_card.dart';
 
 class StartWorkoutPage extends StatefulWidget {
-  final TrainingTemplate workout;
+  final WorkoutTemplate workout;
   StartWorkoutPage(this.workout);
 
   @override

@@ -7,21 +7,21 @@ abstract class TrainingSessionEvent {}
 class FetchTrainingsFromDatabase implements TrainingSessionEvent {}
 
 class CreateNewTrainingEvent implements TrainingSessionEvent {
-  final TrainingTemplate training;
+  final WorkoutTemplate training;
   CreateNewTrainingEvent(this.training);
 }
 
 class SaveTrainingSessionEvent implements TrainingSessionEvent {
-  final TrainingTemplate training;
+  final WorkoutTemplate training;
   SaveTrainingSessionEvent(this.training);
 }
 
 class DeleteTrainingEvent implements TrainingSessionEvent {
-  final TrainingTemplate training;
+  final WorkoutTemplate training;
   DeleteTrainingEvent(this.training);
 }
 
 class UpdateTrainingEvent implements TrainingSessionEvent {
-  final TrainingTemplate training;
+  final WorkoutTemplate training;
   UpdateTrainingEvent(this.training);
 }

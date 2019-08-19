@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/model.dart';
 
-class AddTrainingSessionBloc
-    extends Bloc<AddTrainingSessionEvent, AddTrainingSessionState> {
+class AddWorkoutBloc
+    extends Bloc<AddWorkoutEvent, AddWorkoutState> {
   @override
-  AddTrainingSessionState get initialState =>
-      AddTrainingSessionState(TrainingTemplate.initial());
+  AddWorkoutState get initialState =>
+      AddWorkoutState(WorkoutTemplate.initial());
 
   @override
-  Stream<AddTrainingSessionState> mapEventToState(
-    AddTrainingSessionEvent event,
+  Stream<AddWorkoutState> mapEventToState(
+    AddWorkoutEvent event,
   ) async* {
-    if (event is InitAddTrainingSessionEvent) {
-      yield AddTrainingSessionState(event.training);
+    if (event is InitAddWorkoutEvent) {
+      yield AddWorkoutState(event.training);
     } else if (event is AddActivityEvent) {
       final training = currentState.training;
       training.activities.add(event.activity);
@@ -38,9 +38,9 @@ class AddTrainingSessionBloc
       }
 
       yield ActivityReplaced(training: training);
-    } else if (event is TrainingSessionTitleChangedEvent) {
+    } else if (event is WorkoutTitleChangedEvent) {
       currentState.training.title = event.title;
-      yield AddTrainingSessionState(currentState.training);
+      yield AddWorkoutState(currentState.training);
     }
   }
 }

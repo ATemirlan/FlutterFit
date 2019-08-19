@@ -14,17 +14,17 @@ class AppRoutes {
 
 class AppRouter {
 
-  static toStartWorkoutPage(BuildContext context, TrainingTemplate workout) {
+  static toStartWorkoutPage(BuildContext context, WorkoutTemplate workout) {
     Navigator.of(context)
         .push(FadePageRoute(widget: StartWorkoutPage(workout)));
   }
 
-  static toWorkoutPage({BuildContext context, TrainingTemplate training, Function(TrainingTemplate training) onSaved}) {
+  static toWorkoutPage({BuildContext context, WorkoutTemplate training, Function(WorkoutTemplate training) onSaved}) {
     if (training != null) {
       List<Activity> newActivities = [];
       training.activities.forEach((activity) => newActivities.add(activity));
 
-      final newTraining = TrainingTemplate(
+      final newTraining = WorkoutTemplate(
         id: training.id,
         title: training.title,
         activities: newActivities,
@@ -58,9 +58,10 @@ class AppRouter {
 
       final newExercise = Activity(
         id: exercise.id,
-        type: 'Exercise',
+        type: exercise.type,
         title: exercise.title,
         position: exercise.position,
+        duration: exercise.duration,
         sets: newSets,
         targets: newTargets,
       );

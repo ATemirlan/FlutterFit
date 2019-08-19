@@ -6,7 +6,7 @@ import 'package:reactive/model/model.dart';
 import 'themes.dart';
 
 class WorkoutCard extends StatelessWidget {
-  final TrainingTemplate workout;
+  final WorkoutTemplate workout;
   final bool isNavigation;
   final bool isSmallScreen;
   final Function onStart;

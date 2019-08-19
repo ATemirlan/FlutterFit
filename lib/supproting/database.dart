@@ -105,12 +105,12 @@ class DBProvider {
         ')');
   }
 
-  Future<List<TrainingTemplate>> fetchTrainingTemplates() async {
+  Future<List<WorkoutTemplate>> fetchTrainingTemplates() async {
     final db = await database;
 
     final tjson = await db.rawQuery('SELECT * from TrainingTemplate');
     final trainingTemplates =
-        tjson.map((json) => TrainingTemplate.fromJson(json)).toList();
+        tjson.map((json) => WorkoutTemplate.fromJson(json)).toList();
 
     for (final template in trainingTemplates) {
       final activities = await fetchActivities(template.id);
@@ -120,14 +120,14 @@ class DBProvider {
     return trainingTemplates;
   }
   
-  deleteTrainingTemplate(TrainingTemplate template) async {
+  deleteTrainingTemplate(WorkoutTemplate template) async {
     final db = await database;
     
     await db.rawDelete('DELETE FROM TrainingTemplate WHERE id = ${template.id}');
     await db.rawDelete('DELETE FROM Activity WHERE templateId = ${template.id}');
   }
 
-  updateTrainingTemplate(TrainingTemplate template) async {
+  updateTrainingTemplate(WorkoutTemplate template) async {
     await deleteTrainingTemplate(template);
     await addTrainingTemplate(template);
   }
@@ -162,7 +162,7 @@ class DBProvider {
     return exercises;
   }
 
-  addTrainingTemplate(TrainingTemplate template) async {
+  addTrainingTemplate(WorkoutTemplate template) async {
     final db = await database;
 
     await db.insert('TrainingTemplate', template.toMap());

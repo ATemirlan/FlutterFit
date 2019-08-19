@@ -11,8 +11,8 @@ import 'timebased_modal_page.dart';
 import 'package:reactive/supproting/app_router.dart';
 
 class WorkoutPage extends StatefulWidget {
-  final Function(TrainingTemplate training) onSaved;
-  final TrainingTemplate training;
+  final Function(WorkoutTemplate training) onSaved;
+  final WorkoutTemplate training;
   WorkoutPage(this.training, this.onSaved);
 
   @override
@@ -20,14 +20,14 @@ class WorkoutPage extends StatefulWidget {
 }
 
 class _WorkoutPageState extends State<WorkoutPage> {
-  AddTrainingSessionBloc bloc = AddTrainingSessionBloc();
+  AddWorkoutBloc bloc = AddWorkoutBloc();
   ScrollController controller = ScrollController();
   TextEditingController textController;
 
   @override
   void initState() {
     if (widget.training != null) {
-      bloc.dispatch(InitAddTrainingSessionEvent(widget.training));
+      bloc.dispatch(InitAddWorkoutEvent(widget.training));
       textController = TextEditingController(text: widget.training.title);
     }
 
@@ -45,14 +45,12 @@ class _WorkoutPageState extends State<WorkoutPage> {
     return BlocBuilder(
       bloc: bloc,
       builder: (context, state) {
-        final activities = bloc.currentState.training.activities;
-
-        if (state is ActivityAdded) {
-          Timer(
-              Duration(milliseconds: 100),
-              () => controller.animateTo(controller.position.maxScrollExtent,
-                  duration: Duration(milliseconds: 200), curve: Curves.linear));
-        }
+//        if (state is ActivityAdded) {
+//          Timer(
+//              Duration(milliseconds: 100),
+//              () => controller.animateTo(controller.position.maxScrollExtent,
+//                  duration: Duration(milliseconds: 200), curve: Curves.linear));
+//        }
 
         return Scaffold(
           resizeToAvoidBottomInset: false,
@@ -109,11 +107,12 @@ class _WorkoutPageState extends State<WorkoutPage> {
                           color: Constants.separatorColor, width: 1.0)),
                 ),
                 padding: EdgeInsets.only(left: 0.0, top: 8.0, bottom: 8.0),
-                placeholder: 'Text',
+                placeholder: 'Title',
+                style: Style.body(),
                 cursorColor: Constants.separatorColor,
                 controller: textController,
                 onChanged: (text) {
-                  bloc.dispatch(TrainingSessionTitleChangedEvent(text));
+                  bloc.dispatch(WorkoutTitleChangedEvent(text));
                   textController.value =
                       textController.value.copyWith(text: text);
                 },
@@ -145,21 +144,21 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   Widget _addActivityCard() {
     return Padding(
-      padding: const EdgeInsets.only(left: 16.0, bottom: 8.0, right: 16.0, top: 8.0),
+      padding:
+          const EdgeInsets.only(left: 16.0, bottom: 8.0, right: 16.0, top: 8.0),
       child: Card(
         child: InkWell(
           onTap: () {
             AppRouter.toAddExercisePage(
               context: context,
               exercise: null,
-              onSave: (activity) {
-
-              },
+              onSave: (activity) => bloc.dispatch(AddActivityEvent(activity)),
             );
           },
           child: Container(
             height: 64.0,
-            child: Center(child: Text('Add activity', style: Style.titleBlack())),
+            child:
+                Center(child: Text('Add activity', style: Style.titleBlack())),
           ),
         ),
       ),
@@ -169,86 +168,22 @@ class _WorkoutPageState extends State<WorkoutPage> {
   Widget _activityCard(Activity activity) {
     return Card(
       elevation: 2.0,
-      child: Container(
-        height: 64.0,
-        child: Text('${activity.title}', style: Style.titleBlack(),),
-      ),
-    );
-  }
-}
-
-class ActivityView extends StatelessWidget {
-  final Activity activity;
-  final Function onTap;
-
-  ActivityView({this.activity, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding:
-          const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 4.0, top: 4.0),
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          AppRouter.toAddExercisePage(
+              context: context,
+              exercise: activity,
+              onSave: (activity) {
+                bloc.dispatch(ReplaceActivityEvent(activity));
+              });
+        },
         child: Container(
-          height: 60.0,
-          child: Center(child: Text(activity.title)),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20.0),
-            color: Colors.deepOrangeAccent,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class AddActivityView extends StatelessWidget {
-  final Function exerciseTap;
-  final Function cardioTap;
-  final Function restTap;
-
-  AddActivityView({this.exerciseTap, this.cardioTap, this.restTap});
-
-  Widget activityTypeButton({Icon icon, Function onPressed}) {
-    return Container(
-      height: 44.0,
-      width: 44.0,
-      decoration: BoxDecoration(
-        color: Colors.black12,
-        borderRadius: BorderRadius.circular(8.0),
-      ),
-      child: IconButton(icon: icon, onPressed: onPressed),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding:
-          const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 4.0, top: 4.0),
-      child: Container(
-        height: 60.0,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20.0),
-          color: Colors.deepOrangeAccent,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: <Widget>[
-            activityTypeButton(
-              icon: Icon(Icons.fitness_center),
-              onPressed: exerciseTap,
-            ),
-            activityTypeButton(
-              icon: Icon(Icons.directions_run),
-              onPressed: cardioTap,
-            ),
-            activityTypeButton(
-              icon: Icon(Icons.access_time),
-              onPressed: restTap,
-            ),
-          ],
+          height: 64.0,
+          child: Center(
+              child: Text(
+            '${activity.title}',
+            style: Style.titleBlack(),
+          )),
         ),
       ),
     );

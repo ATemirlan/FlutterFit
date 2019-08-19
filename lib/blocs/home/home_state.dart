@@ -3,12 +3,12 @@ import 'package:reactive/model/model.dart';
 class HomeState {
   final DateTime date;
   final int currentDayIndex;
-  final List<TrainingTemplate> trainings;
+  final List<WorkoutTemplate> trainings;
 
   HomeState({this.date, this.currentDayIndex, this.trainings});
 
   HomeState copyWith(
-      {DateTime date, int currentDayIndex, List<TrainingTemplate> trainings}) {
+      {DateTime date, int currentDayIndex, List<WorkoutTemplate> trainings}) {
     return HomeState(
       date: date ?? this.date,
       currentDayIndex: currentDayIndex ?? this.currentDayIndex,

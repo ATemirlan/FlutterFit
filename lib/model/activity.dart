@@ -1,4 +1,5 @@
 enum ExerciseTargets { Abs, Back, Biceps, Chest, Legs, Shoulders, Triceps }
+enum ActivityType { Exercise, TimeBased }
 
 class Activity {
   final int id;

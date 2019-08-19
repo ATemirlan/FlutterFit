@@ -36,3 +36,8 @@ class DurationChangedEvent implements ExerciseEvent {
   final double duration;
   DurationChangedEvent(this.duration);
 }
+
+class TypeChangedEvent implements ExerciseEvent {
+  final int typeIndex;
+  TypeChangedEvent(this.typeIndex);
+}

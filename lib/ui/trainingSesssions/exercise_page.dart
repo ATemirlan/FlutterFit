@@ -8,6 +8,7 @@ import 'package:reactive/model/model.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/supproting/alert_controller.dart';
 import 'package:reactive/supproting/constsants.dart';
+import 'package:reactive/supproting/utils.dart';
 import 'package:reactive/ui/widgets/exercise_set_widget.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
@@ -15,8 +16,8 @@ import 'package:flutter_picker/flutter_picker.dart';
 
 class ExercisePage extends StatefulWidget {
   final Function(Activity exercise) onSave;
-  Activity exercise;
-  ExercisePage(this.exercise, this.onSave);
+  Activity activity;
+  ExercisePage(this.activity, this.onSave);
 
   @override
   _ExercisePageState createState() => _ExercisePageState();
@@ -27,18 +28,24 @@ class _ExercisePageState extends State<ExercisePage> {
   TextEditingController textController;
   ScrollController scrollController = ScrollController();
   List<Target> targets;
-  int segmentIndex = 0;
+  int typeIndex = 0;
 
   @override
   void initState() {
-    bloc.dispatch(InitWithExercise(widget.exercise));
+    if (widget.activity != null) {
+      bloc.dispatch(InitWithExercise(widget.activity));
+      typeIndex = widget.activity.type ==
+              Utils.enumToString(ActivityType.Exercise.toString())
+          ? 0
+          : 1;
+    }
 
     targets = ExerciseTargets.values.map((val) {
       return Target(title: val.toString().split('.').last);
     }).toList();
 
-    if (widget.exercise != null) {
-      textController = TextEditingController(text: widget.exercise.title);
+    if (widget.activity != null) {
+      textController = TextEditingController(text: widget.activity.title);
     }
 
     super.initState();
@@ -125,8 +132,8 @@ class _ExercisePageState extends State<ExercisePage> {
           Text('Add exercise', style: Style.title()),
           FlatButton(
             onPressed: () {
-              if (bloc.currentState.exercise.title != null) {
-                widget.onSave(bloc.currentState.exercise);
+              if (bloc.currentState.activity.title != null) {
+                widget.onSave(bloc.currentState.activity);
                 Navigator.pop(context);
               } else {
                 AlertController.showError(
@@ -157,13 +164,14 @@ class _ExercisePageState extends State<ExercisePage> {
                               color: Constants.separatorColor, width: 1.0)),
                     ),
                     padding: EdgeInsets.only(left: 0.0, top: 8.0, bottom: 8.0),
-                    placeholder: 'Text',
+                    placeholder: 'Title',
+                    style: Style.body(),
                     cursorColor: Constants.separatorColor,
                     controller: textController,
                     onChanged: (text) {
+                      bloc.dispatch(TitleChangedEvent(text));
                       textController.value =
                           textController.value.copyWith(text: text);
-                      bloc.dispatch(TitleChangedEvent(text));
                     },
                   ),
                 ],
@@ -181,7 +189,7 @@ class _ExercisePageState extends State<ExercisePage> {
                   itemBuilder: (context, index) {
                     return targetTile(
                       title: targets[index].title,
-                      isSelected: bloc.currentState.exercise.targets
+                      isSelected: bloc.currentState.activity.targets
                           .contains(targets[index]),
                       onPressed: () =>
                           bloc.dispatch(TargetTapEvent(targets[index])),
@@ -215,16 +223,15 @@ class _ExercisePageState extends State<ExercisePage> {
                   unselectedColor: Colors.white,
                   children: {0: Text('Exercise'), 1: Text('Time based')},
                   onValueChanged: (index) {
-                    setState(() {
-                      this.segmentIndex = index;
-                    });
+                    typeIndex = index;
+                    bloc.dispatch(TypeChangedEvent(index));
                   },
-                  groupValue: segmentIndex,
+                  groupValue: typeIndex,
                 ),
                 SizedBox(height: 8.0),
                 Card(
                   elevation: 2.0,
-                  child: segments[segmentIndex],
+                  child: segments[typeIndex],
                 ),
               ],
             ),
@@ -246,8 +253,8 @@ class _ExercisePageState extends State<ExercisePage> {
   Widget _exercise() {
     final cardWidth = SizeConfig.screenWidth - 40.0;
 
-    final sets = bloc.currentState.exercise.sets.map((set) {
-      final setIndex = bloc.currentState.exercise.sets.indexOf(set);
+    final sets = bloc.currentState.activity.sets.map((set) {
+      final setIndex = bloc.currentState.activity.sets.indexOf(set);
       return InkWell(
         onTap: () {
           AlertController.showExercisePicker(
@@ -290,9 +297,9 @@ class _ExercisePageState extends State<ExercisePage> {
                     title: 'Remove',
                     style: TextStyle(fontSize: 16.0, color: Colors.red),
                     onTap: () {
-                      if (bloc.currentState.exercise.sets.length > 0) {
+                      if (bloc.currentState.activity.sets.length > 0) {
                         bloc.dispatch(RemoveSetEvent(
-                            bloc.currentState.exercise.sets.last));
+                            bloc.currentState.activity.sets.last));
                       }
                     },
                   ),
@@ -319,12 +326,12 @@ class _ExercisePageState extends State<ExercisePage> {
       child: InkWell(
         onTap: () => AlertController.showTimeBasedPicker(
           context: context,
-          selectedValue: bloc.currentState.exercise.duration ?? 10.0,
+          selectedValue: bloc.currentState.activity.duration ?? 10.0,
           onConfirm: (duration) =>
               bloc.dispatch(DurationChangedEvent(duration)),
         ),
         child: Center(
-          child: Text('${bloc.currentState.exercise.duration} min'),
+          child: Text('${bloc.currentState.activity.duration} min'),
         ),
       ),
     );

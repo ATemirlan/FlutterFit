@@ -13,4 +13,7 @@ class Utils {
     return height <= 667;
   }
 
+  static String enumToString(String enumValue) {
+    return enumValue.split('.').last;
+  }
 }
