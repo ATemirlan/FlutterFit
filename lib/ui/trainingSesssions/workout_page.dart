@@ -1,13 +1,12 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/alert_controller.dart';
 import 'package:reactive/supproting/constsants.dart';
+import 'package:reactive/ui/widgets/activity_card.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
-import 'timebased_modal_page.dart';
 import 'package:reactive/supproting/app_router.dart';
 
 class WorkoutPage extends StatefulWidget {
@@ -57,9 +56,10 @@ class _WorkoutPageState extends State<WorkoutPage> {
           body: GestureDetector(
             onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
             child: CustomScrollView(
+              physics: NeverScrollableScrollPhysics(),
               slivers: <Widget>[
                 _appBar(),
-                _exercises(),
+                _body(),
               ],
             ),
           ),
@@ -125,20 +125,52 @@ class _WorkoutPageState extends State<WorkoutPage> {
     );
   }
 
-  Widget _exercises() {
+  Widget _body() {
+    final width = MediaQuery.of(context).size.width * 0.8;
     final activities = bloc.currentState.training.activities;
 
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
+    return SliverFillRemaining(
+      hasScrollBody: true,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: <Widget>[
+          _library(width),
+          _selected(width),
+        ],
+      ),
+    );
+  }
+
+  Widget _library(double width) {
+    final activities = bloc.currentState.training.activities;
+
+    return Container(
+      width: width,
+      child: ListView.builder(
+        padding: EdgeInsets.zero,
+        itemCount: activities.length + 1,
+        itemBuilder: (context, index) {
           if (index == activities.length) {
             return _addActivityCard();
           } else {
-            return _activityCard(activities[index]);
+            return Container(height: 64.0, child: ActivityCard(activities[index]));
           }
         },
-        childCount: activities.length + 1,
       ),
+    );
+  }
+
+  Widget _selected(double width) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(
+            color: Constants.separatorColor,
+            width: 1,
+          ),
+        ),
+      ),
+      width: width,
     );
   }
 

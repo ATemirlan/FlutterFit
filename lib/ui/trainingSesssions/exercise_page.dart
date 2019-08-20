@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
@@ -10,9 +9,9 @@ import 'package:reactive/supproting/alert_controller.dart';
 import 'package:reactive/supproting/constsants.dart';
 import 'package:reactive/supproting/utils.dart';
 import 'package:reactive/ui/widgets/exercise_set_widget.dart';
+import 'package:reactive/ui/widgets/target_widget.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
-import 'package:flutter_picker/flutter_picker.dart';
 
 class ExercisePage extends StatefulWidget {
   final Function(Activity exercise) onSave;
@@ -54,39 +53,6 @@ class _ExercisePageState extends State<ExercisePage> {
   void dispose() {
     bloc.dispose();
     super.dispose();
-  }
-
-  Widget targetTile({String title, bool isSelected, Function onPressed}) {
-    final mainColor = isSelected ? Constants.purple : Colors.grey[300];
-
-    final selected = FlatButton(
-      onPressed: onPressed,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      color: Colors.white,
-      child: Text(
-        title,
-        style: TextStyle(color: mainColor),
-      ),
-    );
-
-    final unselected = OutlineButton(
-      onPressed: onPressed,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      splashColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      highlightedBorderColor: mainColor,
-      color: Colors.grey[300],
-      borderSide: BorderSide(color: mainColor),
-      child: Text(
-        title,
-        style: TextStyle(color: mainColor),
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.only(left: 2.0, right: 2.0),
-      child: isSelected ? selected : unselected,
-    );
   }
 
   @override
@@ -187,7 +153,7 @@ class _ExercisePageState extends State<ExercisePage> {
                   scrollDirection: Axis.horizontal,
                   itemCount: targets.length,
                   itemBuilder: (context, index) {
-                    return targetTile(
+                    return TargetWidget(
                       title: targets[index].title,
                       isSelected: bloc.currentState.activity.targets
                           .contains(targets[index]),
