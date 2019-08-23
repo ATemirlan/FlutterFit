@@ -5,48 +5,30 @@ class Activity {
   final int id;
   String title;
   String type;
-  double duration;
-  int position;
-  int templateId;
-  List<Target> targets;
-  List<ExerciseSet> sets;
 
   Activity({
     this.id,
     this.title,
-    this.position,
     this.type,
-    this.duration,
-    this.targets,
-    this.sets,
   });
 
   factory Activity.fromJson(Map<String, dynamic> json) => Activity(
-    id: json['id'],
-    title: json['title'],
-    type: json['type'],
-    duration: json['duration'],
-    position: json['position'],
-  );
+        id: json['id'],
+        title: json['title'],
+        type: json['type'],
+      );
 
   factory Activity.initialExercise(int position) => Activity(
-    id: null,
-    title: null,
-    type: 'Exercise',
-    position: position,
-    duration: 0.0,
-    sets: [],
-    targets: [],
-  );
+        id: null,
+        title: null,
+        type: 'Exercise',
+      );
 
-  Map<String, dynamic> toMap(int templateId) => {
-    'id': null,
-    'title': title,
-    'type': type,
-    'position': position,
-    'duration': duration,
-    'templateId': templateId,
-  };
+  Map<String, dynamic> toMap() => {
+        'id': null,
+        'title': title,
+        'type': type,
+      };
 }
 
 class Target {
@@ -62,10 +44,9 @@ class Target {
     );
   }
 
-  Map<String, dynamic> toMap(int activityId) => {
+  Map<String, dynamic> toMap() => {
         'id': null,
         'title': title,
-        'activityId': activityId,
       };
 
   @override

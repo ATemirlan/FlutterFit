@@ -1,6 +1,6 @@
 import 'package:reactive/model/model.dart';
 
 class TrainingSessionState {
-  final List<WorkoutTemplate> trainings;
+  final List<Workout> trainings;
   TrainingSessionState({this.trainings});
 }

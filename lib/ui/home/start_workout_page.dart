@@ -5,7 +5,7 @@ import 'package:reactive/ui/widgets/widget.dart';
 import 'package:reactive/ui/widgets/workout_card.dart';
 
 class StartWorkoutPage extends StatefulWidget {
-  final WorkoutTemplate workout;
+  final Workout workout;
   StartWorkoutPage(this.workout);
 
   @override
@@ -57,9 +57,9 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
   Widget _activity(Activity activity) {
     String subhead = '';
     if (activity.type == 'Exercise') {
-      subhead = '${activity.sets.length} sets';
+//      subhead = '${activity.sets.length} sets';
     } else {
-      subhead = '${activity.duration} s';
+//      subhead = '${activity.duration} s';
     }
 
     return Padding(
@@ -94,21 +94,21 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
   }
 
   Widget _exercise(Activity activity) {
-    final sets = activity.sets
-        .map((set) => _set(set, activity.sets.indexOf(set) + 1))
-        .toList();
-
-    return Container(
-      color: Colors.blue,
-      child: Column(
-        children: <Widget>[
-          Text('${activity.title}'),
-          Column(
-            children: sets,
-          ),
-        ],
-      ),
-    );
+//    final sets = activity.sets
+//        .map((set) => _set(set, activity.sets.indexOf(set) + 1))
+//        .toList();
+//
+//    return Container(
+//      color: Colors.blue,
+//      child: Column(
+//        children: <Widget>[
+//          Text('${activity.title}'),
+//          Column(
+//            children: sets,
+//          ),
+//        ],
+//      ),
+//    );
   }
 
   Widget _set(ExerciseSet set, int index) {
@@ -141,7 +141,7 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
 //      height: 44.0,
       child: Column(
         children: <Widget>[
-          Text('${activity.title} ${activity.duration}'),
+          Text('${activity.title} ${activity.type}'),
           FlatButton(onPressed: () {}, child: Text('Done')),
         ],
       ),

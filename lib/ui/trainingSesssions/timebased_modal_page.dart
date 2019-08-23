@@ -34,13 +34,13 @@ class _TimeBasedActivityModalPageState
 
   void _increment() {
     setState(() {
-      activity.duration += widget.step;
+//      activity.duration += widget.step;
     });
   }
 
   void _decrement() {
     setState(() {
-      activity.duration -= widget.step;
+//      activity.duration -= widget.step;
     });
   }
 
@@ -77,7 +77,7 @@ class _TimeBasedActivityModalPageState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 FlatButton(onPressed: _decrement, child: Text('-')),
-                Text('${activity.duration} \'m\''),
+//                Text('${activity.duration} \'m\''),
                 FlatButton(onPressed: _increment, child: Text('+')),
               ],
             ),

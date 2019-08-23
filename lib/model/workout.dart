@@ -1,21 +1,29 @@
 import 'activity.dart';
 
-class WorkoutTemplate {
+class Workout {
   final int id;
-  String title;
-  List<Activity> activities;
+  final String title;
+  final List<Activity> activities;
 
-  WorkoutTemplate({this.id, this.title, this.activities});
+  Workout({this.id, this.title, this.activities});
 
-  factory WorkoutTemplate.initial() {
-    return WorkoutTemplate(
+  Workout copyWith({int id, String title, List<Activity> activities}) {
+    return Workout(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      activities: activities ?? this.activities,
+    );
+  }
+
+  factory Workout.initial() {
+    return Workout(
       id: null,
       title: null,
       activities: [],
     );
   }
 
-  factory WorkoutTemplate.fromJson(Map<String, dynamic> json) => WorkoutTemplate(
+  factory Workout.fromJson(Map<String, dynamic> json) => Workout(
         id: json['id'],
         title: json['title'],
       );

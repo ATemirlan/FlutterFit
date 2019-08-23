@@ -14,17 +14,17 @@ class AppRoutes {
 
 class AppRouter {
 
-  static toStartWorkoutPage(BuildContext context, WorkoutTemplate workout) {
+  static toStartWorkoutPage(BuildContext context, Workout workout) {
     Navigator.of(context)
         .push(FadePageRoute(widget: StartWorkoutPage(workout)));
   }
 
-  static toWorkoutPage({BuildContext context, WorkoutTemplate training, Function(WorkoutTemplate training) onSaved}) {
+  static toWorkoutPage({BuildContext context, Workout training, Function(Workout training) onSaved}) {
     if (training != null) {
       List<Activity> newActivities = [];
       training.activities.forEach((activity) => newActivities.add(activity));
 
-      final newTraining = WorkoutTemplate(
+      final newTraining = Workout(
         id: training.id,
         title: training.title,
         activities: newActivities,
@@ -45,39 +45,39 @@ class AppRouter {
 
   static toAddExercisePage(
       {BuildContext context, Activity exercise, Function onSave}) {
-    if (exercise != null) {
-      List<ExerciseSet> newSets = [];
-      exercise.sets.forEach((s) => newSets.add(ExerciseSet(
-        id: s.id,
-        reps: s.reps,
-        weight: s.weight,
-      )));
-
-      List<Target> newTargets = [];
-      exercise.targets.forEach((t) => newTargets.add(t));
-
-      final newExercise = Activity(
-        id: exercise.id,
-        type: exercise.type,
-        title: exercise.title,
-        position: exercise.position,
-        duration: exercise.duration,
-        sets: newSets,
-        targets: newTargets,
-      );
-
-      Navigator.push(
-        context,
-        CupertinoPageRoute(
-            builder: (context) => ExercisePage(newExercise, onSave)),
-      );
-    } else {
-      Navigator.push(
-        context,
-        CupertinoPageRoute(
-            builder: (context) => ExercisePage(null, onSave)),
-      );
-    }
+//    if (exercise != null) {
+//      List<ExerciseSet> newSets = [];
+//      exercise.sets.forEach((s) => newSets.add(ExerciseSet(
+//        id: s.id,
+//        reps: s.reps,
+//        weight: s.weight,
+//      )));
+//
+//      List<Target> newTargets = [];
+//      exercise.targets.forEach((t) => newTargets.add(t));
+//
+//      final newExercise = Activity(
+//        id: exercise.id,
+//        type: exercise.type,
+//        title: exercise.title,
+//        position: exercise.position,
+//        duration: exercise.duration,
+//        sets: newSets,
+//        targets: newTargets,
+//      );
+//
+//      Navigator.push(
+//        context,
+//        CupertinoPageRoute(
+//            builder: (context) => ExercisePage(newExercise, onSave)),
+//      );
+//    } else {
+//      Navigator.push(
+//        context,
+//        CupertinoPageRoute(
+//            builder: (context) => ExercisePage(null, onSave)),
+//      );
+//    }
   }
 
 }

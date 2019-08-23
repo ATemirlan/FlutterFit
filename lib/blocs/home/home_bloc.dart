@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
-import 'package:intl/intl.dart';
+import 'package:reactive/database/database.dart';
 import 'home_event.dart';
 import 'home_state.dart';
-import 'package:reactive/supproting/database.dart';
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
@@ -33,7 +32,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         currentDayIndex: event.index,
       );
     } else if (event is FetchTrainingsEvent) {
-      final trainings = await DBProvider.db.fetchTrainingTemplates();
+      final trainings = await DBProvider.db.fetchWorkouts();
       yield currentState.copyWith(trainings: trainings);
     }
   }

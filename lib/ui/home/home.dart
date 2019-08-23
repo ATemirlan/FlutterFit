@@ -126,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _workouts(List<WorkoutTemplate> workouts) {
+  Widget _workouts(List<Workout> workouts) {
     final items = workouts
         .map(
           (workout) => Card(

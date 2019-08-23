@@ -1,28 +1,33 @@
 import 'package:reactive/model/model.dart';
+import 'package:equatable/equatable.dart';
 
-abstract class AddWorkoutEvent {}
-
-class InitAddWorkoutEvent implements AddWorkoutEvent {
-  final WorkoutTemplate training;
-  InitAddWorkoutEvent(this.training);
+abstract class AddWorkoutEvent extends Equatable {
+  AddWorkoutEvent([List props = const []]) : super(props);
 }
 
-class WorkoutTitleChangedEvent implements AddWorkoutEvent {
-  String title;
-  WorkoutTitleChangedEvent(this.title);
+class InitAddWorkoutEvent extends AddWorkoutEvent {
+  final Workout workout;
+  InitAddWorkoutEvent(this.workout) : super([workout]);
 }
 
-class AddActivityEvent implements AddWorkoutEvent {
+class FetchActivities extends AddWorkoutEvent {}
+
+class WorkoutTitleChanged extends AddWorkoutEvent {
+  final String title;
+  WorkoutTitleChanged(this.title) : super([title]);
+}
+
+class AddActivity extends AddWorkoutEvent {
   final Activity activity;
-  AddActivityEvent(this.activity);
+  AddActivity(this.activity) : super([activity]);
 }
 
-class ReplaceActivityEvent implements AddWorkoutEvent {
+class ReplaceActivity extends AddWorkoutEvent {
   final Activity activity;
-  ReplaceActivityEvent(this.activity);
+  ReplaceActivity(this.activity) : super([activity]);
 }
 
-class RemoveActivityEvent implements AddWorkoutEvent {
+class RemoveActivity extends AddWorkoutEvent {
   final Activity activity;
-  RemoveActivityEvent(this.activity);
+  RemoveActivity(this.activity) : super([activity]);
 }

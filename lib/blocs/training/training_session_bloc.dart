@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:reactive/blocs/bloc.dart';
-import 'package:reactive/supproting/database.dart';
+import 'package:reactive/database/database.dart';
 
 class TrainingSessionBloc
     extends Bloc<TrainingSessionEvent, TrainingSessionState> {
@@ -13,17 +13,17 @@ class TrainingSessionBloc
     TrainingSessionEvent event,
   ) async* {
     if (event is FetchTrainingsFromDatabase) {
-      final trainings = await DBProvider.db.fetchTrainingTemplates();
+      final trainings = await DBProvider.db.fetchWorkouts();
       yield TrainingSessionState(trainings: trainings);
     } else if (event is CreateNewTrainingEvent) {
       final trainings = currentState.trainings;
       trainings.add(event.training);
       yield TrainingSessionState(trainings: trainings);
     } else if (event is DeleteTrainingEvent) {
-      await DBProvider.db.deleteTrainingTemplate(event.training);
+      await DBProvider.db.deleteWorkout(event.training);
       dispatch(FetchTrainingsFromDatabase());
     } else if (event is UpdateTrainingEvent) {
-      await DBProvider.db.updateTrainingTemplate(event.training);
+      await DBProvider.db.updateWorkout(event.training);
       dispatch(FetchTrainingsFromDatabase());
     } else if (event is SaveTrainingSessionEvent) {
       await DBProvider.db.addTrainingTemplate(event.training);

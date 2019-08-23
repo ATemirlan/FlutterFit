@@ -155,8 +155,8 @@ class _ExercisePageState extends State<ExercisePage> {
                   itemBuilder: (context, index) {
                     return TargetWidget(
                       title: targets[index].title,
-                      isSelected: bloc.currentState.activity.targets
-                          .contains(targets[index]),
+//                      isSelected: bloc.currentState.activity.targets
+//                          .contains(targets[index]),
                       onPressed: () =>
                           bloc.dispatch(TargetTapEvent(targets[index])),
                     );
@@ -219,40 +219,40 @@ class _ExercisePageState extends State<ExercisePage> {
   Widget _exercise() {
     final cardWidth = SizeConfig.screenWidth - 40.0;
 
-    final sets = bloc.currentState.activity.sets.map((set) {
-      final setIndex = bloc.currentState.activity.sets.indexOf(set);
-      return InkWell(
-        onTap: () {
-          AlertController.showExercisePicker(
-            context: context,
-            set: set,
-            onConfirm: (reps, weight) =>
-                bloc.dispatch(SetValuesChangedEvent(set, reps, weight)),
-          );
-        },
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: cardWidth * 0.2,
-              child: Center(
-                  child: Text('Set ${setIndex + 1}', style: Style.bodyBlack())),
-            ),
-            Container(
-              height: 60.0,
-              width: cardWidth * 0.8,
-              child: ExerciseSetWidget(set),
-            ),
-          ],
-        ),
-      );
-    }).toList();
+//    final sets = bloc.currentState.activity.sets.map((set) {
+//      final setIndex = bloc.currentState.activity.sets.indexOf(set);
+//      return InkWell(
+//        onTap: () {
+//          AlertController.showExercisePicker(
+//            context: context,
+//            set: set,
+//            onConfirm: (reps, weight) =>
+//                bloc.dispatch(SetValuesChangedEvent(set, reps, weight)),
+//          );
+//        },
+//        child: Row(
+//          children: <Widget>[
+//            Container(
+//              width: cardWidth * 0.2,
+//              child: Center(
+//                  child: Text('Set ${setIndex + 1}', style: Style.bodyBlack())),
+//            ),
+//            Container(
+//              height: 60.0,
+//              width: cardWidth * 0.8,
+//              child: ExerciseSetWidget(set),
+//            ),
+//          ],
+//        ),
+//      );
+//    }).toList();
 
     return Container(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Column(children: sets),
+//          Column(children: sets),
           Separator(),
           Container(
             height: 60.0,
@@ -263,10 +263,10 @@ class _ExercisePageState extends State<ExercisePage> {
                     title: 'Remove',
                     style: TextStyle(fontSize: 16.0, color: Colors.red),
                     onTap: () {
-                      if (bloc.currentState.activity.sets.length > 0) {
-                        bloc.dispatch(RemoveSetEvent(
-                            bloc.currentState.activity.sets.last));
-                      }
+//                      if (bloc.currentState.activity.sets.length > 0) {
+//                        bloc.dispatch(RemoveSetEvent(
+//                            bloc.currentState.activity.sets.last));
+//                      }
                     },
                   ),
                 ),
@@ -292,12 +292,12 @@ class _ExercisePageState extends State<ExercisePage> {
       child: InkWell(
         onTap: () => AlertController.showTimeBasedPicker(
           context: context,
-          selectedValue: bloc.currentState.activity.duration ?? 10.0,
+//          selectedValue: bloc.currentState.activity.duration ?? 10.0,
           onConfirm: (duration) =>
               bloc.dispatch(DurationChangedEvent(duration)),
         ),
         child: Center(
-          child: Text('${bloc.currentState.activity.duration} min'),
+//          child: Text('${bloc.currentState.activity.duration} min'),
         ),
       ),
     );

@@ -10,9 +10,9 @@ import 'package:reactive/ui/widgets/widget.dart';
 import 'package:reactive/supproting/app_router.dart';
 
 class WorkoutPage extends StatefulWidget {
-  final Function(WorkoutTemplate training) onSaved;
-  final WorkoutTemplate training;
-  WorkoutPage(this.training, this.onSaved);
+  final Function(Workout training) onSaved;
+  final Workout workout;
+  WorkoutPage(this.workout, this.onSaved);
 
   @override
   _WorkoutPageState createState() => _WorkoutPageState();
@@ -25,10 +25,12 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   @override
   void initState() {
-    if (widget.training != null) {
-      bloc.dispatch(InitAddWorkoutEvent(widget.training));
-      textController = TextEditingController(text: widget.training.title);
+    if (widget.workout != null) {
+      bloc.dispatch(InitAddWorkoutEvent(widget.workout));
+      textController = TextEditingController(text: widget.workout.title);
     }
+
+    bloc.dispatch(FetchActivities());
 
     super.initState();
   }
@@ -78,15 +80,15 @@ class _WorkoutPageState extends State<WorkoutPage> {
           Text('Add workout', style: Style.title()),
           FlatButton(
             onPressed: () {
-              if (bloc.currentState.training.title != null) {
-                Navigator.pop(context);
-                widget.onSaved(bloc.currentState.training);
-              } else {
-                AlertController.showError(
-                  context: context,
-                  error: 'Title cannot be empty',
-                );
-              }
+//              if (bloc.currentState.training.title != null) {
+//                Navigator.pop(context);
+//                widget.onSaved(bloc.currentState.training);
+//              } else {
+//                AlertController.showError(
+//                  context: context,
+//                  error: 'Title cannot be empty',
+//                );
+//              }
             },
             child: Text('Save', style: Style.button()),
           )
@@ -112,7 +114,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
                 cursorColor: Constants.separatorColor,
                 controller: textController,
                 onChanged: (text) {
-                  bloc.dispatch(WorkoutTitleChangedEvent(text));
+                  bloc.dispatch(WorkoutTitleChanged(text));
                   textController.value =
                       textController.value.copyWith(text: text);
                 },
@@ -127,7 +129,6 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   Widget _body() {
     final width = MediaQuery.of(context).size.width * 0.8;
-    final activities = bloc.currentState.training.activities;
 
     return SliverFillRemaining(
       hasScrollBody: true,
@@ -142,10 +143,15 @@ class _WorkoutPageState extends State<WorkoutPage> {
   }
 
   Widget _library(double width) {
-    final activities = bloc.currentState.training.activities;
+    List<Activity> activities = [];
+
+    if (bloc.currentState is ActivitiesFetched) {
+      activities = (bloc.currentState as ActivitiesFetched).allActivities;
+    }
 
     return Container(
       width: width,
+      color: Colors.white,
       child: ListView.builder(
         padding: EdgeInsets.zero,
         itemCount: activities.length + 1,
@@ -153,7 +159,24 @@ class _WorkoutPageState extends State<WorkoutPage> {
           if (index == activities.length) {
             return _addActivityCard();
           } else {
-            return Container(height: 64.0, child: ActivityCard(activities[index]));
+            return Hero(
+              tag: activities[index].id,
+              child: ActivityCard(
+                activity: activities[index],
+                onAddTap: () {
+                  bloc.dispatch(AddActivity(activities[index]));
+                },
+                onTap: () {
+//                  AppRouter.toAddExercisePage(
+//                    context: context,
+//                    exercise: activities[index],
+//                    onSave: (activity) {
+//                      bloc.dispatch(ReplaceActivity(activity));
+//                    },
+//                  );
+                },
+              ),
+            );
           }
         },
       ),
@@ -161,6 +184,12 @@ class _WorkoutPageState extends State<WorkoutPage> {
   }
 
   Widget _selected(double width) {
+    if (bloc.currentState is ActivityChangedState) {
+      final workout = (bloc.currentState as ActivityChangedState).workout;
+      print('----');
+      print(workout.activities);
+    }
+
     return Container(
       decoration: BoxDecoration(
         border: Border(
@@ -175,47 +204,21 @@ class _WorkoutPageState extends State<WorkoutPage> {
   }
 
   Widget _addActivityCard() {
-    return Padding(
-      padding:
-          const EdgeInsets.only(left: 16.0, bottom: 8.0, right: 16.0, top: 8.0),
-      child: Card(
-        child: InkWell(
-          onTap: () {
-            AppRouter.toAddExercisePage(
-              context: context,
-              exercise: null,
-              onSave: (activity) => bloc.dispatch(AddActivityEvent(activity)),
-            );
-          },
-          child: Container(
-            height: 64.0,
-            child:
-                Center(child: Text('Add activity', style: Style.titleBlack())),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _activityCard(Activity activity) {
-    return Card(
-      elevation: 2.0,
-      child: InkWell(
-        onTap: () {
-          AppRouter.toAddExercisePage(
-              context: context,
-              exercise: activity,
-              onSave: (activity) {
-                bloc.dispatch(ReplaceActivityEvent(activity));
-              });
-        },
-        child: Container(
-          height: 64.0,
-          child: Center(
-              child: Text(
-            '${activity.title}',
-            style: Style.titleBlack(),
-          )),
+    return InkWell(
+      onTap: () {
+        AppRouter.toAddExercisePage(
+          context: context,
+          exercise: null,
+          onSave: (activity) => bloc.dispatch(AddActivity(activity)),
+        );
+      },
+      child: Container(
+        height: 44.0,
+        child: Column(
+          children: <Widget>[
+            Expanded(child: Center(child: Text('Add new activity', style: Style.bodyBlack()))),
+            Separator(),
+          ],
         ),
       ),
     );
