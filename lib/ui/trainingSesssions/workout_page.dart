@@ -25,12 +25,12 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   @override
   void initState() {
+    bloc.dispatch(FetchActivities());
+
     if (widget.workout != null) {
       bloc.dispatch(InitAddWorkoutEvent(widget.workout));
       textController = TextEditingController(text: widget.workout.title);
     }
-
-    bloc.dispatch(FetchActivities());
 
     super.initState();
   }
@@ -80,15 +80,15 @@ class _WorkoutPageState extends State<WorkoutPage> {
           Text('Add workout', style: Style.title()),
           FlatButton(
             onPressed: () {
-//              if (bloc.currentState.training.title != null) {
-//                Navigator.pop(context);
-//                widget.onSaved(bloc.currentState.training);
-//              } else {
-//                AlertController.showError(
-//                  context: context,
-//                  error: 'Title cannot be empty',
-//                );
-//              }
+              if (bloc.currentState.workout.title != null) {
+                Navigator.pop(context);
+                widget.onSaved(bloc.currentState.workout);
+              } else {
+                AlertController.showError(
+                  context: context,
+                  error: 'Title cannot be empty',
+                );
+              }
             },
             child: Text('Save', style: Style.button()),
           )
@@ -144,10 +144,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   Widget _library(double width) {
     List<Activity> activities = [];
-
-    if (bloc.currentState is ActivitiesFetched) {
-      activities = (bloc.currentState as ActivitiesFetched).allActivities;
-    }
+    activities = bloc.currentState.allActivities;
 
     return Container(
       width: width,
@@ -156,42 +153,32 @@ class _WorkoutPageState extends State<WorkoutPage> {
         padding: EdgeInsets.zero,
         itemCount: activities.length + 1,
         itemBuilder: (context, index) {
-          if (index == activities.length) {
-            return _addActivityCard();
-          } else {
-            return Hero(
-              tag: activities[index].id,
-              child: ActivityCard(
-                activity: activities[index],
-                onAddTap: () {
-                  bloc.dispatch(AddActivity(activities[index]));
-                },
-                onTap: () {
-//                  AppRouter.toAddExercisePage(
-//                    context: context,
-//                    exercise: activities[index],
-//                    onSave: (activity) {
-//                      bloc.dispatch(ReplaceActivity(activity));
-//                    },
-//                  );
-                },
+          if (index == 0) {
+            return ListViewHeader(
+              leading: Text('ALL EXERCISES', style: Style.header()),
+              trailing: HeaderButton(
+                text: 'MANAGE',
+                onPressed: () {},
               ),
             );
           }
+          return ActivityCard.library(
+            activity: activities[index - 1],
+            onAddTap: () {
+              bloc.dispatch(AddActivity(activities[index - 1]));
+            },
+          );
         },
       ),
     );
   }
 
   Widget _selected(double width) {
-    if (bloc.currentState is ActivityChangedState) {
-      final workout = (bloc.currentState as ActivityChangedState).workout;
-      print('----');
-      print(workout.activities);
-    }
+    final workoutActivities = bloc.currentState.workout.activities;
 
     return Container(
       decoration: BoxDecoration(
+        color: Colors.white,
         border: Border(
           left: BorderSide(
             color: Constants.separatorColor,
@@ -200,26 +187,22 @@ class _WorkoutPageState extends State<WorkoutPage> {
         ),
       ),
       width: width,
-    );
-  }
-
-  Widget _addActivityCard() {
-    return InkWell(
-      onTap: () {
-        AppRouter.toAddExercisePage(
-          context: context,
-          exercise: null,
-          onSave: (activity) => bloc.dispatch(AddActivity(activity)),
-        );
-      },
-      child: Container(
-        height: 44.0,
-        child: Column(
-          children: <Widget>[
-            Expanded(child: Center(child: Text('Add new activity', style: Style.bodyBlack()))),
-            Separator(),
-          ],
-        ),
+      child: ListView.builder(
+        padding: EdgeInsets.zero,
+        itemCount: workoutActivities.length + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return ListViewHeader(
+              leading: Text('SELECTED', style: Style.header()),
+            );
+          }
+          return ActivityCard.workout(
+            activity: workoutActivities[index - 1],
+            onRemoveTap: () {
+              bloc.dispatch(RemoveActivity(workoutActivities[index - 1]));
+            },
+          );
+        },
       ),
     );
   }

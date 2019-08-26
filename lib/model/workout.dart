@@ -29,7 +29,7 @@ class Workout {
       );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
+        'id': null,
         'title': title,
       };
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reactive/model/model.dart';
 
 abstract class HomeEvent {}
 
@@ -13,4 +14,9 @@ class DayPageViewChanged extends HomeEvent {
   DayPageViewChanged(this.index);
 }
 
-class FetchTrainingsEvent extends HomeEvent {}
+class SaveWorkout extends HomeEvent {
+  final Workout workout;
+  SaveWorkout(this.workout);
+}
+
+class FetchWorkouts extends HomeEvent {}

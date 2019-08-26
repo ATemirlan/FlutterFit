@@ -6,7 +6,7 @@ import 'package:reactive/model/model.dart';
 
 class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
   @override
-  AddWorkoutState get initialState => InitialAddWorkoutState();
+  AddWorkoutState get initialState => AddWorkoutState.initial();
 
   @override
   Stream<AddWorkoutState> mapEventToState(
@@ -14,23 +14,19 @@ class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
   ) async* {
     if (event is FetchActivities) {
       final activities = await DBProvider.db.fetchActivities();
-      print(activities);
-      yield ActivitiesFetched(activities);
+      yield currentState.copyWith(allActivities: activities);
     } else if (event is InitAddWorkoutEvent) {
-      yield ActivityChangedState(event.workout);
+      yield currentState.copyWith(workout: event.workout);
     } else if (event is AddActivity) {
-      final workout = (currentState as ActivityChangedState).workout;
-      final activities = workout.activities;
-      activities.add(event.activity);
-      yield ActivityChangedState(workout.copyWith(activities: activities));
+      final workout = currentState.workout;
+      workout.activities.add(event.activity);
+      yield currentState.copyWith(workout: workout);
     } else if (event is RemoveActivity) {
-//      final workout = (currentState as ActivityChangedState).workout.activities.remove(event.activity);
-//      final activities = workout.activities;
-//      activities.remove(event.activity);
-      (currentState as ActivityChangedState).workout.activities.remove(event.activity);
-      yield ActivityChangedState((currentState as ActivityChangedState).workout);
+      final workout = currentState.workout;
+      workout.activities.remove(event.activity);
+      yield currentState.copyWith(workout: workout);
     } else if (event is ReplaceActivity) {
-      Workout workout = (currentState as ActivityChangedState).workout;
+      Workout workout = currentState.workout;
 
       int index = 0;
 
@@ -43,10 +39,10 @@ class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
         }
       }
 
-      yield ActivityChangedState((currentState as ActivityChangedState).workout.copyWith(activities: workout.activities));
+      yield currentState.copyWith(workout: workout);
     } else if (event is WorkoutTitleChanged) {
-      Workout workout = (currentState as ActivityChangedState).workout;
-      yield ActivityChangedState(workout.copyWith(title: event.title));
+      Workout workout = currentState.workout;
+      yield currentState.copyWith(workout: workout.copyWith(title: event.title));
     }
   }
 }

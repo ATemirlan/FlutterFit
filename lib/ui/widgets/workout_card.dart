@@ -59,7 +59,7 @@ class WorkoutCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(workout.title, style: Style.title()),
-            Text('Number of exercises: ${workout.activities.length}',
+            Text('Number of exercises: ',
                 style: Style.subTitle())
           ],
         ),

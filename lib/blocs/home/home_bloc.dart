@@ -10,36 +10,21 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   get initialState {
     return HomeState(
       date: DateTime.now(),
-      currentDayIndex: _getDayNumberFrom(DateTime.now()),
-      trainings: [],
+      workouts: [],
     );
   }
 
   @override
   Stream<HomeState> mapEventToState(HomeEvent event) async* {
-    if (event is DayChooseEvent) {
-      event.controller.jumpToPage(_getDayNumberFrom(event.date));
-      yield currentState.copyWith(
-        date: event.date,
-        currentDayIndex: _getDayNumberFrom(event.date),
-      );
-    } else if (event is DayPageViewChanged) {
-      final diff = event.index - currentState.currentDayIndex;
-      final newDate = currentState.date.add(Duration(days: diff));
-
-      yield currentState.copyWith(
-        date: newDate,
-        currentDayIndex: event.index,
-      );
-    } else if (event is FetchTrainingsEvent) {
-      final trainings = await DBProvider.db.fetchWorkouts();
-      yield currentState.copyWith(trainings: trainings);
+    if (event is FetchWorkouts) {
+      final workouts = await DBProvider.db.fetchWorkouts();
+      yield currentState.copyWith(workouts: workouts);
+    } else if (event is SaveWorkout) {
+      print(event.workout);
+      print(event.workout.toMap());
+      await DBProvider.db.saveWorkout(event.workout);
+      FetchWorkouts();
     }
-  }
-
-  int _getDayNumberFrom(DateTime date) {
-    final startOfYear = DateTime(date.year, 1, 1);
-    return date.difference(startOfYear).inDays;
   }
 
 }

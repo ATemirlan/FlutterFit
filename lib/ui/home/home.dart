@@ -21,7 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void initState() {
-    bloc.dispatch(FetchTrainingsEvent());
+    bloc.dispatch(FetchWorkouts());
     super.initState();
   }
 
@@ -39,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return BlocBuilder(
       bloc: bloc,
       builder: (context, state) {
-        final workouts = bloc.currentState.trainings;
+        final workouts = bloc.currentState.workouts;
 
         final slivers = workouts.length == 0
             ? [_navigationBar(), _buttons(), _emptyWorkouts()]
@@ -103,25 +103,20 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _workoutHeaders() {
     return SliverList(
       delegate: SliverChildListDelegate([
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text('MY WORKOUTS', style: Style.header()),
-              HeaderButton(
-                text: 'ADD',
-                onPressed: () {
-                  AppRouter.toWorkoutPage(
-                    training: null,
-                    context: context,
-                    onSaved: (newWorkout) {},
-                  );
-                },
-              ),
-            ],
+
+        ListViewHeader(
+          leading: Text('MY WORKOUTS', style: Style.header()),
+          trailing: HeaderButton(
+            text: 'ADD',
+            onPressed: () {
+              AppRouter.toWorkoutPage(
+                training: null,
+                context: context,
+                onSaved: (newWorkout) => bloc.dispatch(SaveWorkout(newWorkout)),
+              );
+            },
           ),
-        ),
+        )
       ]),
     );
   }
@@ -157,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
             AppRouter.toWorkoutPage(
               training: null,
               context: context,
-              onSaved: (newWorkout) {},
+              onSaved: (newWorkout) => bloc.dispatch(SaveWorkout(newWorkout)),
             );
           },
         ),

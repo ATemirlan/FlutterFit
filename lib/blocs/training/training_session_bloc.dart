@@ -26,7 +26,7 @@ class TrainingSessionBloc
       await DBProvider.db.updateWorkout(event.training);
       dispatch(FetchTrainingsFromDatabase());
     } else if (event is SaveTrainingSessionEvent) {
-      await DBProvider.db.addTrainingTemplate(event.training);
+//      await DBProvider.db.addTrainingTemplate(event.training);
       dispatch(FetchTrainingsFromDatabase());
     }
   }

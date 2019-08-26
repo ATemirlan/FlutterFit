@@ -90,6 +90,13 @@ class DBProvider {
     return workouts;
   }
 
+  saveWorkout(Workout workout) async {
+    final db = await database;
+    print(workout.toMap());
+    await db.insert('Workout', workout.toMap());
+    print('saved');
+  }
+
   deleteWorkout(Workout template) async {
     final db = await database;
 
@@ -110,29 +117,5 @@ class DBProvider {
     return activitiesJson.map((json) => Activity.fromJson(json)).toList();
   }
 
-  addTrainingTemplate(Workout template) async {
-    final db = await database;
 
-    await db.insert('TrainingTemplate', template.toMap());
-
-    final res = await db.rawQuery('SELECT last_insert_rowid()');
-    final templateId = res.first['last_insert_rowid()'];
-
-    for (final activity in template.activities) {
-      await db.insert('Activity', activity.toMap());
-
-      if (activity.type == 'Exercise') {
-        final res = await db.rawQuery('SELECT last_insert_rowid()');
-        final activityId = res.first['last_insert_rowid()'];
-
-//        for (final target in activity.targets) {
-//          await db.insert('Target', target.toMap(activityId));
-//        }
-//
-//        for (final set in activity.sets) {
-//          await db.insert('ExerciseSet', set.toMap(activityId));
-//        }
-      }
-    }
-  }
 }

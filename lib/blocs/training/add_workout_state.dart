@@ -1,18 +1,22 @@
 import 'package:reactive/model/model.dart';
-import 'package:equatable/equatable.dart';
 
-abstract class AddWorkoutState extends Equatable {
-  AddWorkoutState([List props = const []]) : super(props);
-}
-
-class InitialAddWorkoutState extends AddWorkoutState {}
-
-class ActivitiesFetched extends AddWorkoutState {
-  final List<Activity> allActivities;
-  ActivitiesFetched(this.allActivities) : super([allActivities]);
-}
-
-class ActivityChangedState extends AddWorkoutState {
+class AddWorkoutState {
   final Workout workout;
-  ActivityChangedState(this.workout) : super([workout]);
+  final List<Activity> allActivities;
+
+  AddWorkoutState({this.allActivities, this.workout});
+
+  factory AddWorkoutState.initial() {
+    return AddWorkoutState(
+      workout: Workout.initial(),
+      allActivities: [],
+    );
+  }
+
+  AddWorkoutState copyWith({List<Activity> allActivities, Workout workout}) {
+    return AddWorkoutState(
+      allActivities: allActivities ?? this.allActivities,
+      workout: workout ?? this.workout,
+    );
+  }
 }

@@ -113,6 +113,31 @@ class Cell extends StatelessWidget {
   }
 }
 
+class ListViewHeader extends StatelessWidget {
+  final Widget leading;
+  final Widget trailing;
+
+  ListViewHeader({this.leading, this.trailing});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 44.0,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            leading == null ? Container() : leading,
+            trailing == null ? Container() : trailing,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
 class SizeConfig {
   static MediaQueryData _mediaQueryData;
   static double screenWidth;
