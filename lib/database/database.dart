@@ -117,5 +117,12 @@ class DBProvider {
     return activitiesJson.map((json) => Activity.fromJson(json)).toList();
   }
 
+  deleteActivities(List<Activity> activities) async {
+    final db = await database;
+    activities.forEach((activity) async {
+      await db.rawDelete('DELETE FORM Activity WHERE id = ${activity.id}');
+    });
+  }
+
 
 }

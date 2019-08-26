@@ -9,12 +9,12 @@ import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 import 'package:reactive/ui/widgets/workout_card.dart';
 
-class ActivityManager extends StatefulWidget {
+class ActivitiesManager extends StatefulWidget {
   @override
-  _ActivityManagerState createState() => _ActivityManagerState();
+  _ActivitiesManagerState createState() => _ActivitiesManagerState();
 }
 
-class _ActivityManagerState extends State<ActivityManager> {
+class _ActivitiesManagerState extends State<ActivitiesManager> {
 
 
   @override

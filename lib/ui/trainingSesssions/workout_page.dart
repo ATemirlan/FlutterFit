@@ -158,7 +158,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
               leading: Text('ALL EXERCISES', style: Style.header()),
               trailing: HeaderButton(
                 text: 'MANAGE',
-                onPressed: () {},
+                onPressed: () => AppRouter.toActivitiesManagerPage(context),
               ),
             );
           }
