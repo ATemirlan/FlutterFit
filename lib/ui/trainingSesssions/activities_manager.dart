@@ -9,12 +9,14 @@ import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 import 'package:reactive/ui/widgets/workout_card.dart';
 
-class ExerciseManager extends StatefulWidget {
+class ActivityManager extends StatefulWidget {
   @override
-  _ExerciseManagerState createState() => _ExerciseManagerState();
+  _ActivityManagerState createState() => _ActivityManagerState();
 }
 
-class _ExerciseManagerState extends State<ExerciseManager> {
+class _ActivityManagerState extends State<ActivityManager> {
+
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -40,7 +42,7 @@ class _ExerciseManagerState extends State<ExerciseManager> {
   Widget _body() {
     return SliverList(
       delegate: SliverChildListDelegate([
-        
+
       ]),
     );
   }
