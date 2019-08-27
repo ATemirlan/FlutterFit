@@ -18,7 +18,7 @@ class Activity {
         type: json['type'],
       );
 
-  factory Activity.initialExercise(int position) => Activity(
+  factory Activity.initialExercise() => Activity(
         id: null,
         title: null,
         type: 'Exercise',

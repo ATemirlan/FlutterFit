@@ -3,21 +3,27 @@ import 'package:bloc/bloc.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/database/database.dart';
 
-class ExerciseManagerBloc
-    extends Bloc<ActivityManagerEvent, ExerciseManagerState> {
+class ActivitiesManagerBloc
+    extends Bloc<ActivityManagerEvent, ActivityManagerState> {
   @override
-  ExerciseManagerState get initialState => ExerciseManagerState([]);
+  ActivityManagerState get initialState => ActivityManagerState([]);
 
   @override
-  Stream<ExerciseManagerState> mapEventToState(
+  Stream<ActivityManagerState> mapEventToState(
     ActivityManagerEvent event,
   ) async* {
     if (event is FetchActivityManagerActivities) {
       final activities = await DBProvider.db.fetchActivities();
-      yield ExerciseManagerState(activities);
-    } else if (event is RemoveActivities) {
-      await DBProvider.db.deleteActivities(event.activities);
-      FetchActivityManagerActivities();
+      yield ActivityManagerState(activities);
+    } else if (event is AddNewActivity) {
+      await DBProvider.db.addActivity(event.newActivity);
+      dispatch(FetchActivityManagerActivities());
+    } else if (event is UpdateActivity) {
+      await DBProvider.db.updateActivity(event.activity);
+      dispatch(FetchActivityManagerActivities());
+    } else if (event is RemoveActivityFromDatabase) {
+      await DBProvider.db.deleteActivity(event.activity);
+      dispatch(FetchActivityManagerActivities());
     }
   }
 }

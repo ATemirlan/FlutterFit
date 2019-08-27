@@ -11,7 +11,12 @@ class AddNewActivity implements ActivityManagerEvent {
   AddNewActivity(this.newActivity);
 }
 
-class RemoveActivities implements ActivityManagerEvent {
-  final List<Activity> activities;
-  RemoveActivities(this.activities);
+class RemoveActivityFromDatabase implements ActivityManagerEvent {
+  final Activity activity;
+  RemoveActivityFromDatabase(this.activity);
+}
+
+class UpdateActivity implements ActivityManagerEvent {
+  final Activity activity;
+  UpdateActivity(this.activity);
 }

@@ -1,6 +1,6 @@
 import 'package:reactive/model/model.dart';
 
-class ExerciseManagerState {
+class ActivityManagerState {
   final List<Activity> activities;
-  ExerciseManagerState(this.activities);
+  ActivityManagerState(this.activities);
 }

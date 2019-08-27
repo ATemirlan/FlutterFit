@@ -92,37 +92,45 @@ class DBProvider {
 
   saveWorkout(Workout workout) async {
     final db = await database;
-    print(workout.toMap());
     await db.insert('Workout', workout.toMap());
-    print('saved');
   }
 
-  deleteWorkout(Workout template) async {
+  deleteWorkout(Workout workout) async {
     final db = await database;
-
-    await db
-        .rawDelete('DELETE FROM TrainingTemplate WHERE id = ${template.id}');
+    await db.rawDelete('DELETE FROM TrainingTemplate '
+        'WHERE id = ${workout.id}');
   }
 
-  updateWorkout(Workout template) async {
-    await deleteWorkout(template);
-//    await addTrainingTemplate(template);
+  updateWorkout(Workout workout) async {
+    final db = await database;
+    await db.rawUpdate('UPDATE Workout'
+        'SET title = ${workout.title}'
+        'WHERE id = ${workout.id}');
   }
 
   Future<List<Activity>> fetchActivities() async {
     final db = await database;
     final activitiesJson =
-        (await db.rawQuery('SELECT * FROM Activity')).toList();
-
+        (await db.rawQuery('SELECT * FROM Activity ORDER BY title DESC'))
+            .toList();
     return activitiesJson.map((json) => Activity.fromJson(json)).toList();
   }
 
-  deleteActivities(List<Activity> activities) async {
+  deleteActivity(Activity activity) async {
     final db = await database;
-    activities.forEach((activity) async {
-      await db.rawDelete('DELETE FORM Activity WHERE id = ${activity.id}');
-    });
+    await db.rawDelete('DELETE FROM Activity WHERE id = ${activity.id}');
   }
 
+  addActivity(Activity activity) async {
+    final db = await database;
+    await db.insert('Activity', activity.toMap());
+  }
 
+  updateActivity(Activity activity) async {
+    final db = await database;
+    await db.rawUpdate('UPDATE Activity '
+        'SET title = ${activity.title}, '
+        'type = ${activity.type} '
+        'WHERE id = ${activity.id}');
+  }
 }

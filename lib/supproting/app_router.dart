@@ -55,38 +55,23 @@ class AppRouter {
 
   static toAddExercisePage(
       {BuildContext context, Activity exercise, Function onSave}) {
-//    if (exercise != null) {
-//      List<ExerciseSet> newSets = [];
-//      exercise.sets.forEach((s) => newSets.add(ExerciseSet(
-//        id: s.id,
-//        reps: s.reps,
-//        weight: s.weight,
-//      )));
-//
-//      List<Target> newTargets = [];
-//      exercise.targets.forEach((t) => newTargets.add(t));
-//
-//      final newExercise = Activity(
-//        id: exercise.id,
-//        type: exercise.type,
-//        title: exercise.title,
-//        position: exercise.position,
-//        duration: exercise.duration,
-//        sets: newSets,
-//        targets: newTargets,
-//      );
-//
-//      Navigator.push(
-//        context,
-//        CupertinoPageRoute(
-//            builder: (context) => ExercisePage(newExercise, onSave)),
-//      );
-//    } else {
-//      Navigator.push(
-//        context,
-//        CupertinoPageRoute(
-//            builder: (context) => ExercisePage(null, onSave)),
-//      );
-//    }
+    if (exercise != null) {
+      final newExercise = Activity(
+        id: exercise.id,
+        type: exercise.type,
+        title: exercise.title,
+      );
+
+      Navigator.push(
+        context,
+        CupertinoPageRoute(
+            builder: (context) => ExercisePage(newExercise, onSave)),
+      );
+    } else {
+      Navigator.push(
+        context,
+        CupertinoPageRoute(builder: (context) => ExercisePage(null, onSave)),
+      );
+    }
   }
 }

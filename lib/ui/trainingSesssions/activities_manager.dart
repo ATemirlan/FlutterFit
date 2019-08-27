@@ -5,9 +5,13 @@ import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/app_router.dart';
 import 'package:reactive/supproting/utils.dart';
+import 'package:reactive/ui/widgets/activity_card.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 import 'package:reactive/ui/widgets/workout_card.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
+
+import 'activity_modal_page.dart';
 
 class ActivitiesManager extends StatefulWidget {
   @override
@@ -15,35 +19,87 @@ class ActivitiesManager extends StatefulWidget {
 }
 
 class _ActivitiesManagerState extends State<ActivitiesManager> {
+  final bloc = ActivitiesManagerBloc();
 
+  @override
+  void initState() {
+    bloc.dispatch(FetchActivityManagerActivities());
+    super.initState();
+  }
+
+  Future<bool> _onWillPop() async {
+    Navigator.pop(context, true);
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      child: CustomScrollView(
-        slivers: <Widget>[
-          _appBar(),
-          _body(),
-        ],
+    return WillPopScope(
+      onWillPop: _onWillPop,
+      child: Scaffold(
+        appBar: CupertinoNavigationBar(
+          middle: Text('Exercises'),
+
+        ),
+        floatingActionButton: FloatingActionButton(
+          child: Icon(Icons.add),
+          onPressed: () {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return ActivityModalPage(
+                  activity: null,
+                  onSave: (context, activity) {
+                    bloc.dispatch(AddNewActivity(activity));
+                  },
+                );
+              },
+            );
+          },
+        ),
+        body: BlocBuilder(
+          bloc: bloc,
+          builder: (context, state) {
+            final activities = bloc.currentState.activities;
+            return Container(
+              child: ListView.builder(
+                itemCount: activities.length,
+                itemBuilder: (context, index) {
+                  return Slidable(
+                    actionPane: SlidableDrawerActionPane(),
+                    actionExtentRatio: 0.25,
+                    secondaryActions: <Widget>[
+                      IconSlideAction(
+                        caption: 'Delete',
+                        color: Colors.red,
+                        icon: Icons.delete,
+                        onTap: () => bloc.dispatch(RemoveActivityFromDatabase(activities[index])),
+                      ),
+                    ],
+                    child: ActivityCard.activityManager(
+                      activity: activities[index],
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return ActivityModalPage(
+                              activity: activities[index],
+                              onSave: (context, activity) {
+                                Navigator.of(context).pop();
+                                bloc.dispatch(UpdateActivity(activity));
+                              },
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
-    );
-  }
-
-  Widget _appBar() {
-    return CupertinoSliverNavigationBar(
-      largeTitle: Text('Exercises'),
-      trailing: IconButton(
-        icon: Icon(Icons.edit),
-        onPressed: () {},
-      ),
-    );
-  }
-
-  Widget _body() {
-    return SliverList(
-      delegate: SliverChildListDelegate([
-
-      ]),
     );
   }
 }

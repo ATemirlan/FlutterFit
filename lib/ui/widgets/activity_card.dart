@@ -7,6 +7,7 @@ import 'package:reactive/ui/widgets/widget.dart';
 enum ActivityCardType {
   library,
   workout,
+  activityManager,
 }
 
 class ActivityCard extends StatelessWidget {
@@ -37,18 +38,37 @@ class ActivityCard extends StatelessWidget {
     );
   }
 
+  factory ActivityCard.activityManager(
+      {final Activity activity, final Function onTap}) {
+    return ActivityCard(
+      activity: activity,
+      onTap: onTap,
+      type: ActivityCardType.activityManager,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    Widget content;
+    switch (type) {
+      case ActivityCardType.library:
+        content = _libraryActivity();
+        break;
+      case ActivityCardType.workout:
+        content = _workoutActivity();
+        break;
+      case ActivityCardType.activityManager:
+        content = _activityManagerActivity();
+        break;
+    }
+
     return Container(
       height: 64.0,
       child: InkWell(
         onTap: onTap,
         child: Column(
           children: <Widget>[
-            Expanded(
-                child: type == ActivityCardType.workout
-                    ? _workoutActivity()
-                    : _libraryActivity()),
+            Expanded(child: content),
             Separator(),
           ],
         ),
@@ -60,28 +80,7 @@ class ActivityCard extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: <Widget>[
-        Expanded(
-          child: Container(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Icon(Icons.fitness_center),
-                ),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Text(activity.title, style: Style.bodyBlack()),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        Expanded(child: _body()),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: IconButton(icon: Icon(Icons.add), onPressed: onAddTap),
@@ -98,29 +97,38 @@ class ActivityCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: IconButton(icon: Icon(Icons.remove), onPressed: onRemoveTap),
         ),
-        Expanded(
-          child: Container(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
+        Expanded(child: _body()),
+      ],
+    );
+  }
+
+  Widget _activityManagerActivity() {
+    return InkWell(
+      onTap: onTap,
+      child: _body(),
+    );
+  }
+
+  Widget _body() {
+    return Container(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Icon(Icons.fitness_center),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Icon(Icons.fitness_center),
-                ),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Text(activity.title, style: Style.bodyBlack()),
-                    ],
-                  ),
-                ),
+                Text(activity.title, style: Style.bodyBlack()),
               ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
