@@ -9,6 +9,8 @@ import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 import 'package:reactive/supproting/app_router.dart';
 
+import 'activities_manager.dart';
+
 class WorkoutPage extends StatefulWidget {
   final Function(Workout training) onSaved;
   final Workout workout;
@@ -158,7 +160,16 @@ class _WorkoutPageState extends State<WorkoutPage> {
               leading: Text('ALL EXERCISES', style: Style.header()),
               trailing: HeaderButton(
                 text: 'MANAGE',
-                onPressed: () => AppRouter.toActivitiesManagerPage(context),
+                onPressed: () {
+                  Navigator.of(context)
+                      .push(MaterialPageRoute(
+                          builder: (_) => ActivitiesManager()))
+                      .then((rebuild) {
+                    if (rebuild) {
+                      bloc.dispatch(FetchActivities());
+                    }
+                  });
+                },
               ),
             );
           }
