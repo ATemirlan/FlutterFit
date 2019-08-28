@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/fade_page_route.dart';
 import 'package:reactive/ui/trainingSesssions/activities_manager.dart';
-import 'package:reactive/ui/trainingSesssions/workout_page.dart';
+import 'package:reactive/ui/trainingSesssions/add_workout_page.dart';
 import 'package:reactive/ui/trainingSesssions/exercise_page.dart';
 import 'package:reactive/ui/home/start_workout_page.dart';
 
@@ -16,7 +16,7 @@ class AppRoutes {
 class AppRouter {
   static toStartWorkoutPage(BuildContext context, Workout workout) {
     Navigator.of(context)
-        .push(FadePageRoute(widget: StartWorkoutPage(workout)));
+        .push(FadePageRoute(widget: WorkoutPage(workout)));
   }
 
   static toWorkoutPage(
@@ -36,12 +36,12 @@ class AppRouter {
       Navigator.push(
         context,
         CupertinoPageRoute(
-            builder: (context) => WorkoutPage(newTraining, onSaved)),
+            builder: (context) => AddWorkoutPage(newTraining, onSaved)),
       );
     } else {
       Navigator.push(
         context,
-        CupertinoPageRoute(builder: (context) => WorkoutPage(null, onSaved)),
+        CupertinoPageRoute(builder: (context) => AddWorkoutPage(null, onSaved)),
       );
     }
   }

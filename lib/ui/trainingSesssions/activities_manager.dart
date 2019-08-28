@@ -29,7 +29,7 @@ class _ActivitiesManagerState extends State<ActivitiesManager> {
 
   Future<bool> _onWillPop() async {
     Navigator.pop(context, true);
-    return true;
+    return false;
   }
 
   @override
@@ -37,9 +37,13 @@ class _ActivitiesManagerState extends State<ActivitiesManager> {
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
-        appBar: CupertinoNavigationBar(
-          middle: Text('Exercises'),
-
+        appBar: AppBar(
+          title: Text('Exercises', style: Style.titleBlack()),
+          backgroundColor: Colors.white,
+          elevation: 0.8,
+          iconTheme: IconThemeData(
+            color: Colors.black, //change your color here
+          ),
         ),
         floatingActionButton: FloatingActionButton(
           child: Icon(Icons.add),
@@ -62,6 +66,7 @@ class _ActivitiesManagerState extends State<ActivitiesManager> {
           builder: (context, state) {
             final activities = bloc.currentState.activities;
             return Container(
+              color: Colors.white,
               child: ListView.builder(
                 itemCount: activities.length,
                 itemBuilder: (context, index) {
@@ -73,7 +78,8 @@ class _ActivitiesManagerState extends State<ActivitiesManager> {
                         caption: 'Delete',
                         color: Colors.red,
                         icon: Icons.delete,
-                        onTap: () => bloc.dispatch(RemoveActivityFromDatabase(activities[index])),
+                        onTap: () => bloc.dispatch(
+                            RemoveActivityFromDatabase(activities[index])),
                       ),
                     ],
                     child: ActivityCard.activityManager(

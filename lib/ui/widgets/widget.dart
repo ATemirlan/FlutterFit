@@ -5,7 +5,7 @@ import 'themes.dart';
 class CommonWidgets {
 
   static BoxDecoration decoration = BoxDecoration(
-    borderRadius: BorderRadius.circular(4.0),
+//    borderRadius: BorderRadius.circular(4.0),
     gradient: LinearGradient(
       colors: [Constants.purple, Constants.darkPurple],
       begin: const FractionalOffset(0.0, 0.0),

@@ -1,18 +1,71 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:reactive/model/model.dart';
+import 'package:reactive/supproting/constsants.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 import 'package:reactive/ui/widgets/workout_card.dart';
 
-class StartWorkoutPage extends StatefulWidget {
-  final Workout workout;
-  StartWorkoutPage(this.workout);
+class GradientCheatingBorder extends Border {
+  const GradientCheatingBorder({
+    this.gradient,
+    BorderSide top = BorderSide.none,
+    BorderSide right = BorderSide.none,
+    BorderSide bottom = BorderSide.none,
+    BorderSide left = BorderSide.none,
+  }) : super(top: top, right: right, bottom: bottom, left: left);
+
+  const GradientCheatingBorder.fromBorderSide(BorderSide side, {this.gradient})
+      : super.fromBorderSide(side);
+
+  factory GradientCheatingBorder.all({
+    Color color = const Color(0xFF000000),
+    double width = 1.0,
+    BorderStyle style = BorderStyle.solid,
+    Gradient gradient,
+  }) {
+    final BorderSide side =
+        BorderSide(color: color, width: width, style: style);
+    return GradientCheatingBorder.fromBorderSide(side, gradient: gradient);
+  }
+
+  final Gradient gradient;
 
   @override
-  _StartWorkoutPageState createState() => _StartWorkoutPageState();
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    TextDirection textDirection,
+    BoxShape shape = BoxShape.rectangle,
+    BorderRadius borderRadius,
+  }) {
+    if (gradient != null) {
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = gradient.createShader(rect)
+          ..style = PaintingStyle.fill,
+      );
+    }
+
+    super.paint(
+      canvas,
+      rect,
+      textDirection: textDirection,
+      shape: shape,
+      borderRadius: borderRadius,
+    );
+  }
 }
 
-class _StartWorkoutPageState extends State<StartWorkoutPage> {
+class WorkoutPage extends StatefulWidget {
+  final Workout workout;
+  WorkoutPage(this.workout);
+
+  @override
+  _WorkoutPageState createState() => _WorkoutPageState();
+}
+
+class _WorkoutPageState extends State<WorkoutPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -20,13 +73,17 @@ class _StartWorkoutPageState extends State<StartWorkoutPage> {
         slivers: <Widget>[
           SliverAppBar(
             title: Text(widget.workout.title),
-            expandedHeight: 226,
+            expandedHeight: 206,
             backgroundColor: Colors.transparent,
+            elevation: 0.0,
             flexibleSpace: FlexibleSpaceBar(
-              background: WorkoutCard(
-                workout: widget.workout,
-                isNavigation: true,
-                isSmallScreen: true,
+              background: Align(
+                alignment: Alignment.bottomCenter,
+                child: WorkoutCard(
+                  workout: widget.workout,
+                  isNavigation: true,
+                  isSmallScreen: true,
+                ),
               ),
             ),
           ),

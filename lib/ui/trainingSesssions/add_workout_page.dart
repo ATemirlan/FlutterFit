@@ -11,16 +11,16 @@ import 'package:reactive/supproting/app_router.dart';
 
 import 'activities_manager.dart';
 
-class WorkoutPage extends StatefulWidget {
+class AddWorkoutPage extends StatefulWidget {
   final Function(Workout training) onSaved;
   final Workout workout;
-  WorkoutPage(this.workout, this.onSaved);
+  AddWorkoutPage(this.workout, this.onSaved);
 
   @override
-  _WorkoutPageState createState() => _WorkoutPageState();
+  _AddWorkoutPageState createState() => _AddWorkoutPageState();
 }
 
-class _WorkoutPageState extends State<WorkoutPage> {
+class _AddWorkoutPageState extends State<AddWorkoutPage> {
   AddWorkoutBloc bloc = AddWorkoutBloc();
   ScrollController controller = ScrollController();
   TextEditingController textController;

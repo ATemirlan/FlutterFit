@@ -31,10 +31,10 @@ class WorkoutCard extends StatelessWidget {
         child: Material(
           child: Container(
             decoration: CommonWidgets.decoration,
-            height: !isNavigation ? 226.0 : 150.0,
+            height: 226,
             child: Padding(
               padding: EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
-              child: isNavigation ? navigationContent() : cardContent(),
+              child: cardContent(),
             ),
           ),
         ),
@@ -52,17 +52,24 @@ class WorkoutCard extends StatelessWidget {
       ),
     );
 
+    final header = !isNavigation ? Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(workout.title, style: Style.title()),
+        Text('Number of exercises: ', style: Style.subTitle())
+      ],
+    ) : Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text('', style: Style.title()),
+        Text('', style: Style.subTitle())
+      ],
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(workout.title, style: Style.title()),
-            Text('Number of exercises: ',
-                style: Style.subTitle())
-          ],
-        ),
+        header,
         Padding(
           padding: const EdgeInsets.all(16),
           child: sparkLine,
@@ -84,26 +91,6 @@ class WorkoutCard extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ],
-    );
-  }
-
-  Widget navigationContent() {
-    final sparkLine = Sparkline(
-      data: [0.0, 1.0, 1.5, 2.0, 0.0, 0.0, -0.5, -1.0, -0.5, 0.0, 0.0],
-      lineGradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Colors.purple[800], Colors.purple[200]],
-      ),
-    );
-
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 0.0),
-          child: sparkLine,
         ),
       ],
     );
