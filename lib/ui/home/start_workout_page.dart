@@ -73,11 +73,15 @@ class _WorkoutPageState extends State<WorkoutPage> {
         slivers: <Widget>[
           SliverAppBar(
             title: Text(widget.workout.title),
-            expandedHeight: 206,
+            expandedHeight: 226,
             backgroundColor: Colors.transparent,
             elevation: 0.0,
+            floating: false,
+            pinned: true,
             flexibleSpace: FlexibleSpaceBar(
-              background: Align(
+              collapseMode: CollapseMode.none,
+              background: Container(
+                decoration: CommonWidgets.decoration,
                 alignment: Alignment.bottomCenter,
                 child: WorkoutCard(
                   workout: widget.workout,
@@ -87,15 +91,32 @@ class _WorkoutPageState extends State<WorkoutPage> {
               ),
             ),
           ),
-
         ],
       ),
     );
   }
 
   Widget _body() {
+    return CustomScrollView(
+      slivers: <Widget>[
+        SliverList(
+          delegate: SliverChildListDelegate([
+            WorkoutCard(
+              workout: widget.workout,
+              isNavigation: true,
+              isSmallScreen: true,
+            ),
+          ]),
+        ),
+      ],
+    );
     return Column(
       children: <Widget>[
+        WorkoutCard(
+          workout: widget.workout,
+          isNavigation: true,
+          isSmallScreen: true,
+        ),
         Expanded(
           child: Container(
             child: ListView.builder(

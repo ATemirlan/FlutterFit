@@ -52,19 +52,21 @@ class WorkoutCard extends StatelessWidget {
       ),
     );
 
-    final header = !isNavigation ? Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(workout.title, style: Style.title()),
-        Text('Number of exercises: ', style: Style.subTitle())
-      ],
-    ) : Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text('', style: Style.title()),
-        Text('', style: Style.subTitle())
-      ],
-    );
+    final header = !isNavigation
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(workout.title, style: Style.title()),
+              Text('Number of exercises: ', style: Style.subTitle())
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text('', style: Style.title()),
+              Text('', style: Style.subTitle())
+            ],
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
