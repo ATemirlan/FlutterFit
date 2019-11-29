@@ -1,2 +1,2 @@
-export 'activity.dart';
 export 'workout.dart';
+export 'exercise.dart';

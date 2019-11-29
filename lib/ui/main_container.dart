@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:reactive/model/category.dart';
+import 'package:reactive/model/exercise.dart';
+import 'package:reactive/model/muscle.dart';
 import 'home/home.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MainContainer extends StatefulWidget {
   @override
@@ -12,12 +16,10 @@ class _MainContainerState extends State<MainContainer>
   final List<Widget> tabs = [
     Tab(text: 'tab1'),
     Tab(text: 'tab2'),
-    Tab(text: 'tab3'),
   ];
 
   final containers = [
     HomeScreen(),
-    Container(color: Colors.blue),
     Container(color: Colors.blue),
   ];
 
@@ -40,11 +42,10 @@ class _MainContainerState extends State<MainContainer>
     return CupertinoTabScaffold(
       tabBar: CupertinoTabBar(
         inactiveColor: CupertinoColors.lightBackgroundGray,
-        activeColor:  CupertinoColors.black,
+        activeColor: CupertinoColors.black,
         backgroundColor: Colors.white,
         items: [
           BottomNavigationBarItem(icon: Icon(Icons.home)),
-          BottomNavigationBarItem(icon: Icon(Icons.fitness_center)),
           BottomNavigationBarItem(icon: Icon(Icons.settings)),
         ],
       ),
@@ -58,3 +59,5 @@ class _MainContainerState extends State<MainContainer>
     );
   }
 }
+
+

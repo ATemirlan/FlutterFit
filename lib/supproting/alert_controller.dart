@@ -52,32 +52,32 @@ class AlertController {
         });
   }
 
-  static showExercisePicker({
-    BuildContext context,
-    ExerciseSet set,
-    Function(int, double) onConfirm,
-  }) {
-    final reps = Iterable<int>.generate(1000).toList();
-    final weights = List<double>.generate(1000, (i) => i * 2.5);
-
-    Picker(
-      adapter: PickerDataAdapter(isArray: true, pickerdata: [reps, weights]),
-      hideHeader: true,
-      selecteds: [reps.indexOf(set.reps), weights.indexOf(set.weight)],
-      cancelText: 'Cancel',
-      confirmText: 'OK',
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: <Widget>[
-          Expanded(child: Center(child: Text('reps'))),
-          Expanded(child: Center(child: Text('kg'))),
-        ],
-      ),
-      selectedTextStyle: TextStyle(color: Colors.black),
-      onConfirm: (Picker picker, List value) =>
-          onConfirm(reps[value[0]], weights[value[1]]),
-    ).showDialog(context);
-  }
+//  static showExercisePicker({
+//    BuildContext context,
+//    ExerciseSet set,
+//    Function(int, double) onConfirm,
+//  }) {
+//    final reps = Iterable<int>.generate(1000).toList();
+//    final weights = List<double>.generate(1000, (i) => i * 2.5);
+//
+//    Picker(
+//      adapter: PickerDataAdapter(isArray: true, pickerdata: [reps, weights]),
+//      hideHeader: true,
+//      selecteds: [reps.indexOf(set.reps), weights.indexOf(set.weight)],
+//      cancelText: 'Cancel',
+//      confirmText: 'OK',
+//      title: Row(
+//        mainAxisAlignment: MainAxisAlignment.spaceAround,
+//        children: <Widget>[
+//          Expanded(child: Center(child: Text('reps'))),
+//          Expanded(child: Center(child: Text('kg'))),
+//        ],
+//      ),
+//      selectedTextStyle: TextStyle(color: Colors.black),
+//      onConfirm: (Picker picker, List value) =>
+//          onConfirm(reps[value[0]], weights[value[1]]),
+//    ).showDialog(context);
+//  }
 
   static showTimeBasedPicker({
     BuildContext context,

@@ -12,6 +12,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: MainContainer(),
       theme: ThemeData(
+
       ),
     );
   }

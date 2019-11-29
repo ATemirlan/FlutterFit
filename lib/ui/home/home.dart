@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/app_router.dart';
@@ -52,7 +53,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
         return Material(
           child: CustomScrollView(
-            physics: workouts.length == 0 ? NeverScrollableScrollPhysics() : AlwaysScrollableScrollPhysics(),
+            physics: workouts.length == 0
+                ? NeverScrollableScrollPhysics()
+                : AlwaysScrollableScrollPhysics(),
             slivers: slivers,
           ),
         );
@@ -103,7 +106,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _workoutHeaders() {
     return SliverList(
       delegate: SliverChildListDelegate([
-
         ListViewHeader(
           leading: Text('MY WORKOUTS', style: Style.header()),
           trailing: HeaderButton(
@@ -130,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
               workout: workout,
               isNavigation: false,
               isSmallScreen: isSmallScreen,
-              onTap: () => AppRouter.toStartWorkoutPage(context, workout),
+//              onTap: () => AppRouter.toStartWorkoutPage(context, workout),
               onStart: () {},
             ),
           ),

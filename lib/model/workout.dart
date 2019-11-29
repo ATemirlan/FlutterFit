@@ -1,13 +1,13 @@
-import 'activity.dart';
+import 'exercise.dart';
 
 class Workout {
   final int id;
   final String title;
-  final List<Activity> activities;
+  final List<Exercise> activities;
 
   Workout({this.id, this.title, this.activities});
 
-  Workout copyWith({int id, String title, List<Activity> activities}) {
+  Workout copyWith({int id, String title, List<Exercise> activities}) {
     return Workout(
       id: id ?? this.id,
       title: title ?? this.title,

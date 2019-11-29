@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "199132152897",
+    "firebase_url": "https://flutterworkouts.firebaseio.com",
+    "project_id": "flutterworkouts",
+    "storage_bucket": "flutterworkouts.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:199132152897:android:47d9c43a767f3064b4b2c0",
+        "android_client_info": {
+          "package_name": "flutter.reactive.kz"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "199132152897-l6j5sfmijcovrgsde2ecklak25nmrq74.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFohpVClsFKF81J5xy8ZpCqTG8gQGLGbw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "199132152897-l6j5sfmijcovrgsde2ecklak25nmrq74.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "199132152897-34dgrg0oc47an9jq39c7re2dfgnmmn5h.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "reactive.fit.kz"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,21 +1,22 @@
+import 'package:reactive/model/exercise.dart';
 import 'package:reactive/model/model.dart';
 
 class AddWorkoutState {
   final Workout workout;
-  final List<Activity> allActivities;
+  final List<Exercise> allExercises;
 
-  AddWorkoutState({this.allActivities, this.workout});
+  AddWorkoutState({this.allExercises, this.workout});
 
   factory AddWorkoutState.initial() {
     return AddWorkoutState(
       workout: Workout.initial(),
-      allActivities: [],
+      allExercises: [],
     );
   }
 
-  AddWorkoutState copyWith({List<Activity> allActivities, Workout workout}) {
+  AddWorkoutState copyWith({List<Exercise> allExercises, Workout workout}) {
     return AddWorkoutState(
-      allActivities: allActivities ?? this.allActivities,
+      allExercises: allExercises ?? this.allExercises,
       workout: workout ?? this.workout,
     );
   }

@@ -2,7 +2,7 @@ import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/utils.dart';
 
 class ExerciseState {
-  final Activity activity;
+  final Exercise activity;
   final bool isNewExercise;
   final bool setAdded;
 
@@ -14,10 +14,10 @@ class ExerciseState {
 
   factory ExerciseState.initial() {
     return ExerciseState(
-      activity: Activity(
-        id: null,
-        title: null,
-        type: Utils.enumToString(ActivityType.Exercise.toString()),
+      activity: Exercise(
+//        id: null,
+//        title: null,
+//        type: Utils.enumToString(ActivityType.Exercise.toString()),
 //        sets: [ExerciseSet.initial(10, 10.0)],
 //        targets: [],
 //        duration: 0.0,
@@ -30,7 +30,7 @@ class ExerciseState {
   }
 
   ExerciseState copyWith({
-    Activity activity,
+    Exercise activity,
     bool isNewExercise,
     double lastWeight,
     int typeIndex,

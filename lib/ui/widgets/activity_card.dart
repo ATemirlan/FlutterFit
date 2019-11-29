@@ -4,46 +4,46 @@ import 'package:reactive/ui/widgets/target_widget.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 
-enum ActivityCardType {
+enum ExerciseCardType {
   library,
   workout,
   activityManager,
 }
 
-class ActivityCard extends StatelessWidget {
-  final Activity activity;
+class ExerciseCard extends StatelessWidget {
+  final Exercise exercise;
   final Function onTap;
   final Function onAddTap;
   final Function onRemoveTap;
-  final ActivityCardType type;
+  final ExerciseCardType type;
 
-  ActivityCard(
-      {this.activity, this.type, this.onTap, this.onAddTap, this.onRemoveTap});
+  ExerciseCard(
+      {this.exercise, this.type, this.onTap, this.onAddTap, this.onRemoveTap});
 
-  factory ActivityCard.library(
-      {final Activity activity, final Function onAddTap}) {
-    return ActivityCard(
-      activity: activity,
+  factory ExerciseCard.library(
+      {final Exercise exercise, final Function onAddTap}) {
+    return ExerciseCard(
+      exercise: exercise,
       onAddTap: onAddTap,
-      type: ActivityCardType.library,
+      type: ExerciseCardType.library,
     );
   }
 
-  factory ActivityCard.workout(
-      {final Activity activity, final Function onRemoveTap}) {
-    return ActivityCard(
-      activity: activity,
+  factory ExerciseCard.workout(
+      {final Exercise exercise, final Function onRemoveTap}) {
+    return ExerciseCard(
+      exercise: exercise,
       onRemoveTap: onRemoveTap,
-      type: ActivityCardType.workout,
+      type: ExerciseCardType.workout,
     );
   }
 
-  factory ActivityCard.activityManager(
-      {final Activity activity, final Function onTap}) {
-    return ActivityCard(
-      activity: activity,
+  factory ExerciseCard.activityManager(
+      {final Exercise exercise, final Function onTap}) {
+    return ExerciseCard(
+      exercise: exercise,
       onTap: onTap,
-      type: ActivityCardType.activityManager,
+      type: ExerciseCardType.activityManager,
     );
   }
 
@@ -51,13 +51,13 @@ class ActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget content;
     switch (type) {
-      case ActivityCardType.library:
+      case ExerciseCardType.library:
         content = _libraryActivity();
         break;
-      case ActivityCardType.workout:
+      case ExerciseCardType.workout:
         content = _workoutActivity();
         break;
-      case ActivityCardType.activityManager:
+      case ExerciseCardType.activityManager:
         content = _activityManagerActivity();
         break;
     }
@@ -123,7 +123,7 @@ class ActivityCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text(activity.title, style: Style.bodyBlack()),
+                Text(exercise.name, style: Style.bodyBlack()),
               ],
             ),
           ),

@@ -18,6 +18,8 @@ dependencies:
   flutter_picker: ^1.0.13
   equatable: ^0.4.0
   flutter_slidable: ^0.5.3
+  cloud_firestore: ^0.12.10+2
+  flutter_svg: ^0.15.0
 
   flutter:
     sdk: flutter
@@ -30,3 +32,29 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/categories/abs.png
+    - assets/categories/arms.png
+    - assets/categories/back.png
+    - assets/categories/calves.png
+    - assets/categories/chest.png
+    - assets/categories/legs.png
+    - assets/categories/shoulders.png
+
+    - assets/muscles/anterior_deltoid.png
+    - assets/muscles/biceps_brachii.png
+    - assets/muscles/biceps_femoris.png
+    - assets/muscles/brachialis.png
+    - assets/muscles/erector_spinae.png
+    - assets/muscles/gastrocnemius.png
+    - assets/muscles/gluteus_maximus.png
+    - assets/muscles/latissimus_dorsi.png
+    - assets/muscles/obliquus_externus_abdominis.png
+    - assets/muscles/pectoralis_major.png
+    - assets/muscles/quadriceps_femoris.png
+    - assets/muscles/rectus_abdominis.png
+    - assets/muscles/serratus_anterior.png
+    - assets/muscles/soleus.png
+    - assets/muscles/trapezius.png
+    - assets/muscles/triceps_brachii.png

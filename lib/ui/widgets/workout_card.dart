@@ -98,13 +98,13 @@ class WorkoutCard extends StatelessWidget {
     );
   }
 
-  Widget exerciseTile(Activity activity) {
+  Widget exerciseTile(Exercise activity) {
     return Container(
       child: Center(
         child: Row(
           children: <Widget>[
             Text('• ', style: Style.body()),
-            Text('${activity.title}', style: Style.body()),
+            Text('${activity.name}', style: Style.body()),
           ],
         ),
       ),

@@ -18,16 +18,16 @@ class WorkoutTitleChanged extends AddWorkoutEvent {
 }
 
 class AddActivity extends AddWorkoutEvent {
-  final Activity activity;
+  final Exercise activity;
   AddActivity(this.activity) : super([activity]);
 }
 
 class ReplaceActivity extends AddWorkoutEvent {
-  final Activity activity;
+  final Exercise activity;
   ReplaceActivity(this.activity) : super([activity]);
 }
 
 class RemoveActivity extends AddWorkoutEvent {
-  final Activity activity;
+  final Exercise activity;
   RemoveActivity(this.activity) : super([activity]);
 }

@@ -5,7 +5,7 @@ class Style {
   static title() {
     return TextStyle(
       fontSize: 20,
-      color: Colors.white,
+      color: Colors.black,
     );
   }
 
@@ -40,7 +40,7 @@ class Style {
   static button() {
     return TextStyle(
       fontSize: 15,
-      color: Colors.white,
+      color: Colors.black,
     );
   }
 
