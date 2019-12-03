@@ -15,27 +15,8 @@ class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
     AddWorkoutEvent event,
   ) async* {
     if (event is FetchActivities) {
-      final docs =
-          await Firestore.instance.collection('exercises').getDocuments();
-
-      final exercises = docs.documents.map((document) {
-        final musclesJson = document.data['muscles'] as List;
-        final muscles = musclesJson
-            .map((m) => Muscle(name: m['name'], pk: m['pk']))
-            .toList();
-
-        return Exercise(
-          pk: document.data['pk'],
-          name: document.data['name'],
-          description: document.data['description'],
-//          category: Category.fromCategoryJSON(document.data['category']),
-          muscles: muscles,
-        );
-      }).toList();
-
-      print('should yield');
-      print(exercises.length);
-      yield currentState.copyWith(allExercises: exercises);
+      final state = await _stateFromFetchExercises();
+      yield state;
     } else if (event is InitAddWorkoutEvent) {
       yield currentState.copyWith(workout: event.workout);
     } else if (event is AddActivity) {
@@ -67,4 +48,54 @@ class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
           workout: workout.copyWith(title: event.title));
     }
   }
+
+  Future<AddWorkoutState> _stateFromFetchExercises() async {
+    final docs = await _getExercises();
+
+    final exercises = docs.documents.map((document) {
+      return Exercise(
+        pk: document.data['pk'],
+        name: document.data['name'],
+        description: document.data['description'],
+        category: _getCategory(document.data),
+        muscles: _getMuscles(document.data),
+      );
+    }).toList();
+
+    final allExercises = currentState.allExercises..addAll(exercises);
+    return currentState.copyWith(
+        allExercises: allExercises, lastSnapshot: docs.documents.last);
+  }
+
+  Future<QuerySnapshot> _getExercises() async {
+    final docs = currentState.lastSnapshot == null
+        ? await Firestore.instance
+        .collection('exercises')
+        .orderBy('name', descending: false)
+        .limit(10)
+        .getDocuments()
+        : await Firestore.instance
+        .collection('exercises')
+        .orderBy('name', descending: false)
+        .startAfterDocument(currentState.lastSnapshot)
+        .limit(10)
+        .getDocuments();
+
+    return docs;
+  }
+
+  Category _getCategory(Map<String, dynamic> data) {
+    return Category(
+      pk: data['category']['pk'],
+      name: data['category']['name'],
+    );
+  }
+
+  List<Muscle> _getMuscles(Map<String, dynamic> data) {
+    final musclesJson = data['muscles'] as List;
+    return musclesJson
+        .map((m) => Muscle(name: m['name'], pk: m['pk']))
+        .toList();
+  }
+
 }

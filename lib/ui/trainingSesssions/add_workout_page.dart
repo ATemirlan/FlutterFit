@@ -19,26 +19,35 @@ class AddWorkoutPage extends StatefulWidget {
 }
 
 class _AddWorkoutPageState extends State<AddWorkoutPage> {
-  AddWorkoutBloc bloc = AddWorkoutBloc();
-  ScrollController controller = ScrollController();
-  TextEditingController textController;
+  AddWorkoutBloc _bloc = AddWorkoutBloc();
+  ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
-    bloc.dispatch(FetchActivities());
     super.initState();
+    _scrollController.addListener(_scrollListener);
+    _bloc.dispatch(FetchActivities());
   }
 
   @override
   void dispose() {
-    bloc.dispose();
     super.dispose();
+    _bloc.dispose();
+  }
+
+  _scrollListener() {
+    if (_scrollController.offset >=
+            _scrollController.position.maxScrollExtent &&
+        !_scrollController.position.outOfRange) {
+      print("reach the bottom");
+//      _bloc.dispatch(FetchActivities());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder(
-      bloc: bloc,
+      bloc: _bloc,
       builder: (context, state) {
         return CupertinoPageScaffold(
           navigationBar: _appBar(),
@@ -63,9 +72,9 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
           Text('Add workout', style: Style.title()),
           FlatButton(
             onPressed: () {
-              if (bloc.currentState.workout.title != null) {
+              if (_bloc.currentState.workout.title != null) {
                 Navigator.pop(context);
-                widget.onSaved(bloc.currentState.workout);
+                widget.onSaved(_bloc.currentState.workout);
               } else {
                 AlertController.showError(
                   context: context,
@@ -82,6 +91,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
 
   Widget _body() {
     final width = MediaQuery.of(context).size.width * 0.8;
+
     return Container(
       color: Colors.white,
       child: ListView(
@@ -95,14 +105,14 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
   }
 
   Widget _library(double width) {
-    List<Exercise> exercises = bloc.currentState.allExercises;
-    print(exercises.length);
+    List<Exercise> exercises = _bloc.currentState.allExercises;
 
     return Container(
       width: width,
       color: Colors.white,
       child: ListView.builder(
         padding: EdgeInsets.zero,
+        controller: _scrollController,
         itemCount: exercises.length + 1,
         itemBuilder: (context, index) {
           if (index == 0)
@@ -110,7 +120,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
                 leading: Text('ALL EXERCISES', style: Style.header()));
           return ExerciseCard.library(
             exercise: exercises[index - 1],
-            onAddTap: () => bloc.dispatch(AddActivity(exercises[index - 1])),
+            onAddTap: () => _bloc.dispatch(AddActivity(exercises[index - 1])),
           );
         },
       ),
@@ -118,7 +128,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
   }
 
   Widget _selected(double width) {
-    final workoutActivities = bloc.currentState.workout.activities;
+    final workoutActivities = _bloc.currentState.workout.activities;
 
     return Container(
       decoration: BoxDecoration(
@@ -143,7 +153,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
           return ExerciseCard.workout(
             exercise: workoutActivities[index - 1],
             onRemoveTap: () {
-              bloc.dispatch(RemoveActivity(workoutActivities[index - 1]));
+              _bloc.dispatch(RemoveActivity(workoutActivities[index - 1]));
             },
           );
         },
