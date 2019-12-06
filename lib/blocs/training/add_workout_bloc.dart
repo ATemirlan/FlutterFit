@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:reactive/api_client/api_client.dart';
+import 'package:reactive/api_client/parser.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/category.dart';
 import 'package:reactive/model/exercise.dart';
@@ -50,52 +52,14 @@ class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
   }
 
   Future<AddWorkoutState> _stateFromFetchExercises() async {
-    final docs = await _getExercises();
-
-    final exercises = docs.documents.map((document) {
-      return Exercise(
-        pk: document.data['pk'],
-        name: document.data['name'],
-        description: document.data['description'],
-        category: _getCategory(document.data),
-        muscles: _getMuscles(document.data),
-      );
-    }).toList();
-
+    final docs = await ApiClient.getExercises(currentState.lastSnapshot);
+    final exercises =
+        docs.documents.map((document) => Parser.parseExercise(document)).toList();
     final allExercises = currentState.allExercises..addAll(exercises);
+
     return currentState.copyWith(
-        allExercises: allExercises, lastSnapshot: docs.documents.last);
-  }
-
-  Future<QuerySnapshot> _getExercises() async {
-    final docs = currentState.lastSnapshot == null
-        ? await Firestore.instance
-        .collection('exercises')
-        .orderBy('name', descending: false)
-        .limit(10)
-        .getDocuments()
-        : await Firestore.instance
-        .collection('exercises')
-        .orderBy('name', descending: false)
-        .startAfterDocument(currentState.lastSnapshot)
-        .limit(10)
-        .getDocuments();
-
-    return docs;
-  }
-
-  Category _getCategory(Map<String, dynamic> data) {
-    return Category(
-      pk: data['category']['pk'],
-      name: data['category']['name'],
+      allExercises: allExercises,
+      lastSnapshot: docs.documents.last,
     );
   }
-
-  List<Muscle> _getMuscles(Map<String, dynamic> data) {
-    final musclesJson = data['muscles'] as List;
-    return musclesJson
-        .map((m) => Muscle(name: m['name'], pk: m['pk']))
-        .toList();
-  }
-
 }

@@ -18,7 +18,6 @@ class Exercise {
 
   Map<String, dynamic> toMap() {
     final ms = muscles.map((muscle) => muscle.toMap()).toList();
-
     return {
       'pk': pk,
       'name': name,

@@ -16,3 +16,7 @@ export 'home/home_state.dart';
 export 'training/activities_manager_bloc.dart';
 export 'training/activities_manager_event.dart';
 export 'training/activities_manager_state.dart';
+
+export 'training/filter_bloc.dart';
+export 'training/filter_event.dart';
+export 'training/filter_state.dart';

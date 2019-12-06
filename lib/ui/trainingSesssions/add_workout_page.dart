@@ -4,8 +4,9 @@ import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/exercise.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/alert_controller.dart';
+import 'package:reactive/supproting/app_router.dart';
 import 'package:reactive/supproting/constsants.dart';
-import 'package:reactive/ui/widgets/activity_card.dart';
+import 'package:reactive/ui/widgets/exercise_card.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 
@@ -21,11 +22,13 @@ class AddWorkoutPage extends StatefulWidget {
 class _AddWorkoutPageState extends State<AddWorkoutPage> {
   AddWorkoutBloc _bloc = AddWorkoutBloc();
   ScrollController _scrollController = ScrollController();
+  TextEditingController _searchController;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_scrollListener);
+    _searchController = TextEditingController();
     _bloc.dispatch(FetchActivities());
   }
 
@@ -49,13 +52,14 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
     return BlocBuilder(
       bloc: _bloc,
       builder: (context, state) {
-        return CupertinoPageScaffold(
-          navigationBar: _appBar(),
-          child: Material(
-            child: SafeArea(
-              bottom: false,
-              child: _body(),
-            ),
+        return Scaffold(
+          resizeToAvoidBottomInset: false,
+          body: CustomScrollView(
+            physics: NeverScrollableScrollPhysics(),
+            slivers: <Widget>[
+              _appBar(),
+              _body(),
+            ],
           ),
         );
       },
@@ -63,37 +67,61 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
   }
 
   Widget _appBar() {
-    return CupertinoNavigationBar(
-      actionsForegroundColor: Colors.black,
-      padding: EdgeInsetsDirectional.zero,
-      middle: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          Text('Add workout', style: Style.title()),
-          FlatButton(
-            onPressed: () {
-              if (_bloc.currentState.workout.title != null) {
-                Navigator.pop(context);
-                widget.onSaved(_bloc.currentState.workout);
-              } else {
-                AlertController.showError(
-                  context: context,
-                  error: 'Title cannot be empty',
-                );
-              }
-            },
-            child: Text('Save', style: Style.button()),
-          ),
-        ],
+    return SliverAppBar(
+      elevation: 0,
+      expandedHeight: 120.0,
+      actions: <Widget>[
+        Padding(
+          padding: const EdgeInsets.only(right: 16.0, top: 16.0),
+          child: InkWell(child: Text('Next')),
+        )
+      ],
+      flexibleSpace: Container(decoration: CommonWidgets.decoration),
+      bottom: PreferredSize(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(left: 16, top: 8),
+              child: Text('Add exercises', style: Style.title()),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                IconButton(
+                  icon: CommonWidgets.icon(Assets.search),
+                  onPressed: null,
+                ),
+                Expanded(
+                  child: CupertinoTextField(
+                    placeholder: 'Search...',
+                    controller: _searchController,
+                    decoration: BoxDecoration(color: Colors.transparent),
+                  ),
+                ),
+                IconButton(
+                  icon: CommonWidgets.icon(Assets.filter),
+                  onPressed: () {
+                    AppRouter.toFilterPage(
+                      context: context,
+                      onComplete: (muscles) {},
+                    );
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+        preferredSize: Size(0.0, 12.0),
       ),
     );
   }
 
   Widget _body() {
-    final width = MediaQuery.of(context).size.width * 0.8;
+    final width = MediaQuery.of(context).size.width * 0.85;
 
-    return Container(
-      color: Colors.white,
+    return SliverFillRemaining(
+      hasScrollBody: true,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: <Widget>[
@@ -116,8 +144,13 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
         itemCount: exercises.length + 1,
         itemBuilder: (context, index) {
           if (index == 0)
-            return ListViewHeader(
-                leading: Text('ALL EXERCISES', style: Style.header()));
+            return Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: ListViewHeader(
+                leading: Text('LIBRARY', style: Style.header()),
+              ),
+            );
+
           return ExerciseCard.library(
             exercise: exercises[index - 1],
             onAddTap: () => _bloc.dispatch(AddActivity(exercises[index - 1])),
@@ -128,7 +161,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
   }
 
   Widget _selected(double width) {
-    final workoutActivities = _bloc.currentState.workout.activities;
+    final selectedExercises = _bloc.currentState.workout.activities;
 
     return Container(
       decoration: BoxDecoration(
@@ -143,17 +176,20 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
       width: width,
       child: ListView.builder(
         padding: EdgeInsets.zero,
-        itemCount: workoutActivities.length + 1,
+        itemCount: selectedExercises.length + 1,
         itemBuilder: (context, index) {
-          if (index == 0) {
-            return ListViewHeader(
-              leading: Text('SELECTED', style: Style.header()),
+          if (index == 0)
+            return Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: ListViewHeader(
+                leading: Text('SELECTED', style: Style.header()),
+              ),
             );
-          }
+
           return ExerciseCard.workout(
-            exercise: workoutActivities[index - 1],
+            exercise: selectedExercises[index - 1],
             onRemoveTap: () {
-              _bloc.dispatch(RemoveActivity(workoutActivities[index - 1]));
+              _bloc.dispatch(RemoveActivity(selectedExercises[index - 1]));
             },
           );
         },

@@ -1,8 +1,11 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart' as prefix0;
 import 'package:flutter/material.dart';
 import 'package:reactive/model/model.dart';
+import 'package:reactive/model/muscle.dart';
 import 'package:reactive/ui/trainingSesssions/add_workout_page.dart';
 import 'package:reactive/ui/trainingSesssions/exercise_page.dart';
+import 'package:reactive/ui/trainingSesssions/filter_page.dart';
 
 class AppRoutes {
   static const homePage = '/homePage';
@@ -33,14 +36,29 @@ class AppRouter {
       Navigator.push(
         context,
         CupertinoPageRoute(
-            builder: (context) => AddWorkoutPage(newTraining, onSaved)),
+          fullscreenDialog: true,
+          builder: (context) => AddWorkoutPage(newTraining, onSaved),
+        ),
       );
     } else {
       Navigator.push(
         context,
-        CupertinoPageRoute(builder: (context) => AddWorkoutPage(null, onSaved)),
+        CupertinoPageRoute(
+          fullscreenDialog: true,
+          builder: (context) => AddWorkoutPage(null, onSaved),
+        ),
       );
     }
+  }
+
+  static toFilterPage(
+      {BuildContext context, Function(List<Muscle> muscles) onComplete}) {
+    Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => FilterPage(),
+      ),
+    );
   }
 
   static toAddExercisePage(
@@ -50,7 +68,7 @@ class AppRouter {
 //        id: exercise.id,
 //        type: exercise.type,
 //        title: exercise.title,
-      );
+          );
 
       Navigator.push(
         context,

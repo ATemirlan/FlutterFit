@@ -4,14 +4,14 @@ class Style {
   
   static title() {
     return TextStyle(
-      fontSize: 20,
-      color: Colors.black,
+      fontSize: 24,
+      color: Colors.white,
     );
   }
 
   static titleBlack() {
     return TextStyle(
-      fontSize: 20,
+      fontSize: 16,
       color: Colors.black,
     );
   }
@@ -40,7 +40,14 @@ class Style {
   static button() {
     return TextStyle(
       fontSize: 15,
-      color: Colors.black,
+      color: Colors.white,
+    );
+  }
+
+  static appBarButton() {
+    return TextStyle(
+      fontSize: 14,
+      color: Colors.white,
     );
   }
 

@@ -4,7 +4,7 @@ class Muscle {
 
   Muscle({this.pk, this.name});
 
-  factory Muscle.fromMuscleJSON(Map<String, dynamic> json) {
+  factory Muscle.fromJSON(Map<String, dynamic> json) {
     return Muscle(
       pk: json['pk'],
       name: json['name'],

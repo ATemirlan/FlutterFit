@@ -3,7 +3,6 @@ import 'package:reactive/supproting/constsants.dart';
 import 'themes.dart';
 
 class CommonWidgets {
-
   static BoxDecoration decoration = BoxDecoration(
     gradient: LinearGradient(
       colors: [Constants.purple, Constants.darkPurple],
@@ -13,10 +12,17 @@ class CommonWidgets {
     ),
   );
 
+  static Image icon(String path) {
+    return Image.asset(
+      path,
+      width: 22,
+      height: 22,
+      color: Colors.white,
+    );
+  }
 }
 
 class Field extends StatelessWidget {
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -33,13 +39,11 @@ class Field extends StatelessWidget {
             focusedBorder: UnderlineInputBorder(
                 borderSide: BorderSide(color: Constants.separatorColor)),
           ),
-
         ),
       ],
     );
   }
 }
-
 
 class Separator extends StatelessWidget {
   @override
@@ -136,7 +140,6 @@ class ListViewHeader extends StatelessWidget {
   }
 }
 
-
 class SizeConfig {
   static MediaQueryData _mediaQueryData;
   static double screenWidth;
@@ -156,13 +159,11 @@ class SizeConfig {
     blockSizeHorizontal = screenWidth / 100;
     blockSizeVertical = screenHeight / 100;
 
-    _safeAreaHorizontal = _mediaQueryData.padding.left +
-        _mediaQueryData.padding.right;
-    _safeAreaVertical = _mediaQueryData.padding.top +
-        _mediaQueryData.padding.bottom;
-    safeBlockHorizontal = (screenWidth -
-        _safeAreaHorizontal) / 100;
-    safeBlockVertical = (screenHeight -
-        _safeAreaVertical) / 100;
+    _safeAreaHorizontal =
+        _mediaQueryData.padding.left + _mediaQueryData.padding.right;
+    _safeAreaVertical =
+        _mediaQueryData.padding.top + _mediaQueryData.padding.bottom;
+    safeBlockHorizontal = (screenWidth - _safeAreaHorizontal) / 100;
+    safeBlockVertical = (screenHeight - _safeAreaVertical) / 100;
   }
 }
