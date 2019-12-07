@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/supproting/constsants.dart';
 import 'package:reactive/ui/widgets/dynamic_grid.dart';
@@ -31,12 +30,13 @@ class _FilterPageState extends State<FilterPage> {
         return Scaffold(
           body: Container(
             decoration: CommonWidgets.decoration,
-            child: CustomScrollView(
-              physics: NeverScrollableScrollPhysics(),
-              slivers: <Widget>[
-                _appBar(),
-                _body(),
-              ],
+            child: SafeArea(
+              child: Column(
+                children: <Widget>[
+                  Align(alignment: Alignment.topRight, child: _appBar()),
+                  _body(),
+                ],
+              ),
             ),
           ),
         );
@@ -45,34 +45,28 @@ class _FilterPageState extends State<FilterPage> {
   }
 
   Widget _appBar() {
-    return SliverAppBar(
-      pinned: true,
-      backgroundColor: Colors.transparent,
-      leading: Container(),
-      actions: <Widget>[
-        IconButton(
-          icon: Image.asset(
-            Assets.close,
-            color: Colors.white,
-            width: 20,
-            height: 20,
-          ),
-          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
-        )
-      ],
+    return IconButton(
+      icon: Image.asset(
+        Assets.close,
+        color: Colors.white,
+        width: 20,
+        height: 20,
+      ),
+      onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
     );
   }
 
   Widget _body() {
-    return SliverFillRemaining(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _categories(),
-          _muscles(),
-          _applyButton(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _categories(),
+        _muscles(),
+        Align(
+          alignment: Alignment.bottomRight,
+          child: _applyButton(),
+        ),
+      ],
     );
   }
 
@@ -92,7 +86,7 @@ class _FilterPageState extends State<FilterPage> {
   }
 
   Widget _muscles() {
-    final categoryNames =
+    final muscleNames =
         bloc.currentState.muscles.map((muscle) => muscle.name).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,12 +95,15 @@ class _FilterPageState extends State<FilterPage> {
           padding: const EdgeInsets.only(left: 8.0),
           child: Text('MUSCLES', style: Style.header()),
         ),
-        DynamicGrid(strings: categoryNames),
+        DynamicGrid(strings: muscleNames),
       ],
     );
   }
 
   Widget _applyButton() {
-    return Container();
+    return GradientButton(
+      text: 'Apply',
+      onPressed: () {},
+    );
   }
 }

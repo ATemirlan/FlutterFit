@@ -11,9 +11,7 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       home: MainContainer(),
-      theme: ThemeData(
-
-      ),
+      theme: ThemeData(),
     );
   }
 }

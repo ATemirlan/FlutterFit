@@ -336,7 +336,7 @@ SPEC CHECKSUMS:
   cloud_firestore: c6e28e89a1bf98faab7fc8fdec20dc6020799cd1
   device_info: 3ebad48f726348f69abd802f3334a8d1ed795fbd
   Firebase: 458d109512200d1aca2e1b9b6cf7d68a869a4a46
-  firebase_core: 971ffa0fb29e49b80a2ad295eb1ad1cdbd680ec4
+  firebase_core: ae55ea92448ec8675d325da4db22cf3b4d58a54d
   FirebaseAnalytics: 45f36d9c429fc91d206283900ab75390cd05ee8a
   FirebaseAuthInterop: 0ffa57668be100582bb7643d4fcb7615496c41fc
   FirebaseCore: 307ea2508df730c5865334e41965bd9ea344b0e5
@@ -344,7 +344,7 @@ SPEC CHECKSUMS:
   FirebaseCoreDiagnosticsInterop: e9b1b023157e3a2fc6418b5cb601e79b9af7b3a0
   FirebaseFirestore: 2e92e977280d63ecbf3fd58bdbfaf9145abb880f
   FirebaseInstanceID: ebd2ea79ee38db0cb5f5167b17a0d387e1cc7b6e
-  Flutter: 0e3d915762c693b495b44d77113d4970485de6ec
+  Flutter: 58dd7d1b27887414a370fcccb9e645c08ffd7a6a
   flutter_picker: 8ff0d7440b4e8327fcc9e6b21a39ef9369e697c7
   FMDB: 2ce00b547f966261cd18927a3ddb07cb6f3db82a
   GoogleAppMeasurement: dfe55efa543e899d906309eaaac6ca26d249862f
@@ -360,4 +360,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: 3e8ad7ac149b02cb8fcd25e14b00bc694f47070a
 
-COCOAPODS: 1.8.4
+COCOAPODS: 1.8.3

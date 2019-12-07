@@ -76,6 +76,31 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
+class GradientButton extends StatelessWidget {
+  final String text;
+  final Function onPressed;
+
+  GradientButton({this.text, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 70,
+      width: 170,
+      decoration: CommonWidgets.decoration,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          child: Container(
+            child: Center(child: Text(text, style: Style.title())),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class HeaderButton extends StatelessWidget {
   final String text;
   final Function onPressed;
