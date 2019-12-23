@@ -62,7 +62,6 @@ class _FilterPageState extends State<FilterPage> {
   }
 
   Widget _body() {
-<<<<<<< HEAD
     return SliverFillRemaining(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -74,18 +73,6 @@ class _FilterPageState extends State<FilterPage> {
           _applyButton(),
         ],
       ),
-=======
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        _categories(),
-        _muscles(),
-        Align(
-          alignment: Alignment.bottomRight,
-          child: _applyButton(),
-        ),
-      ],
->>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
     );
   }
 
@@ -107,11 +94,6 @@ class _FilterPageState extends State<FilterPage> {
   }
 
   Widget _muscles() {
-<<<<<<< HEAD
-=======
-    final muscleNames =
-        bloc.currentState.muscles.map((muscle) => muscle.name).toList();
->>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -119,21 +101,16 @@ class _FilterPageState extends State<FilterPage> {
           padding: const EdgeInsets.only(left: 8.0),
           child: Text('MUSCLES', style: Style.header()),
         ),
-<<<<<<< HEAD
         DynamicGrid(
           entities: bloc.currentState.muscles,
           selectedEntities: bloc.currentState.selectedMuscles,
           onTap: (muscle) => bloc.selectMuscle(muscle),
         ),
-=======
-        DynamicGrid(strings: muscleNames),
->>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
       ],
     );
   }
 
   Widget _applyButton() {
-<<<<<<< HEAD
     final width = MediaQuery.of(context).size.width / 2.5;
     return Container(
       height: 60,
@@ -154,11 +131,6 @@ class _FilterPageState extends State<FilterPage> {
           ),
         ),
       ),
-=======
-    return GradientButton(
-      text: 'Apply',
-      onPressed: () {},
->>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
     );
   }
 }
