@@ -21,7 +21,11 @@ packages:
       name: async
       url: "https://pub.dartlang.org"
     source: hosted
+<<<<<<< HEAD
     version: "2.4.0"
+=======
+    version: "2.2.0"
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
   bloc:
     dependency: "direct main"
     description:
@@ -35,7 +39,7 @@ packages:
       name: boolean_selector
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.0.5"
+    version: "1.0.4"
   charcode:
     dependency: transitive
     description:
@@ -105,6 +109,7 @@ packages:
       name: firebase_core
       url: "https://pub.dartlang.org"
     source: hosted
+<<<<<<< HEAD
     version: "0.4.3+1"
   firebase_core_platform_interface:
     dependency: transitive
@@ -120,6 +125,9 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "0.1.1+1"
+=======
+    version: "0.4.0+9"
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
   flutter:
     dependency: "direct main"
     description: flutter
@@ -225,14 +233,18 @@ packages:
       name: meta
       url: "https://pub.dartlang.org"
     source: hosted
+<<<<<<< HEAD
     version: "1.1.8"
+=======
+    version: "1.1.6"
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
   path:
     dependency: transitive
     description:
       name: path
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.6.4"
+    version: "1.6.2"
   path_drawing:
     dependency: transitive
     description:
@@ -260,7 +272,7 @@ packages:
       name: pedantic
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.8.0+1"
+    version: "1.7.0"
   petitparser:
     dependency: transitive
     description:
@@ -274,7 +286,11 @@ packages:
       name: quiver
       url: "https://pub.dartlang.org"
     source: hosted
+<<<<<<< HEAD
     version: "2.0.5"
+=======
+    version: "2.0.3"
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
   rxdart:
     dependency: transitive
     description:
@@ -321,7 +337,7 @@ packages:
       name: string_scanner
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.0.5"
+    version: "1.0.4"
   synchronized:
     dependency: transitive
     description:
@@ -373,4 +389,8 @@ packages:
     version: "3.5.0"
 sdks:
   dart: ">=2.4.0 <3.0.0"
+<<<<<<< HEAD
   flutter: ">=1.12.13+hotfix.4 <2.0.0"
+=======
+  flutter: ">=1.5.9-pre.94 <2.0.0"
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
