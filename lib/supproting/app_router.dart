@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/cupertino.dart' as prefix0;
 import 'package:flutter/material.dart';
+import 'package:reactive/model/category.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/model/muscle.dart';
 import 'package:reactive/ui/trainingSesssions/add_workout_page.dart';
@@ -51,12 +51,14 @@ class AppRouter {
     }
   }
 
-  static toFilterPage(
-      {BuildContext context, Function(List<Muscle> muscles) onComplete}) {
+  static toFilterPage({
+    BuildContext context,
+    Function(Category category, List<Muscle> muscles) onComplete,
+  }) {
     Navigator.of(context, rootNavigator: true).push(
       CupertinoPageRoute(
         fullscreenDialog: true,
-        builder: (context) => FilterPage(),
+        builder: (context) => FilterPage((c, m) => onComplete(c, m)),
       ),
     );
   }

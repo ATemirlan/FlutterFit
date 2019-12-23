@@ -29,7 +29,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
     super.initState();
     _scrollController.addListener(_scrollListener);
     _searchController = TextEditingController();
-    _bloc.dispatch(FetchActivities());
+    _bloc.fetchActivities();
   }
 
   @override
@@ -43,6 +43,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
             _scrollController.position.maxScrollExtent &&
         !_scrollController.position.outOfRange) {
       print("reach the bottom");
+      
 //      _bloc.dispatch(FetchActivities());
     }
   }
@@ -104,7 +105,8 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
                   onPressed: () {
                     AppRouter.toFilterPage(
                       context: context,
-                      onComplete: (muscles) {},
+                      onComplete: (category, muscles) =>
+                          _bloc.applyFilter(category, muscles),
                     );
                   },
                 ),

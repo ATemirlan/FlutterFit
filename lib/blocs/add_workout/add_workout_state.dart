@@ -5,19 +5,23 @@ import 'package:reactive/model/model.dart';
 class AddWorkoutState {
   final Workout workout;
   final List<Exercise> allExercises;
+
   final DocumentSnapshot lastSnapshot;
+  final DocumentSnapshot lastCategorySnapshot;
+  final DocumentSnapshot lastMusclesSnapshot;
 
   AddWorkoutState({
     this.allExercises,
     this.workout,
     this.lastSnapshot,
+    this.lastCategorySnapshot,
+    this.lastMusclesSnapshot,
   });
 
   factory AddWorkoutState.initial() {
     return AddWorkoutState(
       workout: Workout.initial(),
       allExercises: [],
-      lastSnapshot: null,
     );
   }
 
@@ -25,11 +29,15 @@ class AddWorkoutState {
     List<Exercise> allExercises,
     Workout workout,
     DocumentSnapshot lastSnapshot,
+    DocumentSnapshot lastCategorySnapshot,
+    DocumentSnapshot lastMusclesSnapshot,
   }) {
     return AddWorkoutState(
       allExercises: allExercises ?? this.allExercises,
       workout: workout ?? this.workout,
       lastSnapshot: lastSnapshot ?? this.lastSnapshot,
+      lastCategorySnapshot: lastCategorySnapshot ?? this.lastCategorySnapshot,
+      lastMusclesSnapshot: lastMusclesSnapshot ?? this.lastMusclesSnapshot,
     );
   }
 }

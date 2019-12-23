@@ -1,6 +1,8 @@
-class Category {
-  final int pk;
-  final String name;
+import 'package:reactive/model/filter_entity.dart';
+
+class Category implements FilterEntity {
+  int pk;
+  String name;
 
   Category({this.pk, this.name});
 

@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:reactive/model/filter_entity.dart';
+import 'package:tuple/tuple.dart';
 
 class DynamicGrid extends StatelessWidget {
-  final List<String> strings;
+  final List<FilterEntity> entities;
+  final List<FilterEntity> selectedEntities;
   final double fontSize;
+  final Function(FilterEntity) onTap;
+
+  final _crossAxisCount = 100;
+  final _mainAxisCount = 12;
+  final _padding = 4.0;
 
   DynamicGrid({
-    this.strings,
+    this.entities,
+    this.selectedEntities,
+    this.onTap,
     this.fontSize = 14,
   });
 
@@ -15,58 +25,89 @@ class DynamicGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width.round();
 
-    if (strings.length == 0) return Container();
+    if (entities.length == 0) return Container();
 
-    final tiles = strings.map((str) => _tile(str)).toList();
+    final tiles =
+        entities.map((e) => _tile(e, selectedEntities.contains(e))).toList();
+    final _staggeredTiles = _getStaggeredTiles(width);
 
     return Container(
-      height: 100,
+      height: _getHeight(_staggeredTiles, width),
       child: StaggeredGridView.count(
-        crossAxisCount: 100,
-        staggeredTiles: _staggeredTiles(width),
+        crossAxisCount: _crossAxisCount,
+        staggeredTiles: _staggeredTiles,
         children: tiles,
-        mainAxisSpacing: 4.0,
-        crossAxisSpacing: 4.0,
-        padding: const EdgeInsets.all(4.0),
+        mainAxisSpacing: _padding,
+        crossAxisSpacing: _padding,
+        padding: EdgeInsets.all(_padding),
       ),
     );
   }
 
-  List<StaggeredTile> _staggeredTiles(int width) {
-    final totalPadding = 32;
-
-    return strings.map((str) {
-      RenderParagraph renderParagraph = RenderParagraph(
-        TextSpan(
-          text: str,
-          style: TextStyle(fontSize: fontSize),
-        ),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      );
-
-      final textSize = renderParagraph.getMinIntrinsicWidth(14).round();
-      final w = (textSize + totalPadding) * 100 / width;
-      return StaggeredTile.count(w.round(), 10);
+  List<StaggeredTile> _getStaggeredTiles(int width) {
+    return entities.map((e) {
+      final textSize = _getTextSize(e);
+      final w = textSize.item1 * _crossAxisCount / width;
+      return StaggeredTile.count(w.round(), _mainAxisCount);
     }).toList();
   }
 
-  Widget _tile(String title) {
+  Widget _tile(FilterEntity entity, bool isSelected) {
+    final color =
+        isSelected ? Colors.white : Color.fromRGBO(255, 255, 255, 0.3);
+    final textColor = isSelected ? Colors.black : Colors.white;
+
     return Card(
-      color: Colors.transparent,
+      color: color,
       child: InkWell(
-        onTap: () {},
-        child: Container(
-          color: Color.fromRGBO(255, 255, 255, 0.3),
-          height: 44,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: Text(title, style: TextStyle(color: Colors.white),),
+        borderRadius: BorderRadius.circular(4),
+        onTap: () => onTap(entity),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(_padding),
+            child: Text(
+              entity.name ?? '',
+              style: TextStyle(color: textColor),
             ),
           ),
         ),
       ),
     );
+  }
+
+  // Tuple with width and height
+  Tuple2<double, double> _getTextSize(FilterEntity entity) {
+    final renderParagraph = RenderParagraph(
+      TextSpan(text: entity.name, style: TextStyle(fontSize: fontSize)),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    );
+
+    final totalPadding = 32.0;
+
+    return Tuple2(
+      renderParagraph.getMinIntrinsicWidth(fontSize) + totalPadding,
+      renderParagraph.getMaxIntrinsicHeight(fontSize) + totalPadding,
+    );
+  }
+
+  double _getHeight(List<StaggeredTile> tiles, int width) {
+    double lineWidth = 0;
+    int numberOfLines = 1;
+    double lineHeight = 44.0;
+
+    entities.forEach((e) {
+      final size = _getTextSize(e);
+      lineHeight = size.item2;
+
+      if (lineWidth + size.item1 < width) {
+        lineWidth += size.item1;
+      } else {
+        numberOfLines += 1;
+        lineWidth = size.item1;
+      }
+    });
+
+    return (numberOfLines * lineHeight).ceilToDouble();
   }
 }

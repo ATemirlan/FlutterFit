@@ -1,6 +1,8 @@
-class Muscle {
-  final int pk;
-  final String name;
+import 'package:reactive/model/filter_entity.dart';
+
+class Muscle implements FilterEntity {
+  int pk;
+  String name;
 
   Muscle({this.pk, this.name});
 
