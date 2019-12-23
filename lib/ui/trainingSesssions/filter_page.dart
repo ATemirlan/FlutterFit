@@ -35,12 +35,13 @@ class _FilterPageState extends State<FilterPage> {
         return Scaffold(
           body: Container(
             decoration: CommonWidgets.decoration,
-            child: CustomScrollView(
-              physics: NeverScrollableScrollPhysics(),
-              slivers: <Widget>[
-                _appBar(),
-                _body(),
-              ],
+            child: SafeArea(
+              child: Column(
+                children: <Widget>[
+                  Align(alignment: Alignment.topRight, child: _appBar()),
+                  _body(),
+                ],
+              ),
             ),
           ),
         );
@@ -49,25 +50,19 @@ class _FilterPageState extends State<FilterPage> {
   }
 
   Widget _appBar() {
-    return SliverAppBar(
-      pinned: true,
-      backgroundColor: Colors.transparent,
-      leading: Container(),
-      actions: <Widget>[
-        IconButton(
-          icon: Image.asset(
-            Assets.close,
-            color: Colors.white,
-            width: 20,
-            height: 20,
-          ),
-          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
-        )
-      ],
+    return IconButton(
+      icon: Image.asset(
+        Assets.close,
+        color: Colors.white,
+        width: 20,
+        height: 20,
+      ),
+      onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
     );
   }
 
   Widget _body() {
+<<<<<<< HEAD
     return SliverFillRemaining(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -79,6 +74,18 @@ class _FilterPageState extends State<FilterPage> {
           _applyButton(),
         ],
       ),
+=======
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _categories(),
+        _muscles(),
+        Align(
+          alignment: Alignment.bottomRight,
+          child: _applyButton(),
+        ),
+      ],
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
     );
   }
 
@@ -100,6 +107,11 @@ class _FilterPageState extends State<FilterPage> {
   }
 
   Widget _muscles() {
+<<<<<<< HEAD
+=======
+    final muscleNames =
+        bloc.currentState.muscles.map((muscle) => muscle.name).toList();
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -107,16 +119,21 @@ class _FilterPageState extends State<FilterPage> {
           padding: const EdgeInsets.only(left: 8.0),
           child: Text('MUSCLES', style: Style.header()),
         ),
+<<<<<<< HEAD
         DynamicGrid(
           entities: bloc.currentState.muscles,
           selectedEntities: bloc.currentState.selectedMuscles,
           onTap: (muscle) => bloc.selectMuscle(muscle),
         ),
+=======
+        DynamicGrid(strings: muscleNames),
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
       ],
     );
   }
 
   Widget _applyButton() {
+<<<<<<< HEAD
     final width = MediaQuery.of(context).size.width / 2.5;
     return Container(
       height: 60,
@@ -137,6 +154,11 @@ class _FilterPageState extends State<FilterPage> {
           ),
         ),
       ),
+=======
+    return GradientButton(
+      text: 'Apply',
+      onPressed: () {},
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
     );
   }
 }

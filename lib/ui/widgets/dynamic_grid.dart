@@ -5,8 +5,16 @@ import 'package:reactive/model/filter_entity.dart';
 import 'package:tuple/tuple.dart';
 
 class DynamicGrid extends StatelessWidget {
+<<<<<<< HEAD
   final List<FilterEntity> entities;
   final List<FilterEntity> selectedEntities;
+=======
+  final _tileHeight = 44.0;
+  final _spacing = 4.0;
+  final _crossAxisCount = 100;
+
+  final List<String> strings;
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
   final double fontSize;
   final Function(FilterEntity) onTap;
 
@@ -27,6 +35,7 @@ class DynamicGrid extends StatelessWidget {
 
     if (entities.length == 0) return Container();
 
+<<<<<<< HEAD
     final tiles =
         entities.map((e) => _tile(e, selectedEntities.contains(e))).toList();
     final _staggeredTiles = _getStaggeredTiles(width);
@@ -40,10 +49,25 @@ class DynamicGrid extends StatelessWidget {
         mainAxisSpacing: _padding,
         crossAxisSpacing: _padding,
         padding: EdgeInsets.all(_padding),
+=======
+    final tiles = strings.map((str) => _tile(str)).toList();
+    final staggeredTiles = _staggeredTiles(width);
+
+    return Container(
+      height: _getLength(staggeredTiles),
+      child: StaggeredGridView.count(
+        crossAxisCount: _crossAxisCount,
+        staggeredTiles: staggeredTiles,
+        children: tiles,
+        mainAxisSpacing: _spacing,
+        crossAxisSpacing: _spacing,
+        padding: EdgeInsets.all(_spacing),
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
       ),
     );
   }
 
+<<<<<<< HEAD
   List<StaggeredTile> _getStaggeredTiles(int width) {
     return entities.map((e) {
       final textSize = _getTextSize(e);
@@ -71,10 +95,38 @@ class DynamicGrid extends StatelessWidget {
             ),
           ),
         ),
+=======
+  List<StaggeredTile> _staggeredTiles(int width) {
+    final totalPadding = 32;
+
+    return strings.map((str) {
+      RenderParagraph renderParagraph = RenderParagraph(
+        TextSpan(
+          text: str,
+          style: TextStyle(fontSize: fontSize),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      );
+
+      final textSize = renderParagraph.getMinIntrinsicWidth(fontSize).round();
+      final w = (textSize + totalPadding) * _crossAxisCount / width;
+      return StaggeredTile.count(w.round(), 10);
+    }).toList();
+  }
+
+  Widget _tile(String title) {
+    return Container(
+      height: _tileHeight,
+      color: Color.fromRGBO(255, 255, 255, 0.3),
+      child: Center(
+        child: Text(title, style: TextStyle(color: Colors.white)),
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
       ),
     );
   }
 
+<<<<<<< HEAD
   // Tuple with width and height
   Tuple2<double, double> _getTextSize(FilterEntity entity) {
     final renderParagraph = RenderParagraph(
@@ -109,5 +161,21 @@ class DynamicGrid extends StatelessWidget {
     });
 
     return (numberOfLines * lineHeight).ceilToDouble();
+=======
+  double _getLength(List<StaggeredTile> staggeredTiles) {
+    final lines = _getNumberOfLines(staggeredTiles);
+    final height = lines * (_tileHeight);
+    return height;
+  }
+
+  int _getNumberOfLines(List<StaggeredTile> staggeredTiles) {
+    int totalLength = 0;
+
+    staggeredTiles.forEach((t) {
+      totalLength += t.crossAxisCellCount + _spacing.round() * 2;
+    });
+
+    return (totalLength / _crossAxisCount).ceil();
+>>>>>>> 8945a0e2c2adf0d014359395fa0af9c3613b2b15
   }
 }
