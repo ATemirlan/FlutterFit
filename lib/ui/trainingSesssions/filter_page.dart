@@ -35,13 +35,12 @@ class _FilterPageState extends State<FilterPage> {
         return Scaffold(
           body: Container(
             decoration: CommonWidgets.decoration,
-            child: SafeArea(
-              child: Column(
-                children: <Widget>[
-                  Align(alignment: Alignment.topRight, child: _appBar()),
-                  _body(),
-                ],
-              ),
+            child: CustomScrollView(
+              physics: NeverScrollableScrollPhysics(),
+              slivers: <Widget>[
+                _appBar(),
+                _body(),
+              ],
             ),
           ),
         );
@@ -50,14 +49,21 @@ class _FilterPageState extends State<FilterPage> {
   }
 
   Widget _appBar() {
-    return IconButton(
-      icon: Image.asset(
-        Assets.close,
-        color: Colors.white,
-        width: 20,
-        height: 20,
-      ),
-      onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+    return SliverAppBar(
+      pinned: true,
+      backgroundColor: Colors.transparent,
+      leading: Container(),
+      actions: <Widget>[
+        IconButton(
+          icon: Image.asset(
+            Assets.close,
+            color: Colors.white,
+            width: 20,
+            height: 20,
+          ),
+          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+        )
+      ],
     );
   }
 

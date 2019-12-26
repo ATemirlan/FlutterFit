@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:reactive/model/category.dart';
 import 'package:reactive/model/exercise.dart';
 import 'package:reactive/model/model.dart';
+import 'package:reactive/model/muscle.dart';
 
 class AddWorkoutState {
   final Workout workout;
@@ -10,9 +12,14 @@ class AddWorkoutState {
   final DocumentSnapshot lastCategorySnapshot;
   final DocumentSnapshot lastMusclesSnapshot;
 
+  final Category filterCategory;
+  final List<Muscle> filterMuscles;
+
   AddWorkoutState({
     this.allExercises,
     this.workout,
+    this.filterCategory,
+    this.filterMuscles,
     this.lastSnapshot,
     this.lastCategorySnapshot,
     this.lastMusclesSnapshot,
@@ -28,6 +35,8 @@ class AddWorkoutState {
   AddWorkoutState copyWith({
     List<Exercise> allExercises,
     Workout workout,
+    Category filterCategory,
+    List<Muscle> filterMuscles,
     DocumentSnapshot lastSnapshot,
     DocumentSnapshot lastCategorySnapshot,
     DocumentSnapshot lastMusclesSnapshot,
@@ -35,9 +44,11 @@ class AddWorkoutState {
     return AddWorkoutState(
       allExercises: allExercises ?? this.allExercises,
       workout: workout ?? this.workout,
-      lastSnapshot: lastSnapshot ?? this.lastSnapshot,
-      lastCategorySnapshot: lastCategorySnapshot ?? this.lastCategorySnapshot,
-      lastMusclesSnapshot: lastMusclesSnapshot ?? this.lastMusclesSnapshot,
+      filterCategory: filterCategory ?? this.filterCategory,
+      filterMuscles: filterMuscles ?? this.filterMuscles,
+      lastSnapshot: lastSnapshot,
+      lastCategorySnapshot: lastCategorySnapshot,
+      lastMusclesSnapshot: lastMusclesSnapshot,
     );
   }
 }

@@ -20,7 +20,7 @@ class AddWorkoutPage extends StatefulWidget {
 }
 
 class _AddWorkoutPageState extends State<AddWorkoutPage> {
-  AddWorkoutBloc _bloc = AddWorkoutBloc();
+  AddWorkoutBloc bloc = AddWorkoutBloc();
   ScrollController _scrollController = ScrollController();
   TextEditingController _searchController;
 
@@ -29,29 +29,27 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
     super.initState();
     _scrollController.addListener(_scrollListener);
     _searchController = TextEditingController();
-    _bloc.fetchActivities();
+    bloc.fetchActivities();
   }
 
   @override
   void dispose() {
     super.dispose();
-    _bloc.dispose();
+    bloc.dispose();
   }
 
   _scrollListener() {
     if (_scrollController.offset >=
             _scrollController.position.maxScrollExtent &&
         !_scrollController.position.outOfRange) {
-      print("reach the bottom");
-      
-//      _bloc.dispatch(FetchActivities());
+      bloc.fetchAdditionalExercises();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder(
-      bloc: _bloc,
+      bloc: bloc,
       builder: (context, state) {
         return Scaffold(
           resizeToAvoidBottomInset: false,
@@ -106,7 +104,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
                     AppRouter.toFilterPage(
                       context: context,
                       onComplete: (category, muscles) =>
-                          _bloc.applyFilter(category, muscles),
+                          bloc.applyFilter(category, muscles),
                     );
                   },
                 ),
@@ -135,7 +133,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
   }
 
   Widget _library(double width) {
-    List<Exercise> exercises = _bloc.currentState.allExercises;
+    List<Exercise> exercises = bloc.currentState.allExercises;
 
     return Container(
       width: width,
@@ -155,7 +153,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
 
           return ExerciseCard.library(
             exercise: exercises[index - 1],
-            onAddTap: () => _bloc.dispatch(AddActivity(exercises[index - 1])),
+            onAddTap: () => bloc.addExercise(exercises[index - 1]),
           );
         },
       ),
@@ -163,7 +161,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
   }
 
   Widget _selected(double width) {
-    final selectedExercises = _bloc.currentState.workout.activities;
+    final selectedExercises = bloc.currentState.workout.activities;
 
     return Container(
       decoration: BoxDecoration(
@@ -184,15 +182,13 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
             return Padding(
               padding: const EdgeInsets.only(left: 16.0),
               child: ListViewHeader(
-                leading: Text('SELECTED', style: Style.header()),
-              ),
+                  leading: Text('SELECTED', style: Style.header())),
             );
 
           return ExerciseCard.workout(
             exercise: selectedExercises[index - 1],
-            onRemoveTap: () {
-              _bloc.dispatch(RemoveActivity(selectedExercises[index - 1]));
-            },
+            onRemoveTap: () =>
+                bloc.removeExercise(selectedExercises[index - 1]),
           );
         },
       ),

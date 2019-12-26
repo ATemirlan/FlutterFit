@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/model/muscle.dart';
 import 'package:reactive/supproting/constsants.dart';
 import 'package:reactive/supproting/utils.dart';
-import 'package:reactive/ui/widgets/target_widget.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 
@@ -21,8 +19,13 @@ class ExerciseCard extends StatelessWidget {
   final Function onRemoveTap;
   final ExerciseCardType type;
 
-  ExerciseCard(
-      {this.exercise, this.type, this.onTap, this.onAddTap, this.onRemoveTap});
+  ExerciseCard({
+    this.exercise,
+    this.type,
+    this.onTap,
+    this.onAddTap,
+    this.onRemoveTap,
+  });
 
   factory ExerciseCard.library(
       {final Exercise exercise, final Function onAddTap}) {
