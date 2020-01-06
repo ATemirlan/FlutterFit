@@ -84,31 +84,18 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
               padding: const EdgeInsets.only(left: 16, top: 8),
               child: Text('Add exercises', style: Style.title()),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                IconButton(
-                  icon: CommonWidgets.icon(Assets.search),
-                  onPressed: null,
-                ),
-                Expanded(
-                  child: CupertinoTextField(
-                    placeholder: 'Search...',
-                    controller: _searchController,
-                    decoration: BoxDecoration(color: Colors.transparent),
-                  ),
-                ),
-                IconButton(
-                  icon: CommonWidgets.icon(Assets.filter),
-                  onPressed: () {
-                    AppRouter.toFilterPage(
-                      context: context,
-                      onComplete: (category, muscles) =>
-                          bloc.applyFilter(category, muscles),
-                    );
-                  },
-                ),
-              ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                icon: CommonWidgets.icon(Assets.filter),
+                onPressed: () {
+                  AppRouter.toFilterPage(
+                    context: context,
+                    onComplete: (category, muscles) =>
+                        bloc.applyFilter(category, muscles),
+                  );
+                },
+              ),
             ),
           ],
         ),

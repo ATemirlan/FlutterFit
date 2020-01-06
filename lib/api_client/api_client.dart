@@ -5,7 +5,7 @@ import 'package:reactive/model/muscle.dart';
 class ApiClient {
   static const limit = 15;
 
-static Future<QuerySnapshot> getExercisesSnapshot() async {
+  static Future<QuerySnapshot> getExercisesSnapshot() async {
     return await Firestore.instance
         .collection('exercises')
         .orderBy('name', descending: false)

@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:reactive/model/filter_entity.dart';
+import 'package:reactive/ui/widgets/filter_enitity_tile.dart';
 import 'package:tuple/tuple.dart';
 
 class DynamicGrid extends StatelessWidget {
   final List<FilterEntity> entities;
   final List<FilterEntity> selectedEntities;
 
-  final _tileHeight = 44.0;
-  final _spacing = 4.0;
   final _crossAxisCount = 100;
 
   final double fontSize;
@@ -18,7 +17,10 @@ class DynamicGrid extends StatelessWidget {
   final _mainAxisCount = 12;
   final _padding = 4.0;
 
+  final double width;
+
   DynamicGrid({
+    this.width,
     this.entities,
     this.selectedEntities,
     this.onTap,
@@ -27,17 +29,25 @@ class DynamicGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width.round();
-
     if (entities.length == 0) return Container();
 
-    final tiles =
-        entities.map((e) => _tile(e, selectedEntities.contains(e))).toList();
-    final _staggeredTiles = _getStaggeredTiles(width);
+    final tiles = entities.map((e) {
+      final color = selectedEntities.contains(e)
+          ? Colors.white
+          : Color.fromRGBO(255, 255, 255, 0.3);
+      final textColor =
+          selectedEntities.contains(e) ? Colors.black : Colors.white;
+
+      return FilterEntityTile(
+          entity: e, onTap: onTap, color: color, textColor: textColor);
+    }).toList();
+
+    final _staggeredTiles = _getStaggeredTiles(width.round());
 
     return Container(
-      height: _getHeight(_staggeredTiles, width),
+      height: _getHeight(_staggeredTiles, width.round()),
       child: StaggeredGridView.count(
+        physics: NeverScrollableScrollPhysics(),
         crossAxisCount: _crossAxisCount,
         staggeredTiles: _staggeredTiles,
         children: tiles,
@@ -54,29 +64,6 @@ class DynamicGrid extends StatelessWidget {
       final w = textSize.item1 * _crossAxisCount / width;
       return StaggeredTile.count(w.round(), _mainAxisCount);
     }).toList();
-  }
-
-  Widget _tile(FilterEntity entity, bool isSelected) {
-    final color =
-        isSelected ? Colors.white : Color.fromRGBO(255, 255, 255, 0.3);
-    final textColor = isSelected ? Colors.black : Colors.white;
-
-    return Card(
-      color: color,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(4),
-        onTap: () => onTap(entity),
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.all(_padding),
-            child: Text(
-              entity.name ?? '',
-              style: TextStyle(color: textColor),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   // Tuple with width and height

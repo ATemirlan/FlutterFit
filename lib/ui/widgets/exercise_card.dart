@@ -19,13 +19,8 @@ class ExerciseCard extends StatelessWidget {
   final Function onRemoveTap;
   final ExerciseCardType type;
 
-  ExerciseCard({
-    this.exercise,
-    this.type,
-    this.onTap,
-    this.onAddTap,
-    this.onRemoveTap,
-  });
+  ExerciseCard(
+      {this.exercise, this.type, this.onTap, this.onAddTap, this.onRemoveTap});
 
   factory ExerciseCard.library(
       {final Exercise exercise, final Function onAddTap}) {
