@@ -11,7 +11,7 @@ class Style {
 
   static titleBlack() {
     return TextStyle(
-      fontSize: 16,
+      fontSize: 24,
       color: Colors.black,
     );
   }

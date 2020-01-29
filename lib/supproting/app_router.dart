@@ -19,10 +19,11 @@ class AppRouter {
 //        .push(FadePageRoute(widget: WorkoutPage(workout)));
 //  }
 
-  static toWorkoutPage(
-      {BuildContext context,
-      Workout training,
-      Function(Workout training) onSaved}) {
+  static toWorkoutPage({
+    BuildContext context,
+    Workout training,
+    Function(Workout training) onSaved,
+  }) {
     if (training != null) {
       List<Exercise> newActivities = [];
       training.activities.forEach((activity) => newActivities.add(activity));
@@ -63,25 +64,38 @@ class AppRouter {
     );
   }
 
-  static toAddExercisePage(
-      {BuildContext context, Exercise exercise, Function onSave}) {
-    if (exercise != null) {
-      final newExercise = Exercise(
-//        id: exercise.id,
-//        type: exercise.type,
-//        title: exercise.title,
-          );
-
-      Navigator.push(
-        context,
-        CupertinoPageRoute(
-            builder: (context) => ExercisePage(newExercise, onSave)),
-      );
-    } else {
-      Navigator.push(
-        context,
-        CupertinoPageRoute(builder: (context) => ExercisePage(null, onSave)),
-      );
-    }
+  static toExercisePage(BuildContext context, Exercise exercise) {
+    Navigator.push(
+      context,
+      CupertinoPageRoute(
+        builder: (context) => ExercisePage(exercise),
+      ),
+    );
   }
+
+//   static toAddExercisePage({
+//     BuildContext context,
+//     Exercise exercise,
+//     Function onSave,
+//   }) {
+//     if (exercise != null) {
+//       final newExercise = Exercise(
+// //        id: exercise.id,
+// //        type: exercise.type,
+// //        title: exercise.title,
+//           );
+
+//       Navigator.push(
+//         context,
+//         CupertinoPageRoute(
+//           builder: (context) => ExercisePage(newExercise),
+//         ),
+//       );
+//     } else {
+//       Navigator.push(
+//         context,
+//         CupertinoPageRoute(builder: (context) => ExercisePage(null)),
+//       );
+//     }
+//   }
 }

@@ -34,7 +34,9 @@ class ApiClient {
   }
 
   static Future<QuerySnapshot> getExercisesWithCategoryAfterSnapshot(
-      Category category, DocumentSnapshot lastSnapshot) async {
+    Category category,
+    DocumentSnapshot lastSnapshot,
+  ) async {
     return await Firestore.instance
         .collection('exercises')
         .orderBy('name', descending: false)
@@ -57,7 +59,9 @@ class ApiClient {
   }
 
   static Future<QuerySnapshot> getExercisesWithMusclesAfterSnapshot(
-      List<Muscle> muscles, DocumentSnapshot lastSnapshot) async {
+    List<Muscle> muscles,
+    DocumentSnapshot lastSnapshot,
+  ) async {
     final mapMuscles = muscles.map((m) => m.toMap()).toList();
     return await Firestore.instance
         .collection('exercises')

@@ -110,7 +110,7 @@ class _FilterPageState extends State<FilterPage> {
           padding: const EdgeInsets.only(left: 8.0),
           child: Text('MUSCLES', style: Style.header()),
         ),
-        DynamicGrid(
+        DynamicGrid.filterGrid(
           width: width,
           entities: bloc.currentState.muscles,
           selectedEntities: bloc.currentState.selectedMuscles,

@@ -3,10 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/exercise.dart';
 import 'package:reactive/model/model.dart';
-import 'package:reactive/supproting/alert_controller.dart';
 import 'package:reactive/supproting/app_router.dart';
 import 'package:reactive/supproting/constsants.dart';
 import 'package:reactive/ui/widgets/exercise_card.dart';
+import 'package:reactive/ui/widgets/navigation_bar.dart';
 import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 
@@ -66,40 +66,11 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
   }
 
   Widget _appBar() {
-    return SliverAppBar(
-      elevation: 0,
-      expandedHeight: 120.0,
-      actions: <Widget>[
-        Padding(
-          padding: const EdgeInsets.only(right: 16.0, top: 16.0),
-          child: InkWell(child: Text('Next')),
-        )
-      ],
-      flexibleSpace: Container(decoration: CommonWidgets.decoration),
-      bottom: PreferredSize(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(left: 16, top: 8),
-              child: Text('Add exercises', style: Style.title()),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                icon: CommonWidgets.icon(Assets.filter),
-                onPressed: () {
-                  AppRouter.toFilterPage(
-                    context: context,
-                    onComplete: (category, muscles) =>
-                        bloc.applyFilter(category, muscles),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-        preferredSize: Size(0.0, 12.0),
+    return NavigationBar.purple(
+      title: 'Add exercises',
+      trailling: InkWell(
+        onTap: () {},
+        child: Text('Next'),
       ),
     );
   }
@@ -130,20 +101,37 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
         controller: _scrollController,
         itemCount: exercises.length + 1,
         itemBuilder: (context, index) {
-          if (index == 0)
+          if (index == 0) {
             return Padding(
               padding: const EdgeInsets.only(left: 16.0),
               child: ListViewHeader(
                 leading: Text('LIBRARY', style: Style.header()),
+                trailing: _filterButton(),
               ),
             );
+          }
 
           return ExerciseCard.library(
             exercise: exercises[index - 1],
+            onTap: () =>
+                AppRouter.toExercisePage(context, exercises[index - 1]),
             onAddTap: () => bloc.addExercise(exercises[index - 1]),
           );
         },
       ),
+    );
+  }
+
+  Widget _filterButton() {
+    return IconButton(
+      icon: CommonWidgets.icon(Assets.filter, Colors.grey),
+      onPressed: () {
+        AppRouter.toFilterPage(
+          context: context,
+          onComplete: (category, muscles) =>
+              bloc.applyFilter(category, muscles),
+        );
+      },
     );
   }
 
@@ -165,12 +153,13 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
         padding: EdgeInsets.zero,
         itemCount: selectedExercises.length + 1,
         itemBuilder: (context, index) {
-          if (index == 0)
+          if (index == 0) {
             return Padding(
               padding: const EdgeInsets.only(left: 16.0),
               child: ListViewHeader(
                   leading: Text('SELECTED', style: Style.header())),
             );
+          }
 
           return ExerciseCard.workout(
             exercise: selectedExercises[index - 1],

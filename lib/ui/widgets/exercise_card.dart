@@ -19,20 +19,31 @@ class ExerciseCard extends StatelessWidget {
   final Function onRemoveTap;
   final ExerciseCardType type;
 
-  ExerciseCard(
-      {this.exercise, this.type, this.onTap, this.onAddTap, this.onRemoveTap});
+  ExerciseCard({
+    this.exercise,
+    this.type,
+    this.onTap,
+    this.onAddTap,
+    this.onRemoveTap,
+  });
 
-  factory ExerciseCard.library(
-      {final Exercise exercise, final Function onAddTap}) {
+  factory ExerciseCard.library({
+    final Exercise exercise,
+    final Function onAddTap,
+    final Function onTap,
+  }) {
     return ExerciseCard(
       exercise: exercise,
       onAddTap: onAddTap,
+      onTap: onTap,
       type: ExerciseCardType.library,
     );
   }
 
-  factory ExerciseCard.workout(
-      {final Exercise exercise, final Function onRemoveTap}) {
+  factory ExerciseCard.workout({
+    final Exercise exercise,
+    final Function onRemoveTap,
+  }) {
     return ExerciseCard(
       exercise: exercise,
       onRemoveTap: onRemoveTap,
@@ -40,8 +51,10 @@ class ExerciseCard extends StatelessWidget {
     );
   }
 
-  factory ExerciseCard.activityManager(
-      {final Exercise exercise, final Function onTap}) {
+  factory ExerciseCard.activityManager({
+    final Exercise exercise,
+    final Function onTap,
+  }) {
     return ExerciseCard(
       exercise: exercise,
       onTap: onTap,
@@ -129,7 +142,7 @@ class ExerciseCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(exercise.name, style: Style.titleBlack()),
+                    Text(exercise.name, style: Style.bodyBlack()),
                     _muscleCells(exercise.muscles),
                   ],
                 ),

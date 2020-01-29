@@ -2,44 +2,82 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:reactive/model/filter_entity.dart';
+import 'package:reactive/supproting/constsants.dart';
 import 'package:reactive/ui/widgets/filter_enitity_tile.dart';
 import 'package:tuple/tuple.dart';
 
 class DynamicGrid extends StatelessWidget {
   final List<FilterEntity> entities;
   final List<FilterEntity> selectedEntities;
-
-  final _crossAxisCount = 100;
-
   final double fontSize;
   final Function(FilterEntity) onTap;
+  final double width;
+  final Color color;
+  final Color selectedColor;
+  final Color textColor;
+  final Color selectedTextColor;
 
+  final _crossAxisCount = 100;
   final _mainAxisCount = 12;
   final _padding = 4.0;
-
-  final double width;
 
   DynamicGrid({
     this.width,
     this.entities,
+    this.color,
+    this.textColor,
+    this.selectedColor,
+    this.selectedTextColor,
     this.selectedEntities,
     this.onTap,
     this.fontSize = 14,
   });
+
+  factory DynamicGrid.filterGrid({
+    double width,
+    List<FilterEntity> entities,
+    List<FilterEntity> selectedEntities,
+    Function(FilterEntity) onTap,
+  }) {
+    return DynamicGrid(
+      color: Color.fromRGBO(255, 255, 255, 0.3),
+      textColor: Colors.white,
+      selectedTextColor: Colors.black,
+      selectedColor: Colors.white,
+      width: width,
+      entities: entities,
+      selectedEntities: selectedEntities,
+      onTap: onTap,
+    );
+  }
+
+  factory DynamicGrid.exerciseGrid({
+    double width,
+    List<FilterEntity> entities,
+    List<FilterEntity> selectedEntities,
+  }) {
+    return DynamicGrid(
+      color: Constants.purple,
+      textColor: Colors.white,
+      width: width,
+      entities: entities,
+      selectedEntities: selectedEntities,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     if (entities.length == 0) return Container();
 
     final tiles = entities.map((e) {
-      final color = selectedEntities.contains(e)
-          ? Colors.white
-          : Color.fromRGBO(255, 255, 255, 0.3);
-      final textColor =
-          selectedEntities.contains(e) ? Colors.black : Colors.white;
+      final isSelected = selectedEntities.contains(e);
 
       return FilterEntityTile(
-          entity: e, onTap: onTap, color: color, textColor: textColor);
+        entity: e,
+        onTap: onTap ?? (e) {},
+        color: isSelected ? color : selectedColor,
+        textColor: isSelected ? textColor : selectedTextColor,
+      );
     }).toList();
 
     final _staggeredTiles = _getStaggeredTiles(width.round());
