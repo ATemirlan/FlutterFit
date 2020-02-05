@@ -41,9 +41,9 @@ class DynamicGrid extends StatelessWidget {
   }) {
     return DynamicGrid(
       color: Color.fromRGBO(255, 255, 255, 0.3),
+      selectedColor: Colors.white,
       textColor: Colors.white,
       selectedTextColor: Colors.black,
-      selectedColor: Colors.white,
       width: width,
       entities: entities,
       selectedEntities: selectedEntities,
@@ -61,7 +61,7 @@ class DynamicGrid extends StatelessWidget {
       textColor: Colors.white,
       width: width,
       entities: entities,
-      selectedEntities: selectedEntities,
+      selectedEntities: [],
     );
   }
 
@@ -72,18 +72,21 @@ class DynamicGrid extends StatelessWidget {
     final tiles = entities.map((e) {
       final isSelected = selectedEntities.contains(e);
 
-      return FilterEntityTile(
+      final en = FilterEntityTile(
         entity: e,
         onTap: onTap ?? (e) {},
-        color: isSelected ? color : selectedColor,
-        textColor: isSelected ? textColor : selectedTextColor,
+        color: isSelected ? selectedColor : color,
+        textColor: isSelected ? selectedTextColor : textColor,
       );
+
+      return en;
     }).toList();
 
-    final _staggeredTiles = _getStaggeredTiles(width.round());
+    final _staggeredTiles = _getStaggeredTiles(width);
 
     return Container(
-      height: _getHeight(_staggeredTiles, width.round()),
+      color: Colors.amberAccent,
+      height: _getHeight(_staggeredTiles, width),
       child: StaggeredGridView.count(
         physics: NeverScrollableScrollPhysics(),
         crossAxisCount: _crossAxisCount,
@@ -96,38 +99,36 @@ class DynamicGrid extends StatelessWidget {
     );
   }
 
-  List<StaggeredTile> _getStaggeredTiles(int width) {
+  List<StaggeredTile> _getStaggeredTiles(double width) {
     return entities.map((e) {
       final textSize = _getTextSize(e);
       final w = textSize.item1 * _crossAxisCount / width;
-      return StaggeredTile.count(w.round(), _mainAxisCount);
+      return StaggeredTile.count(w.ceil(), _mainAxisCount);
     }).toList();
   }
 
   // Tuple with width and height
   Tuple2<double, double> _getTextSize(FilterEntity entity) {
     final renderParagraph = RenderParagraph(
-      TextSpan(text: entity.name, style: TextStyle(fontSize: fontSize)),
+      TextSpan(text: entity.name),
       textDirection: TextDirection.ltr,
       maxLines: 1,
     );
 
-    final totalPadding = 32.0;
-
     return Tuple2(
-      renderParagraph.getMinIntrinsicWidth(fontSize) + totalPadding,
-      renderParagraph.getMaxIntrinsicHeight(fontSize) + totalPadding,
+      renderParagraph.getMaxIntrinsicWidth(44) + 16.0,
+      50,
     );
   }
 
-  double _getHeight(List<StaggeredTile> tiles, int width) {
+  double _getHeight(List<StaggeredTile> tiles, double width) {
     double lineWidth = 0;
     int numberOfLines = 1;
-    double lineHeight = 44.0;
+    double lineHeight = 0.0;
 
     entities.forEach((e) {
       final size = _getTextSize(e);
-      lineHeight = size.item2;
+      lineHeight = size.item2 ;
 
       if (lineWidth + size.item1 < width) {
         lineWidth += size.item1;

@@ -92,7 +92,7 @@ class _FilterPageState extends State<FilterPage> {
           padding: const EdgeInsets.only(left: 8.0),
           child: Text('CATEGORY', style: Style.header()),
         ),
-        DynamicGrid(
+        DynamicGrid.filterGrid(
           width: width,
           entities: bloc.currentState.categories,
           selectedEntities: [bloc.currentState.selectedCategory],

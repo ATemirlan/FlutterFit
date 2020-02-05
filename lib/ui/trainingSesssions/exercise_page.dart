@@ -56,7 +56,6 @@ class _ExercisePageState extends State<ExercisePage> {
         DynamicGrid.exerciseGrid(
           width: width,
           entities: widget.exercise.muscles,
-          selectedEntities: widget.exercise.muscles,
         ),
       ],
     );
@@ -66,7 +65,10 @@ class _ExercisePageState extends State<ExercisePage> {
     return Column(
       children: <Widget>[
         ListViewHeader(leading: Text('ABOUT')),
-        Text(widget.exercise.description),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(widget.exercise.description),
+        ),
       ],
     );
   }
