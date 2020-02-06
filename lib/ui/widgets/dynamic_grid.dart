@@ -17,10 +17,6 @@ class DynamicGrid extends StatelessWidget {
   final Color textColor;
   final Color selectedTextColor;
 
-  final _crossAxisCount = 100;
-  final _mainAxisCount = 12;
-  final _padding = 4.0;
-
   DynamicGrid({
     this.width,
     this.entities,
@@ -72,40 +68,60 @@ class DynamicGrid extends StatelessWidget {
     final tiles = entities.map((e) {
       final isSelected = selectedEntities.contains(e);
 
-      final en = FilterEntityTile(
+      return FilterEntityTile(
         entity: e,
         onTap: onTap ?? (e) {},
         color: isSelected ? selectedColor : color,
         textColor: isSelected ? selectedTextColor : textColor,
       );
-
-      return en;
     }).toList();
 
-    final _staggeredTiles = _getStaggeredTiles(width);
+    return Wrap(
+      // spacing: 0.0, 
+      // runSpacing: 0.0,
+      alignment: WrapAlignment.start,
+      crossAxisAlignment: WrapCrossAlignment.start,
+      children: tiles,
+    );
+
+    double lineWidth = 0;
+    int numberOfLines = 1;
+    double lineHeight = 0.0;
+
+    List<List<Widget>> columns = [];
+    List<Widget> row = [];
 
     return Container(
       color: Colors.amberAccent,
-      height: _getHeight(_staggeredTiles, width),
-      child: StaggeredGridView.count(
+      height: _getHeight(width) + 8,
+      child: ListView.builder(
+        padding: EdgeInsets.only(top: 4),
         physics: NeverScrollableScrollPhysics(),
-        crossAxisCount: _crossAxisCount,
-        staggeredTiles: _staggeredTiles,
-        children: tiles,
-        mainAxisSpacing: _padding,
-        crossAxisSpacing: _padding,
-        padding: EdgeInsets.all(_padding),
+        itemCount: columns.length,
+        itemBuilder: (context, index) {
+          final row = columns[index];
+          if (index == 0) print(row);
+          return Container(
+            height: 44,
+            child: Row(children: row),
+          );
+        },
       ),
     );
   }
 
-  List<StaggeredTile> _getStaggeredTiles(double width) {
-    return entities.map((e) {
-      final textSize = _getTextSize(e);
-      final w = textSize.item1 * _crossAxisCount / width;
-      return StaggeredTile.count(w.ceil(), _mainAxisCount);
-    }).toList();
-  }
+  Widget chipDesign(String label, Color color) => Container(
+        child: Chip(
+          label: Text(
+            label,
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: color,
+          elevation: 4,
+          shadowColor: Colors.grey[50],
+          padding: EdgeInsets.all(4),
+        ),
+      );
 
   // Tuple with width and height
   Tuple2<double, double> _getTextSize(FilterEntity entity) {
@@ -115,22 +131,21 @@ class DynamicGrid extends StatelessWidget {
       maxLines: 1,
     );
 
-    return Tuple2(
-      renderParagraph.getMaxIntrinsicWidth(44) + 16.0,
-      50,
-    );
+    final padding = 0.0;
+
+    return Tuple2(renderParagraph.getMaxIntrinsicWidth(48) + padding, 48);
   }
 
-  double _getHeight(List<StaggeredTile> tiles, double width) {
+  double _getHeight(double width) {
     double lineWidth = 0;
     int numberOfLines = 1;
     double lineHeight = 0.0;
 
     entities.forEach((e) {
       final size = _getTextSize(e);
-      lineHeight = size.item2 ;
+      lineHeight = size.item2;
 
-      if (lineWidth + size.item1 < width) {
+      if (lineWidth + size.item1 <= width) {
         lineWidth += size.item1;
       } else {
         numberOfLines += 1;

@@ -35,6 +35,7 @@ class _FilterPageState extends State<FilterPage> {
       bloc: bloc,
       builder: (context, state) {
         return Scaffold(
+          resizeToAvoidBottomInset: false,
           body: Container(
             decoration: CommonWidgets.decoration,
             child: CustomScrollView(
@@ -71,22 +72,24 @@ class _FilterPageState extends State<FilterPage> {
 
   Widget _body() {
     return SliverFillRemaining(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: <Widget>[
-          _categories(),
-          SizedBox(height: 8.0),
-          _muscles(),
-          SizedBox(height: 16.0),
-          _applyButton(),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            _categories(),
+            SizedBox(height: 8.0),
+            _muscles(),
+            SizedBox(height: 16.0),
+            _applyButton(),
+          ],
+        ),
       ),
     );
   }
 
   Widget _categories() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(left: 8.0),
@@ -104,7 +107,7 @@ class _FilterPageState extends State<FilterPage> {
 
   Widget _muscles() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(left: 8.0),

@@ -11,16 +11,14 @@ class FilterEntityTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 44,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4.0),
-        color: color,
-      ),
+    return Card(
+      color: color,
+      elevation: 0,
       child: InkWell(
         splashColor: Colors.transparent,
         onTap: () => onTap(entity),
-        child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
           child: Text(
             entity.name ?? '',
             style: TextStyle(color: textColor),

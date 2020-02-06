@@ -49,14 +49,15 @@ class _ExercisePageState extends State<ExercisePage> {
 
   Widget _muscles() {
     final width = MediaQuery.of(context).size.width;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         ListViewHeader(leading: Text('MUSCLES INVOLVED')),
-        DynamicGrid.exerciseGrid(
-          width: width,
-          entities: widget.exercise.muscles,
-        ),
+        // DynamicGrid.exerciseGrid(
+        //   width: width,
+        //   entities: widget.exercise.muscles,
+        // ),
       ],
     );
   }
