@@ -5,10 +5,6 @@ export 'add_workout/add_workout_bloc.dart';
 export 'add_workout/add_workout_event.dart';
 export 'add_workout/add_workout_state.dart';
 
-export 'exercise/exercise_bloc.dart';
-export 'exercise/exercise_event.dart';
-export 'exercise/exercise_state.dart';
-
 export 'home/home_bloc.dart';
 export 'home/home_event.dart';
 export 'home/home_state.dart';

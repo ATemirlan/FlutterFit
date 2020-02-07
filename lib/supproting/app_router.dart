@@ -64,11 +64,15 @@ class AppRouter {
     );
   }
 
-  static toExercisePage(BuildContext context, Exercise exercise) {
+  static toExercisePage({
+    BuildContext context,
+    Exercise exercise,
+    Function onTap,
+  }) {
     Navigator.push(
       context,
       CupertinoPageRoute(
-        builder: (context) => ExercisePage(exercise),
+        builder: (context) => ExercisePage(exercise, onTap),
       ),
     );
   }

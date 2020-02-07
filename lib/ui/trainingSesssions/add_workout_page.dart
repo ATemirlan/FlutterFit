@@ -113,8 +113,11 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
 
           return ExerciseCard.library(
             exercise: exercises[index - 1],
-            onTap: () =>
-                AppRouter.toExercisePage(context, exercises[index - 1]),
+            onTap: () => AppRouter.toExercisePage(
+              context: context,
+              exercise: exercises[index - 1],
+              onTap: () => bloc.addExercise(exercises[index - 1]),
+            ),
             onAddTap: () => bloc.addExercise(exercises[index - 1]),
           );
         },
@@ -124,7 +127,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
 
   Widget _filterButton() {
     return IconButton(
-      icon: CommonWidgets.icon(Assets.filter, Colors.grey),
+      icon: CommonWidgets.icon(Assets.filter, Colors.grey, 22),
       onPressed: () {
         AppRouter.toFilterPage(
           context: context,

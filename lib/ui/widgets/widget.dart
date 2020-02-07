@@ -12,11 +12,11 @@ class CommonWidgets {
     ),
   );
 
-  static Image icon(String path, Color color) {
+  static Image icon(String path, Color color, double size) {
     return Image.asset(
       path,
-      width: 22,
-      height: 22,
+      width: size,
+      height: size,
       color: color,
     );
   }

@@ -19,7 +19,6 @@ class FilterPage extends StatefulWidget {
 
 class _FilterPageState extends State<FilterPage> {
   final FilterBloc bloc = FilterBloc();
-  double width = 0;
 
   @override
   void initState() {
@@ -30,7 +29,6 @@ class _FilterPageState extends State<FilterPage> {
 
   @override
   Widget build(BuildContext context) {
-    width = MediaQuery.of(context).size.width;
     return BlocBuilder(
       bloc: bloc,
       builder: (context, state) {
@@ -96,7 +94,6 @@ class _FilterPageState extends State<FilterPage> {
           child: Text('CATEGORY', style: Style.header()),
         ),
         DynamicGrid.filterGrid(
-          width: width,
           entities: bloc.currentState.categories,
           selectedEntities: [bloc.currentState.selectedCategory],
           onTap: (category) => bloc.selectCategory(category),
@@ -114,7 +111,6 @@ class _FilterPageState extends State<FilterPage> {
           child: Text('MUSCLES', style: Style.header()),
         ),
         DynamicGrid.filterGrid(
-          width: width,
           entities: bloc.currentState.muscles,
           selectedEntities: bloc.currentState.selectedMuscles,
           onTap: (muscle) => bloc.selectMuscle(muscle),
