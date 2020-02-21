@@ -16,7 +16,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   @override
   Stream<HomeState> mapEventToState(HomeEvent event) async* {
     if (event is FetchWorkouts) {
-      yield currentState.copyWith(workouts: []);
+      yield state.copyWith(workouts: []);
     } else if (event is SaveWorkout) {
       print(event.workout);
       print(event.workout.toMap());

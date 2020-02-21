@@ -36,11 +36,9 @@ class _ExercisePageState extends State<ExercisePage> {
       trailling: SizedBox(
         height: 34.0,
         width: 34.0,
-        child: IconButton(
-          padding: EdgeInsets.zero, 
+        child: IconButton( 
+          padding: EdgeInsets.zero,
           icon: CommonWidgets.icon(Assets.add, Constants.purple, 30),
-          // icon: Image.asset(Assets.add),
-          // icon: Icon(, size: 28.0),
           onPressed: widget.onTap,
         ),
       ),
@@ -62,7 +60,7 @@ class _ExercisePageState extends State<ExercisePage> {
       ),
     );
   }
-  
+
   Widget _image() {
     final height = MediaQuery.of(context).size.height;
     return Image.asset(

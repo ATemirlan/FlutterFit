@@ -12,7 +12,6 @@ class Category implements FilterEntity {
       name: json['name'],
     );
   }
-
   Map<String, dynamic> toMap() {
     return {
       'pk': pk,

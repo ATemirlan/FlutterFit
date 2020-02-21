@@ -16,6 +16,19 @@ class Exercise {
     this.muscles,
   });
 
+  factory Exercise.fromJSON(Map<String, dynamic> json) {
+    final musclesJson = json['muscles'] as List;
+    final muscles = musclesJson.map((json) => Muscle.fromJSON(json)).toList();
+
+    return Exercise(
+      pk: json['pk'],
+      name: json['name'],
+      description: json['description'],
+      category: Category.fromJSON(json['category']),
+      muscles: muscles,
+    );
+  }
+
   Map<String, dynamic> toMap() {
     final ms = muscles.map((muscle) => muscle.toMap()).toList();
     return {
@@ -25,5 +38,10 @@ class Exercise {
       'category': category.toMap(),
       'muscles': ms,
     };
+  }
+
+  @override
+  String toString() {
+    return '$pk $name';
   }
 }

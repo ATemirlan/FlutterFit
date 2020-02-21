@@ -20,6 +20,9 @@ class FilterPage extends StatefulWidget {
 class _FilterPageState extends State<FilterPage> {
   final FilterBloc bloc = FilterBloc();
 
+  List<Muscle> muscles = [];
+  List<Category> categories = [];
+
   @override
   void initState() {
     super.initState();
@@ -29,23 +32,18 @@ class _FilterPageState extends State<FilterPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder(
-      bloc: bloc,
-      builder: (context, state) {
-        return Scaffold(
-          resizeToAvoidBottomInset: false,
-          body: Container(
-            decoration: CommonWidgets.decoration,
-            child: CustomScrollView(
-              physics: NeverScrollableScrollPhysics(),
-              slivers: <Widget>[
-                _appBar(),
-                _body(),
-              ],
-            ),
-          ),
-        );
-      },
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: Container(
+        decoration: CommonWidgets.decoration,
+        child: CustomScrollView(
+          physics: NeverScrollableScrollPhysics(),
+          slivers: <Widget>[
+            _appBar(),
+            _body(),
+          ],
+        ),
+      ),
     );
   }
 
@@ -69,19 +67,29 @@ class _FilterPageState extends State<FilterPage> {
   }
 
   Widget _body() {
-    return SliverFillRemaining(
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            _categories(),
-            SizedBox(height: 8.0),
-            _muscles(),
-            SizedBox(height: 16.0),
-            _applyButton(),
-          ],
-        ),
-      ),
+    return BlocBuilder(
+      bloc: bloc,
+      builder: (context, state) {
+        if (state is FilterMusclesFetchedState) muscles = state.muscles;
+
+        if (state is FilterCategoriesFetchedState)
+          categories = state.categories;
+
+        return SliverFillRemaining(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                _categories(),
+                SizedBox(height: 8.0),
+                _muscles(),
+                SizedBox(height: 16.0),
+                _applyButton(),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -94,8 +102,8 @@ class _FilterPageState extends State<FilterPage> {
           child: Text('CATEGORY', style: Style.header()),
         ),
         DynamicGrid.filterGrid(
-          entities: bloc.currentState.categories,
-          selectedEntities: [bloc.currentState.selectedCategory],
+          entities: categories,
+          selectedEntities: [bloc.selectedCategory],
           onTap: (category) => bloc.selectCategory(category),
         ),
       ],
@@ -111,8 +119,8 @@ class _FilterPageState extends State<FilterPage> {
           child: Text('MUSCLES', style: Style.header()),
         ),
         DynamicGrid.filterGrid(
-          entities: bloc.currentState.muscles,
-          selectedEntities: bloc.currentState.selectedMuscles,
+          entities: muscles,
+          selectedEntities: bloc.selectedMuscles,
           onTap: (muscle) => bloc.selectMuscle(muscle),
         ),
       ],
@@ -130,10 +138,7 @@ class _FilterPageState extends State<FilterPage> {
         child: InkWell(
           onTap: () {
             Navigator.of(context).pop();
-            widget.onApply(
-              bloc.currentState.selectedCategory,
-              bloc.currentState.selectedMuscles,
-            );
+            widget.onApply(bloc.selectedCategory, bloc.selectedMuscles);
           },
           child: Center(
             child: Text('Apply', style: TextStyle(color: Colors.white)),

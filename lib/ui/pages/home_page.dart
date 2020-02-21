@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:reactive/blocs/bloc.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/supproting/app_router.dart';
@@ -10,25 +9,24 @@ import 'package:reactive/ui/widgets/themes.dart';
 import 'package:reactive/ui/widgets/widget.dart';
 import 'package:reactive/ui/widgets/workout_card.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomePage extends StatefulWidget {
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  _HomePageState createState() => _HomePageState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomePageState extends State<HomePage> {
   HomeBloc bloc = HomeBloc();
   bool isSmallScreen;
   PageController controller;
 
   @override
   void initState() {
-    bloc.dispatch(FetchWorkouts());
+    bloc.add(FetchWorkouts());
     super.initState();
   }
 
   @override
   void dispose() {
-    bloc.dispose();
     super.dispose();
   }
 
@@ -40,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return BlocBuilder(
       bloc: bloc,
       builder: (context, state) {
-        final workouts = bloc.currentState.workouts;
+        final workouts = bloc.state.workouts;
 
         final slivers = workouts.length == 0
             ? [_navigationBar(), _buttons(), _emptyWorkouts()]
@@ -114,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
               AppRouter.toWorkoutPage(
                 training: null,
                 context: context,
-                onSaved: (newWorkout) => bloc.dispatch(SaveWorkout(newWorkout)),
+                onSaved: (newWorkout) => bloc.add(SaveWorkout(newWorkout)),
               );
             },
           ),
@@ -132,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
               workout: workout,
               isNavigation: false,
               isSmallScreen: isSmallScreen,
-//              onTap: () => AppRouter.toStartWorkoutPage(context, workout),
+             onTap: () => AppRouter.toStartWorkoutPage(context, workout),
               onStart: () {},
             ),
           ),
@@ -154,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
             AppRouter.toWorkoutPage(
               training: null,
               context: context,
-              onSaved: (newWorkout) => bloc.dispatch(SaveWorkout(newWorkout)),
+              // onSaved: (newWorkout) => bloc.dispatch(SaveWorkout(newWorkout)),
             );
           },
         ),

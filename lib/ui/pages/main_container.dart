@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:reactive/model/category.dart';
-import 'package:reactive/model/exercise.dart';
-import 'package:reactive/model/muscle.dart';
-import 'home/home.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'home_page.dart';
 
 class MainContainer extends StatefulWidget {
   @override
@@ -19,7 +15,7 @@ class _MainContainerState extends State<MainContainer>
   ];
 
   final containers = [
-    HomeScreen(),
+    HomePage(),
     Container(color: Colors.blue),
   ];
 

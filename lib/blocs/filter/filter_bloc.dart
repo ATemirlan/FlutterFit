@@ -6,48 +6,72 @@ import 'package:reactive/model/category.dart';
 import 'package:reactive/model/muscle.dart';
 
 class FilterBloc extends Bloc<FilterEvent, FilterState> {
-  fetchCategories() => dispatch(FetchCategories());
-  fetchMuscles() => dispatch(FetchMuscles());
-  selectCategory(Category category) => dispatch(SelectCategory(category));
-  selectMuscle(Muscle muscle) => dispatch(SelectMuscle(muscle));
+  fetchCategories() => add(FetchCategories());
+  fetchMuscles() => add(FetchMuscles());
+  selectCategory(Category category) => add(SelectCategory(category));
+  selectMuscle(Muscle muscle) => add(SelectMuscle(muscle));
+
+  final apiClient;
+  List<Muscle> selectedMuscles;
+  Category selectedCategory;
+
+  FilterBloc({
+    List<Muscle> selectedMuscles,
+    this.selectedCategory,
+    ApiClient apiClient,
+  })  : this.apiClient = apiClient ?? ApiClient(),
+        this.selectedMuscles = selectedMuscles ?? [];
 
   @override
-  FilterState get initialState => FilterState.initial();
+  FilterState get initialState => InitialFilterState();
 
   @override
   Stream<FilterState> mapEventToState(
     FilterEvent event,
   ) async* {
     if (event is FetchCategories) {
-      final categories = await _fetchCategories();
-      yield currentState.copyWith(categories: categories);
+      yield await stateFromFetchCategories();
     } else if (event is FetchMuscles) {
-      final muscles = await _fetchMuscles();
-      yield currentState.copyWith(muscles: muscles);
+      yield await stateFromFetchMuscles();
     } else if (event is SelectCategory) {
-      if (currentState.selectedCategory == event.category)
-        yield currentState.copyWith(selectedCategory: null);
-      else
-        yield currentState.copyWith(selectedCategory: event.category);
+      yield stateFromCategorySelected(event.category);
     } else if (event is SelectMuscle) {
-      List<Muscle> selectedMuscles = currentState.selectedMuscles;
-
-      if (selectedMuscles.contains(event.muscle))
-        selectedMuscles.remove(event.muscle);
-      else
-        selectedMuscles.add(event.muscle);
-
-      yield currentState.copyWith(selectedMuscles: selectedMuscles);
+      yield stateFromMuscleSelected(event.muscle);
     }
   }
 
-  Future<List<Category>> _fetchCategories() async {
-    final categories = await ApiClient.getCategories();
-    return categories;
+  Future<FilterCategoriesFetchedState> stateFromFetchCategories() async {
+    final categories = await apiClient.getCategories();
+    return FilterCategoriesFetchedState(categories);
   }
 
-  Future<List<Muscle>> _fetchMuscles() async {
-    final muscles = await ApiClient.getMuscles();
-    return muscles;
+  Future<FilterMusclesFetchedState> stateFromFetchMuscles() async {
+    final muscles = await apiClient.getMuscles();
+    return FilterMusclesFetchedState(muscles);
+  }
+
+  FilterMuscleSelectedState stateFromMuscleSelected(Muscle muscle) {
+    updateMuscles(muscle);
+    return FilterMuscleSelectedState(selectedMuscles);
+  }
+
+  FilterCategorySelectedState stateFromCategorySelected(Category category) {
+    updateCategory(category);
+    return FilterCategorySelectedState(category);
+  }
+
+  updateMuscles(Muscle muscle) {
+    selectedCategory = null;
+
+    if (selectedMuscles.contains(muscle)) {
+      selectedMuscles.remove(muscle);
+    } else {
+      selectedMuscles.add(muscle);
+    }
+  }
+
+  updateCategory(Category category) {
+    selectedCategory = category;
+    selectedMuscles = [];
   }
 }

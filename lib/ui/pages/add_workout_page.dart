@@ -22,46 +22,43 @@ class AddWorkoutPage extends StatefulWidget {
 class _AddWorkoutPageState extends State<AddWorkoutPage> {
   AddWorkoutBloc bloc = AddWorkoutBloc();
   ScrollController _scrollController = ScrollController();
-  TextEditingController _searchController;
+  // TextEditingController _searchController;
+
+  List<Exercise> exercises = [];
+  List<Exercise> selectedExercises = [];
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_scrollListener);
-    _searchController = TextEditingController();
-    bloc.fetchActivities();
+    // _searchController = TextEditingController();
+    bloc.fetchExercises();
   }
 
   @override
   void dispose() {
     super.dispose();
-    bloc.dispose();
   }
 
   _scrollListener() {
     if (_scrollController.offset >=
             _scrollController.position.maxScrollExtent &&
         !_scrollController.position.outOfRange) {
-      bloc.fetchAdditionalExercises();
+      bloc.fetchNextExercises();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder(
-      bloc: bloc,
-      builder: (context, state) {
-        return Scaffold(
-          resizeToAvoidBottomInset: false,
-          body: CustomScrollView(
-            physics: NeverScrollableScrollPhysics(),
-            slivers: <Widget>[
-              _appBar(),
-              _body(),
-            ],
-          ),
-        );
-      },
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: CustomScrollView(
+        physics: NeverScrollableScrollPhysics(),
+        slivers: <Widget>[
+          _appBar(),
+          _body(),
+        ],
+      ),
     );
   }
 
@@ -80,19 +77,30 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
 
     return SliverFillRemaining(
       hasScrollBody: true,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: <Widget>[
-          _library(width),
-          _selected(width),
-        ],
+      child: BlocBuilder(
+        bloc: bloc,
+        builder: (context, state) {
+          if (state is FetchedExercisesState) {
+            exercises = state.exercises;
+          }
+
+          if (state is SelectedExercisesChangedState) {
+            selectedExercises = state.selectedExercises;
+          }
+
+          return ListView(
+            scrollDirection: Axis.horizontal,
+            children: <Widget>[
+              _library(width),
+              _selected(width),
+            ],
+          );
+        },
       ),
     );
   }
 
   Widget _library(double width) {
-    List<Exercise> exercises = bloc.currentState.allExercises;
-
     return Container(
       width: width,
       color: Colors.white,
@@ -131,16 +139,16 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
       onPressed: () {
         AppRouter.toFilterPage(
           context: context,
-          onComplete: (category, muscles) =>
-              bloc.applyFilter(category, muscles),
+          onComplete: (category, muscles) => bloc.applyFilter(
+            category: category,
+            muscles: muscles,
+          ),
         );
       },
     );
   }
 
   Widget _selected(double width) {
-    final selectedExercises = bloc.currentState.workout.activities;
-
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,

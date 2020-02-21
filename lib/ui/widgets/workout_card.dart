@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sparkline/flutter_sparkline.dart';
-import 'package:reactive/supproting/app_router.dart';
 import 'widget.dart';
 import 'package:reactive/model/model.dart';
 import 'themes.dart';

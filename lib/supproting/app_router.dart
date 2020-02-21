@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:reactive/model/category.dart';
 import 'package:reactive/model/model.dart';
 import 'package:reactive/model/muscle.dart';
-import 'package:reactive/ui/trainingSesssions/add_workout_page.dart';
-import 'package:reactive/ui/trainingSesssions/exercise_page.dart';
-import 'package:reactive/ui/trainingSesssions/filter_page.dart';
+import 'package:reactive/ui/pages/add_workout_page.dart';
+import 'package:reactive/ui/pages/exercise_page.dart';
+import 'package:reactive/ui/pages/filter_page.dart';
 
 class AppRoutes {
   static const homePage = '/homePage';
@@ -14,10 +14,10 @@ class AppRoutes {
 }
 
 class AppRouter {
-//  static toStartWorkoutPage(BuildContext context, Workout workout) {
-//    Navigator.of(context)
-//        .push(FadePageRoute(widget: WorkoutPage(workout)));
-//  }
+  static toStartWorkoutPage(BuildContext context, Workout workout) {
+    //  Navigator.of(context)
+    //      .push(FadePageRoute(widget: WorkoutPage(workout)));
+  }
 
   static toWorkoutPage({
     BuildContext context,
@@ -76,30 +76,4 @@ class AppRouter {
       ),
     );
   }
-
-//   static toAddExercisePage({
-//     BuildContext context,
-//     Exercise exercise,
-//     Function onSave,
-//   }) {
-//     if (exercise != null) {
-//       final newExercise = Exercise(
-// //        id: exercise.id,
-// //        type: exercise.type,
-// //        title: exercise.title,
-//           );
-
-//       Navigator.push(
-//         context,
-//         CupertinoPageRoute(
-//           builder: (context) => ExercisePage(newExercise),
-//         ),
-//       );
-//     } else {
-//       Navigator.push(
-//         context,
-//         CupertinoPageRoute(builder: (context) => ExercisePage(null)),
-//       );
-//     }
-//   }
 }

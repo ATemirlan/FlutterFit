@@ -3,86 +3,106 @@ import 'package:reactive/model/category.dart';
 import 'package:reactive/model/muscle.dart';
 
 class ApiClient {
-  static const limit = 15;
+  final Firestore instance;
+  final int limit;
 
-  static Future<QuerySnapshot> getExercisesSnapshot() async {
-    return await Firestore.instance
-        .collection('exercises')
-        .orderBy('name', descending: false)
-        .limit(limit)
-        .getDocuments();
-  }
+  ApiClient({
+    Firestore instance,
+    this.limit = 15,
+  }) : instance = instance ?? Firestore.instance;
 
-  static Future<QuerySnapshot> getExercisesSnapshotAfter(
-      DocumentSnapshot lastSnapshot) async {
-    return await Firestore.instance
-        .collection('exercises')
-        .orderBy('name', descending: false)
-        .startAfterDocument(lastSnapshot)
-        .limit(limit)
-        .getDocuments();
-  }
-
-  static Future<QuerySnapshot> getExercisesWithCategory(
-      Category category) async {
-    return await Firestore.instance
-        .collection('exercises')
-        .orderBy('name', descending: false)
-        .limit(limit)
-        .where('category.pk', isEqualTo: category.pk)
-        .getDocuments();
-  }
-
-  static Future<QuerySnapshot> getExercisesWithCategoryAfterSnapshot(
-    Category category,
-    DocumentSnapshot lastSnapshot,
-  ) async {
-    return await Firestore.instance
-        .collection('exercises')
-        .orderBy('name', descending: false)
-        .limit(limit)
-        .where('category.pk', isEqualTo: category.pk)
-        .startAfterDocument(lastSnapshot)
-        .getDocuments();
-  }
-
-  static Future<QuerySnapshot> getExercisesWithMuscles(
-      List<Muscle> muscles) async {
-    final mapMuscles = muscles.map((m) => m.toMap()).toList();
-
-    return await Firestore.instance
-        .collection('exercises')
-        .orderBy('name', descending: false)
-        .limit(limit)
-        .where('muscles', arrayContainsAny: mapMuscles)
-        .getDocuments();
-  }
-
-  static Future<QuerySnapshot> getExercisesWithMusclesAfterSnapshot(
-    List<Muscle> muscles,
-    DocumentSnapshot lastSnapshot,
-  ) async {
-    final mapMuscles = muscles.map((m) => m.toMap()).toList();
-    return await Firestore.instance
-        .collection('exercises')
-        .orderBy('name', descending: false)
-        .limit(limit)
-        .startAfterDocument(lastSnapshot)
-        .where('muscles', arrayContainsAny: mapMuscles)
-        .getDocuments();
-  }
-
-  static Future<List<Category>> getCategories() async {
-    final snapshots =
-        await Firestore.instance.collection('categories').getDocuments();
-    return snapshots.documents
+  Future<List<Category>> getCategories() async {
+    final collectionReference = instance.collection('categories');
+    final querySnapshot = await collectionReference.getDocuments();
+    final categories = querySnapshot.documents
         .map((doc) => Category.fromJSON(doc.data))
         .toList();
+    return categories;
   }
 
-  static Future<List<Muscle>> getMuscles() async {
-    final snapshots =
-        await Firestore.instance.collection('muscles').getDocuments();
-    return snapshots.documents.map((doc) => Muscle.fromJSON(doc.data)).toList();
+  Future<List<Muscle>> getMuscles() async {
+    final collectionReference = instance.collection('muscles');
+    final querySnapshot = await collectionReference.getDocuments();
+    final muscles = querySnapshot.documents
+        .map((doc) => Muscle.fromJSON(doc.data))
+        .toList();
+    return muscles;
+  }
+
+  Future<List<DocumentSnapshot>> getInitialExercises({
+    Category category,
+    List<Muscle> muscles,
+  }) async {
+    final collectionReference = instance.collection('exercises');
+    final query =
+        collectionReference.limit(limit).orderBy('name', descending: false);
+    final docs = await query.getDocuments();
+    return docs.documents;
+  }
+
+  Future<List<DocumentSnapshot>> getNextExercises({
+    DocumentSnapshot lastSnapshot,
+  }) async {
+    final collectionReference = instance.collection('exercises');
+    final query = collectionReference
+        .limit(limit)
+        .orderBy('name', descending: false)
+        .startAfterDocument(lastSnapshot);
+    final docs = await query.getDocuments();
+    return docs.documents;
+  }
+
+  Future<List<DocumentSnapshot>> getInitialExercisesWithCategory({
+    Category category,
+  }) async {
+    final collectionReference = instance.collection('exercises');
+    final query = collectionReference
+        .limit(limit)
+        .orderBy('name', descending: false)
+        .where('category.pk', isEqualTo: category.pk);
+    final docs = await query.getDocuments();
+    return docs.documents;
+  }
+
+  Future<List<DocumentSnapshot>> getNextExercisesWithCategory({
+    Category category,
+    DocumentSnapshot lastSnapshot,
+  }) async {
+    final collectionReference = instance.collection('exercises');
+    final query = collectionReference
+        .limit(limit)
+        .orderBy('name', descending: false)
+        .where('category.pk', isEqualTo: category.pk)
+        .startAfterDocument(lastSnapshot);
+    final docs = await query.getDocuments();
+    return docs.documents;
+  }
+
+  Future<List<DocumentSnapshot>> getInitialExercisesWithMuscles({
+    List<Muscle> muscles,
+  }) async {
+    final mapMuscles = muscles.map((m) => m.toMap()).toList();
+    final collectionReference = instance.collection('exercises');
+    final query = collectionReference
+        .limit(limit)
+        .orderBy('name', descending: false)
+        .where('muscles', arrayContainsAny: mapMuscles);
+    final docs = await query.getDocuments();
+    return docs.documents;
+  }
+
+  Future<List<DocumentSnapshot>> getNextExercisesWithMuscles({
+    List<Muscle> muscles,
+    DocumentSnapshot lastSnapshot,
+  }) async {
+    final mapMuscles = muscles.map((m) => m.toMap()).toList();
+    final collectionReference = instance.collection('exercises');
+    final query = collectionReference
+        .limit(limit)
+        .orderBy('name', descending: false)
+        .where('muscles', arrayContainsAny: mapMuscles)
+        .startAfterDocument(lastSnapshot);
+    final docs = await query.getDocuments();
+    return docs.documents;
   }
 }
