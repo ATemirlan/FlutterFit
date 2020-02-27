@@ -2,21 +2,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:reactive/api_client/api_client.dart';
-import 'package:reactive/blocs/bloc.dart';
-import 'package:reactive/model/category.dart';
-import 'package:reactive/model/muscle.dart';
-import 'mocks/data_mock.dart';
+import 'package:reactive/core/services/api_client.dart';
+import 'package:reactive/filter/bloc/filter_barrel.dart';
 
-class FilterBlockMock extends Mock implements FilterBloc {
-  @override
-  List<Muscle> selectedMuscles;
-
-  @override
-  Category selectedCategory;
-
-  FilterBlockMock({this.selectedMuscles, this.selectedCategory});
-}
+import 'stubs/stubs.dart';
 
 class ApiClientMock extends Mock implements ApiClient {}
 
@@ -29,94 +18,57 @@ void main() {
 
     setUp(() {
       apiClient = ApiClientMock();
-      filterBloc = FilterBloc(apiClient: apiClient);
+      filterBloc = FilterBloc(
+        apiClient: apiClient,
+      );
+    });
+
+    tearDown(() {
+      filterBloc.close();
     });
 
     test('initial state', () {
-      expect(filterBloc.initialState is InitialFilterState, true);
+      expect(filterBloc.initialState is FilterInitialState, true);
     });
 
     blocTest(
       'emits categories',
-      build: () {
-        when(apiClient.getCategories())
-            .thenAnswer((_) => Future.value([]));
+      build: () async {
+        when(apiClient.getCategories()).thenAnswer((_) => Future.value([]));
         return filterBloc;
       },
-      act: (b) async => await b.fetchCategories(),
-      expect: [
-        isA<InitialFilterState>(),
-        isA<FilterCategoriesFetchedState>(),
-      ],
+      act: (b) => b.fetchCategories(),
+      expect: [CategoriesFetched([])],
     );
 
     blocTest(
       'emits muscles',
-      build: () {
-        when(apiClient.getMuscles())
-            .thenAnswer((_) => Future.value([]));
+      build: () async {
+        when(apiClient.getMuscles()).thenAnswer((_) => Future.value([]));
         return filterBloc;
       },
-      act: (bloc) async => await bloc.fetchMuscles(),
-      expect: [
-        isA<InitialFilterState>(),
-        isA<FilterMusclesFetchedState>(),
-      ],
+      act: (bloc) => bloc.fetchMuscles(),
+      expect: [MusclesFetched([])],
     );
 
     blocTest(
-      'emits state from muscle selection',
-      build: () => filterBloc,
-      act: (bloc) async => await bloc.selectMuscle(musclesMock.last),
+      'emits state from muscle or category selection',
+      build: () async => filterBloc,
+      act: (bloc) async {
+        await bloc.selectMuscle(muscleObjects.last);
+        await bloc.selectMuscle(muscleObjects.first);
+        await bloc.selectCategory(categoryObjects.first);
+        await bloc.selectCategory(categoryObjects.last);
+        await bloc.selectCategory(categoryObjects.last);
+        await bloc.selectMuscle(muscleObjects.last);
+      },
       expect: [
-        isA<InitialFilterState>(),
-        isA<FilterMuscleSelectedState>(),
+        FilterChanged(muscles: [muscleObjects.last]),
+        FilterChanged(muscles: [muscleObjects.last, muscleObjects.first]),
+        FilterChanged(muscles: [], category: categoryObjects.first),
+        FilterChanged(muscles: [], category: categoryObjects.last),
+        FilterChanged(muscles: [muscleObjects.last]),
       ],
     );
-
-    blocTest(
-      'emits state from category selection',
-      build: () => filterBloc,
-      act: (bloc) async => await bloc.selectCategory(categoriesMock.first),
-      expect: [
-        isA<InitialFilterState>(),
-        isA<FilterCategorySelectedState>(),
-      ],
-    );
-  });
-
-  group('bloc functions', () {
-    test('update muscles', () {
-      //ignore: close_sinks
-      final bloc = FilterBloc(
-        selectedMuscles: [musclesMock[0], musclesMock[1]],
-        selectedCategory: categoriesMock.first,
-      );
-
-      bloc.updateMuscles(musclesMock.last);
-      expect(bloc.selectedMuscles.length, 3);
-      expect(bloc.selectedCategory, null);
-
-      bloc.updateMuscles(musclesMock.last);
-      expect(bloc.selectedMuscles.length, 2);
-      expect(bloc.selectedCategory, null);
-
-      bloc.updateMuscles(musclesMock.first);
-      bloc.updateMuscles(musclesMock[1]);
-      expect(bloc.selectedMuscles.length, 0);
-      expect(bloc.selectedCategory, null);
-    });
-
-    test('update category', () {
-      //ignore: close_sinks
-      final bloc = FilterBloc(
-        selectedMuscles: [musclesMock[0], musclesMock[1]],
-        selectedCategory: categoriesMock.first,
-      );
-
-      bloc.updateCategory(categoriesMock.first);
-      expect(bloc.selectedCategory, categoriesMock.first);
-      expect(bloc.selectedMuscles, []);
-    });
   });
 }

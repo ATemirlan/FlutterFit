@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 
-import 'ui/pages/main_container.dart';
+import 'main_container.dart';
 
 void main() => runApp(MyApp());
 

@@ -1,6 +1,4 @@
-import 'package:reactive/model/category.dart';
-import 'package:reactive/model/exercise.dart';
-import 'package:reactive/model/muscle.dart';
+import 'package:reactive/core/model/model.dart';
 
 class Verificator {
   static bool verifyMuscle(Muscle muscle, Map<String, dynamic> data) {

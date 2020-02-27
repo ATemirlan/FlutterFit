@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
+import 'package:reactive/core/services/api_client.dart';
 
-import 'package:reactive/api_client/api_client.dart';
 import 'verification_fucntions/verificator.dart';
 
-import 'mocks/api_mocks.dart';
-import 'mocks/data_mock.dart';
+import 'test_mocks/api_mocks.dart';
+import 'stubs/stubs.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -21,15 +21,14 @@ void main() {
     when(store.collection('categories')).thenReturn(collectionReference);
     when(collectionReference.getDocuments())
         .thenAnswer((_) => Future.value(querySnapshot));
-    when(querySnapshot.documents).thenReturn(categoriesDataMock
-        .map((d) => DocumentSnaphsotMock(mockData: d))
-        .toList());
+    when(querySnapshot.documents).thenReturn(
+        categoryData.map((d) => DocumentSnaphsotMock(mockData: d)).toList());
 
     final categories = await apiClient.getCategories();
 
-    for (int i = 0; i < categoriesDataMock.length; i++) {
-      expect(
-          Verificator.verifyCategory(categories[i], categoriesDataMock[i]), true);
+    for (int i = 0; i < categoryData.length; i++) {
+      expect(Verificator.verifyCategory(categories[i], categoryData[i]),
+          true);
     }
   });
 
@@ -41,20 +40,20 @@ void main() {
     when(collectionReference.getDocuments())
         .thenAnswer((_) => Future.value(querySnapshot));
     when(querySnapshot.documents).thenReturn(
-        musclesDataMock.map((d) => DocumentSnaphsotMock(mockData: d)).toList());
+        muscleData.map((d) => DocumentSnaphsotMock(mockData: d)).toList());
 
     final muscles = await apiClient.getMuscles();
 
-    for (int i = 0; i < musclesDataMock.length; i++) {
-      expect(Verificator.verifyMuscle(muscles[i], musclesDataMock[i]), true);
+    for (int i = 0; i < muscleData.length; i++) {
+      expect(Verificator.verifyMuscle(muscles[i], muscleData[i]), true);
     }
   });
 
   group('get exercises', () {
-    final firstPageDocumentSnaphots = firstPageExercisesDataMock
+    final firstPageDocumentSnaphots = [exerciseData[0], exerciseData[1]]
         .map((e) => DocumentSnaphsotMock(mockData: e))
         .toList();
-    final secondPageDocumentSnaphots = secondPageExercisesDataMock
+    final secondPageDocumentSnaphots = [exerciseData[2], exerciseData[3]]
         .map((e) => DocumentSnaphsotMock(mockData: e))
         .toList();
 
@@ -70,7 +69,7 @@ void main() {
       when(q2.getDocuments()).thenAnswer((_) => Future.value(querySnapshot));
       when(querySnapshot.documents).thenReturn(firstPageDocumentSnaphots);
 
-      final exercises = await apiClient.getInitialExercises();
+      final exercises = await apiClient.getExercises();
 
       expect(exercises.length, limit);
 
