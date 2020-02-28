@@ -154,16 +154,20 @@ class ExerciseCard extends StatelessWidget {
   }
 
   Widget _muscleCells(List<Muscle> muscles) {
+    if (muscles.length == 0) return Container();
+    
+    final widgets = muscles.map((m) {
+      return Column(
+        children: <Widget>[
+          _muscleCell(m),
+          SizedBox(height: 4),
+        ],
+      );
+    }).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: muscles.map((m) {
-        return Column(
-          children: <Widget>[
-            _muscleCell(m),
-            SizedBox(height: 4),
-          ],
-        );
-      }).toList(),
+      children: widgets,
     );
   }
 

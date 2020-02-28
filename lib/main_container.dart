@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:reactive/home/ui/home_page.dart';
+import 'package:reactive/scenes/home/ui/home_page.dart';
 
 class MainContainer extends StatefulWidget {
   @override

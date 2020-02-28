@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:reactive/core/model/model.dart';
 import 'package:reactive/core/services/api_client.dart';
-import 'package:reactive/filter/bloc/filter_barrel.dart';
+import 'package:reactive/scenes/filter/bloc/filter_barrel.dart';
 
 class FilterBloc extends Bloc<FilterEvent, FilterState> {
   fetchCategories() => add(FetchCategories());

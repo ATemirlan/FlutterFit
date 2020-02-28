@@ -4,7 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/core/model/model.dart';
 import 'package:reactive/core/supproting/constsants.dart';
-import 'package:reactive/filter/bloc/filter_barrel.dart';
+import 'package:reactive/scenes/filter/bloc/filter_barrel.dart';
 import 'package:reactive/core/widgets/dynamic_grid.dart';
 import 'package:reactive/core/widgets/themes.dart';
 import 'package:reactive/core/widgets/widget.dart';

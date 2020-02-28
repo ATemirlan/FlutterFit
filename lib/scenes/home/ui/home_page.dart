@@ -7,7 +7,7 @@ import 'package:reactive/core/supproting/utils.dart';
 import 'package:reactive/core/widgets/themes.dart';
 import 'package:reactive/core/widgets/widget.dart';
 import 'package:reactive/core/widgets/workout_card.dart';
-import 'package:reactive/home/bloc/home_bloc_barrel.dart';
+import 'package:reactive/scenes/home/bloc/home_bloc_barrel.dart';
 
 class HomePage extends StatefulWidget {
   @override

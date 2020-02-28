@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:reactive/core/services/api_client.dart';
-import 'package:reactive/filter/bloc/filter_barrel.dart';
+import 'package:reactive/scenes/filter/bloc/filter_barrel.dart';
 
 import 'stubs/stubs.dart';
-
-class ApiClientMock extends Mock implements ApiClient {}
+import 'test_mocks/api_mocks.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

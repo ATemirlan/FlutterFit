@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:reactive/add_workout/ui/add_workout_page.dart';
+import 'package:reactive/scenes/add_workout/ui/add_workout_page.dart';
 import 'package:reactive/core/model/model.dart';
-import 'package:reactive/exercise_details/ui/exercise_page.dart';
-import 'package:reactive/filter/ui/filter_page.dart';
+import 'package:reactive/scenes/exercise_details/ui/exercise_page.dart';
+import 'package:reactive/scenes/filter/ui/filter_page.dart';
 
 class AppRoutes {
   static const homePage = '/homePage';

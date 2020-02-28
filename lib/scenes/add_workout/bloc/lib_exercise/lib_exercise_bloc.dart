@@ -1,32 +1,34 @@
 import 'dart:async';
+
+import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reactive/core/model/model.dart';
 import 'package:reactive/core/services/api_client.dart';
-import 'add_workout_barrel.dart';
 
-class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
+part 'lib_exercise_state.dart';
+part 'lib_exercise_event.dart';
+
+class LibExercisesBloc extends Bloc<LibExerciseEvent, LibExerciseState> {
   fetchExercises({Category category, List<Muscle> muscles}) =>
       add(FetchExercises(category: category, muscles: muscles));
   fetchNextExercises({Category category, List<Muscle> muscles}) =>
       add(FetchNextExercises(category: category, muscles: muscles));
-  addExercise(Exercise exercise) => add(AddExercise(exercise));
-  removeExercise(Exercise exercise) => add(RemoveExercise(exercise));
   updateFilter({Category category, List<Muscle> muscles}) =>
       add(UpdateFilter(category, muscles));
 
   final ApiClient _apiClient;
 
-  AddWorkoutBloc({ApiClient apiClient}) : _apiClient = apiClient ?? ApiClient();
+  LibExercisesBloc({ApiClient apiClient}) : _apiClient = apiClient ?? ApiClient();
 
   @override
-  AddWorkoutState get initialState => InitialAddWorkoutState();
+  LibExerciseState get initialState => InitialAddWorkoutState();
 
   @override
-  Stream<AddWorkoutState> mapEventToState(
-    AddWorkoutEvent event,
+  Stream<LibExerciseState> mapEventToState(
+    LibExerciseEvent event,
   ) async* {
-    print(event);
     if (event is FetchExercises) {
       yield* mapFetchExercisesToState(
         category: event.category,
@@ -37,14 +39,10 @@ class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
         category: event.category,
         muscles: event.muscles,
       );
-    } else if (event is AddExercise) {
-      yield* stateFromAddExercise(event.exercise);
-    } else if (event is RemoveExercise) {
-      yield* stateFromRemoveExercise(event.exercise);
     }
   }
 
-  Stream<AddWorkoutState> mapFetchExercisesToState({
+  Stream<LibExerciseState> mapFetchExercisesToState({
     Category category,
     List<Muscle> muscles,
   }) async* {
@@ -62,7 +60,7 @@ class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
     );
   }
 
-  Stream<AddWorkoutState> mapFetchNextExercisesToState({
+  Stream<LibExerciseState> mapFetchNextExercisesToState({
     Category category,
     List<Muscle> muscles,
   }) async* {
@@ -84,34 +82,6 @@ class AddWorkoutBloc extends Bloc<AddWorkoutEvent, AddWorkoutState> {
         lastSnapshot: fetchedSnapshots.last,
       );
     }
-  }
-
-  Stream<ExercisesFetched> stateFromAddExercise(Exercise exercise) async* {
-    if (state is ExercisesFetched) {
-      // List<Exercise> selectedExercises =
-      //     List.from((state as ExercisesFetched).selectedExercises);
-
-      // yield ExercisesFetched(
-      //   exercises: currentState.exercises,
-      //   selectedExercises: selectedExercises..add(exercise),
-      //   lastSnapshot: currentState.lastSnapshot,
-      // );
-    }
-  }
-
-  Stream<ExercisesFetched> stateFromRemoveExercise(Exercise exercise) async* {
-    // final currentState = state;
-
-    // if (currentState is ExercisesFetched) {
-    //   List<Exercise> selectedExercises =
-    //       List.from(currentState.selectedExercises);
-
-    //   yield ExercisesFetched(
-    //     exercises: currentState.exercises,
-    //     selectedExercises: selectedExercises..remove(exercise),
-    //     lastSnapshot: currentState.lastSnapshot,
-    //   );
-    // }
   }
 
   Future<List<DocumentSnapshot>> _fetchDocumentSnapshotsWithFilter({
