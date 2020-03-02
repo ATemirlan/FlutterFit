@@ -108,7 +108,6 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
             padding: EdgeInsets.zero,
             controller: _scrollController,
             itemCount: _exercises.length + 1,
-            physics: AlwaysScrollableScrollPhysics(),
             itemBuilder: (context, index) {
               if (index == 0) {
                 return Padding(
@@ -125,8 +124,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
                 onTap: () => AppRouter.toExercisePage(
                   context: context,
                   exercise: _exercises[index - 1],
-                  onTap: () =>
-                      _selectedBloc.addExercise(_exercises[index - 1]),
+                  onTap: () => _selectedBloc.addExercise(_exercises[index - 1]),
                 ),
                 onAddTap: () =>
                     _selectedBloc.addExercise(_exercises[index - 1]),
@@ -159,7 +157,6 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
       bloc: _selectedBloc,
       builder: (context, state) {
         if (state is SelectedExercisesUpdated) {
-
           _selectedExercises = state.selectedExercises;
         }
 
@@ -188,8 +185,8 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
 
               return ExerciseCard.workout(
                 exercise: _selectedExercises[index - 1],
-                onRemoveTap: () => _selectedBloc
-                    .removeExercise(_selectedExercises[index - 1]),
+                onRemoveTap: () =>
+                    _selectedBloc.removeExercise(_selectedExercises[index - 1]),
               );
             },
           ),

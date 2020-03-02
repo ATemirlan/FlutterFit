@@ -8,7 +8,6 @@ import 'widget.dart';
 enum ExerciseCardType {
   library,
   workout,
-  activityManager,
 }
 
 class ExerciseCard extends StatelessWidget {
@@ -50,143 +49,54 @@ class ExerciseCard extends StatelessWidget {
     );
   }
 
-  factory ExerciseCard.activityManager({
-    final Exercise exercise,
-    final Function onTap,
-  }) {
-    return ExerciseCard(
-      exercise: exercise,
-      onTap: onTap,
-      type: ExerciseCardType.activityManager,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    Widget content;
+    Widget icon;
 
     switch (type) {
       case ExerciseCardType.library:
-        content = _libraryExercise();
+        icon = IconButton(icon: Image.asset(Assets.add), onPressed: onAddTap);
         break;
       case ExerciseCardType.workout:
-        content = _workoutExercise();
-        break;
-      case ExerciseCardType.activityManager:
-        content = _activityManagerActivity();
+        icon =
+            IconButton(icon: Image.asset(Assets.minus), onPressed: onRemoveTap);
         break;
     }
 
-    return InkWell(
-      onTap: onTap,
-      child: Column(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(left: 16.0),
-            child: content,
-          ),
-          Separator(),
-        ],
-      ),
-    );
-  }
-
-  Widget _libraryExercise() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: <Widget>[
-        Expanded(child: _body()),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: IconButton(icon: Image.asset(Assets.add), onPressed: onAddTap),
-        ),
-      ],
-    );
-  }
-
-  Widget _workoutExercise() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: <Widget>[
-        IconButton(icon: Image.asset(Assets.minus), onPressed: onRemoveTap),
-        Expanded(child: _body()),
-      ],
-    );
-  }
-
-  Widget _activityManagerActivity() {
-    return InkWell(
-      onTap: onTap,
-      child: _body(),
-    );
-  }
-
-  Widget _body() {
-    return Container(
-      child: Row(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Image.asset(
-              Utils.getAssetFromMuscles(exercise.muscles),
-              height: 50,
-              width: 36,
-              fit: BoxFit.fill,
-            ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(exercise.name, style: Style.bodyBlack()),
-                    _muscleCells(exercise.muscles),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _muscleCells(List<Muscle> muscles) {
-    if (muscles.length == 0) return Container();
-    
-    final widgets = muscles.map((m) {
-      return Column(
-        children: <Widget>[
-          _muscleCell(m),
-          SizedBox(height: 4),
-        ],
-      );
-    }).toList();
-
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: widgets,
+      children: <Widget>[
+        _body(icon),
+        Separator(),
+      ],
     );
   }
 
-  Widget _muscleCell(Muscle muscle) {
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.rectangle,
-        border: Border.all(
-          color: Constants.separatorColor,
-          width: 1,
+  Widget _body(Widget icon) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 16.0),
+        child: Image.asset(
+          Utils.getAssetFromMuscles(exercise.muscles),
+          height: 44,
+          width: 32,
+          fit: BoxFit.fill,
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Text(
-          muscle.name,
-          style: Style.subTitle(),
-        ),
+      title: Text(
+        exercise.name,
+        style: TextStyle(fontSize: 17),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
+      subtitle: Text(
+        exercise.category.name,
+        style: TextStyle(fontSize: 17),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: icon,
+      onTap: onTap,
     );
   }
 }
