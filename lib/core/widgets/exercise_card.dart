@@ -51,52 +51,64 @@ class ExerciseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget icon;
+    Widget body;
 
     switch (type) {
       case ExerciseCardType.library:
-        icon = IconButton(icon: Image.asset(Assets.add), onPressed: onAddTap);
+        body = _libraryExercise();
         break;
       case ExerciseCardType.workout:
-        icon =
-            IconButton(icon: Image.asset(Assets.minus), onPressed: onRemoveTap);
+        body = _workoutExercise();
         break;
     }
 
-    return Column(
-      children: <Widget>[
-        _body(icon),
-        Separator(),
-      ],
+    return Column(children: [body, Separator()]);
+  }
+
+  Widget _libraryExercise() {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: _asset(),
+      title: _text(exercise.name),
+      subtitle: _text(exercise.category.name),
+      trailing: IconButton(
+        icon: Image.asset(Assets.add),
+        onPressed: onAddTap,
+      ),
+      onTap: onTap,
     );
   }
 
-  Widget _body(Widget icon) {
+  Widget _workoutExercise() {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 16.0),
-        child: Image.asset(
-          Utils.getAssetFromMuscles(exercise.muscles),
-          height: 44,
-          width: 32,
-          fit: BoxFit.fill,
-        ),
+      leading: IconButton(
+        icon: Image.asset(Assets.minus),
+        onPressed: onRemoveTap,
       ),
-      title: Text(
-        exercise.name,
-        style: TextStyle(fontSize: 17),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      title: _text(exercise.name),
+      subtitle: _text(exercise.category.name),
+    );
+  }
+
+  Widget _asset() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0),
+      child: Image.asset(
+        Utils.getAssetFromMuscles(exercise.muscles),
+        height: 44,
+        width: 32,
+        fit: BoxFit.fill,
       ),
-      subtitle: Text(
-        exercise.category.name,
-        style: TextStyle(fontSize: 17),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: icon,
-      onTap: onTap,
+    );
+  }
+
+  Widget _text(String text) {
+    return Text(
+      text,
+      style: TextStyle(fontSize: 17),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }
