@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:reactive/scenes/add_workout/ui/add_workout_page.dart';
+
 import 'package:reactive/core/model/model.dart';
+import 'package:reactive/scenes/add_exercises/ui/add_workout_page.dart';
+import 'package:reactive/scenes/create_workout/ui/create_workout_page.dart';
 import 'package:reactive/scenes/exercise_details/ui/exercise_page.dart';
 import 'package:reactive/scenes/filter/ui/filter_page.dart';
 
@@ -36,7 +38,7 @@ class AppRouter {
         context,
         CupertinoPageRoute(
           fullscreenDialog: true,
-          builder: (context) => AddWorkoutPage(newTraining, onSaved),
+          builder: (context) => AddExercisesPage(newTraining, onSaved),
         ),
       );
     } else {
@@ -44,11 +46,7 @@ class AppRouter {
         context,
         CupertinoPageRoute(
           fullscreenDialog: true,
-          builder: (context) => AddWorkoutPage(null, onSaved),
-          // builder: (context) => BlocProvider(
-          //   child: AddWorkoutPage(null, onSaved),
-          //   create: (context) => AddWorkoutBloc()..fetchExercises(),
-          // ),
+          builder: (context) => AddExercisesPage(null, onSaved),
         ),
       );
     }
@@ -64,12 +62,6 @@ class AppRouter {
         maintainState: true,
         builder: (context) {
           return FilterPage((c, m) => onComplete(c, m));
-          // return BlocProvider(
-          //   create: (context) => FilterBloc(apiClient: ApiClient())
-          //     ..fetchMuscles()
-          //     ..fetchCategories(),
-          //   child: FilterPage((c, m) => onComplete(c, m)),
-          // );
         },
       ),
     );
@@ -84,6 +76,18 @@ class AppRouter {
       context,
       CupertinoPageRoute(
         builder: (context) => ExercisePage(exercise, onTap),
+      ),
+    );
+  }
+
+  static toCreateWorkout({
+    BuildContext context,
+    List<Exercise> exercises,
+  }) {
+    Navigator.push(
+      context,
+      CupertinoPageRoute(
+        builder: (context) => CreateWorkoutPage(exercises: exercises),
       ),
     );
   }

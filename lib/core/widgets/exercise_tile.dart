@@ -2,22 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:reactive/core/model/model.dart';
 import 'package:reactive/core/supproting/constsants.dart';
 import 'package:reactive/core/supproting/utils.dart';
-import 'themes.dart';
 import 'widget.dart';
 
-enum ExerciseCardType {
+enum ExerciseTileType {
   library,
   workout,
 }
 
-class ExerciseCard extends StatelessWidget {
+class ExerciseTile extends StatelessWidget {
   final Exercise exercise;
   final Function onTap;
   final Function onAddTap;
   final Function onRemoveTap;
-  final ExerciseCardType type;
+  final ExerciseTileType type;
 
-  ExerciseCard({
+  ExerciseTile({
     this.exercise,
     this.type,
     this.onTap,
@@ -25,27 +24,27 @@ class ExerciseCard extends StatelessWidget {
     this.onRemoveTap,
   });
 
-  factory ExerciseCard.library({
+  factory ExerciseTile.library({
     final Exercise exercise,
     final Function onAddTap,
     final Function onTap,
   }) {
-    return ExerciseCard(
+    return ExerciseTile(
       exercise: exercise,
       onAddTap: onAddTap,
       onTap: onTap,
-      type: ExerciseCardType.library,
+      type: ExerciseTileType.library,
     );
   }
 
-  factory ExerciseCard.workout({
+  factory ExerciseTile.workout({
     final Exercise exercise,
     final Function onRemoveTap,
   }) {
-    return ExerciseCard(
+    return ExerciseTile(
       exercise: exercise,
       onRemoveTap: onRemoveTap,
-      type: ExerciseCardType.workout,
+      type: ExerciseTileType.workout,
     );
   }
 
@@ -54,10 +53,10 @@ class ExerciseCard extends StatelessWidget {
     Widget body;
 
     switch (type) {
-      case ExerciseCardType.library:
+      case ExerciseTileType.library:
         body = _libraryExercise();
         break;
-      case ExerciseCardType.workout:
+      case ExerciseTileType.workout:
         body = _workoutExercise();
         break;
     }

@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:reactive/scenes/add_workout/bloc/add_workout_barrel.dart';
+import 'package:reactive/scenes/add_exercises/bloc/add_exercises_barrel.dart';
 import 'package:reactive/core/services/api_client.dart';
 
 import '../stubs/stubs.dart';

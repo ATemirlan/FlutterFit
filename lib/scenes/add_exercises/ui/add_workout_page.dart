@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:reactive/scenes/add_workout/bloc/add_workout_barrel.dart';
 import 'package:reactive/core/model/model.dart';
 import 'package:reactive/core/supproting/app_router.dart';
 import 'package:reactive/core/supproting/constsants.dart';
-import 'package:reactive/core/widgets/exercise_card.dart';
+import 'package:reactive/core/widgets/exercise_tile.dart';
 import 'package:reactive/core/widgets/navigation_bar.dart';
 import 'package:reactive/core/widgets/themes.dart';
 import 'package:reactive/core/widgets/widget.dart';
+import 'package:reactive/scenes/add_exercises/bloc/add_exercises_barrel.dart';
 
-class AddWorkoutPage extends StatefulWidget {
+class AddExercisesPage extends StatefulWidget {
   final Function(Workout training) onSaved;
   final Workout workout;
-  AddWorkoutPage(this.workout, this.onSaved);
+  AddExercisesPage(this.workout, this.onSaved);
 
   @override
-  _AddWorkoutPageState createState() => _AddWorkoutPageState();
+  _AddExercisesPageState createState() => _AddExercisesPageState();
 }
 
-class _AddWorkoutPageState extends State<AddWorkoutPage> {
+class _AddExercisesPageState extends State<AddExercisesPage> {
   LibExercisesBloc _libBloc;
   SelectedExerciseBloc _selectedBloc;
   ScrollController _scrollController = ScrollController();
@@ -42,6 +42,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
   void dispose() {
     super.dispose();
     _libBloc.close();
+    _selectedBloc.close();
   }
 
   _scrollListener() {
@@ -73,7 +74,10 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
     return NavigationBar.purple(
       title: 'Add exercises',
       trailling: InkWell(
-        onTap: () {},
+        onTap: () => AppRouter.toCreateWorkout(
+          context: context,
+          exercises: _selectedExercises,
+        ),
         child: Text('Next'),
       ),
     );
@@ -119,7 +123,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
                 );
               }
 
-              return ExerciseCard.library(
+              return ExerciseTile.library(
                 exercise: _exercises[index - 1],
                 onTap: () => AppRouter.toExercisePage(
                   context: context,
@@ -183,7 +187,7 @@ class _AddWorkoutPageState extends State<AddWorkoutPage> {
                 );
               }
 
-              return ExerciseCard.workout(
+              return ExerciseTile.workout(
                 exercise: _selectedExercises[index - 1],
                 onRemoveTap: () =>
                     _selectedBloc.removeExercise(_selectedExercises[index - 1]),

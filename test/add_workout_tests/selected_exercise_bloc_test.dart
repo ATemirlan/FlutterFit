@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bloc_test/bloc_test.dart';
-import 'package:reactive/scenes/add_workout/bloc/selected_exercise/selected_exercise_bloc.dart';
+import 'package:reactive/scenes/add_exercises/bloc/add_exercises_barrel.dart';
 
 import '../stubs/exercises_stubs.dart';
 
